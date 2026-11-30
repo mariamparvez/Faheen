@@ -85,7 +85,7 @@
       <div id="keyForm">
         <div class="field">
           <label for="key">Gemini or Claude API key</label>
-          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… or sk-ant-…">
+          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Gemini or Claude key">
           <p class="hint">Free: get a Gemini key at aistudio.google.com/apikey. Or use a Claude key from console.anthropic.com. It's saved only in this browser and never sent to GitHub.</p>
         </div>
         <button class="btn" id="saveKey" type="button">Connect</button>
@@ -208,7 +208,7 @@
   }
 
   // ---- key ----
-  const isGemini = k => /^AIza/.test(k || "");
+  const isGemini = k => !!k && !/^sk-ant-/.test(k);
   function keyUI() { const k = store.get("key", ""), has = !!k; $("keyForm").hidden = has; $("keyDone").hidden = !has; $("keyOk").textContent = "✓ " + (isGemini(k) ? "Gemini" : "Claude") + " is connected"; }
   $("saveKey").onclick = () => { const k = $("key").value.trim(); if (!k) return $("key").focus(); store.set("key", k); $("key").value = ""; keyUI(); setStatus(""); };
   $("forgetKey").onclick = () => { store.del("key"); keyUI(); };
