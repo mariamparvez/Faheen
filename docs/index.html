@@ -532,24 +532,39 @@ Then reply with JSON only, no other text, in exactly this shape:
  "greeting": "A warm one-line first message for visitors, in the brand's tone",
  "suggestions": ["3 short questions a visitor might ask"]}
 
-Rules: include 5 to 15 pointers covering the main products or services plus delivery, returns, hours or booking policies if present. Use only facts found on the site; never invent prices. Keep each detail under 25 words.`;
+Rules: if you could not open or find the website, reply {"pointers": []} and nothing else. Include 5 to 15 pointers covering the main products or services plus delivery, returns, hours or booking policies if present. Use only facts found on the site; never invent prices. Keep each detail under 25 words.`;
 
   function parseJSON(text) {
     const m = (text || "").replace(/```json|```/g, "").match(/\{[\s\S]*\}/);
     if (!m) throw new Error("no json");
     return JSON.parse(m[0]);
   }
-  async function readWithGemini(key, url) {
-    const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: READ_PROMPT(url) }] }], tools: [{ url_context: {} }], generationConfig: { temperature: 0.2, maxOutputTokens: 3000 } });
+  async function geminiRead(key, prompt, tools) {
+    const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools, generationConfig: { temperature: 0.2, maxOutputTokens: 3000 } });
     let last = 0, why = "";
-    for (const m of ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.8-flash", "gemini-pro-latest"]) {
+    for (const m of ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.8-flash", "gemini-pro-latest"]) {
       let r; try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body, signal: AbortSignal.timeout(90000) }); } catch { last = 0; continue; }
       if (!r.ok) { last = r.status; try { why = (await r.json()).error.message || ""; } catch {} if (last === 401 || last === 403 || (last === 400 && /key/i.test(why))) break; continue; }
-      const j = await r.json();
-      const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
-      try { return parseJSON(text); } catch { last = -1; continue; }
+      const c = ((await r.json()).candidates || [])[0] || {};
+      const text = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
+      const meta = (c.urlContextMetadata && c.urlContextMetadata.urlMetadata) || [];
+      const opened = meta.some(u => /SUCCESS/.test(u.urlRetrievalStatus || ""));
+      const searched = !!(c.groundingMetadata && (c.groundingMetadata.groundingChunks || []).length);
+      let data = null; try { data = parseJSON(text); } catch {}
+      return { data, opened, searched };
     }
-    throw new Error(last === 401 || last === 403 || last === 400 && /key/i.test(why) ? "That Gemini key isn't valid. Remove it and paste a new one." : last === 429 ? "The free Gemini limit is used up for now. Wait a minute and try again." : last === -1 ? "Couldn't make sense of that website. Try the home page address, or add pointers yourself below." : "Gemini is busy right now. Try again in a minute.");
+    throw new Error(last === 401 || last === 403 || last === 400 && /key/i.test(why) ? "That Gemini key isn't valid. Remove it and paste a new one." : last === 429 ? "The free Gemini limit is used up for now. Wait a minute and try again." : "Gemini is busy right now. Try again in a minute.");
+  }
+  async function readWithGemini(key, url) {
+    // 1) Open the website itself.
+    let res = await geminiRead(key, READ_PROMPT(url), [{ url_context: {} }]);
+    if (res.opened && res.data && (res.data.pointers || []).length) return res.data;
+    // 2) If the site couldn't be opened, look the business up on Google instead.
+    $("siteStatus").textContent = "Couldn't open the site directly, so I'm looking the business up on Google…";
+    const host = url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    res = await geminiRead(key, READ_PROMPT(url).replace(/^Go through this business website: .*\nRead the home page.*\n/, `Search Google for the business that owns the website ${host} and read what it offers (products, services, prices, policies, contact).\n`), [{ google_search: {} }]);
+    if (res.searched && res.data && (res.data.pointers || []).length) { res.data.fromSearch = true; return res.data; }
+    throw new Error(`Couldn't open ${host} or find it on Google. Check the address, or add the pointers yourself below.`);
   }
   async function readWithClaude(key, url) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -576,10 +591,11 @@ Rules: include 5 to 15 pointers covering the main products or services plus deli
       store.set("points", points); showPoints();
       $("usedNote").hidden = true;
       $("reviewQ").textContent = `I went through ${info.businessName || "the website"}. Are these the products and services the business provides? Untick anything that's wrong, edit the wording, or add more.`;
-      $("siteStatus").textContent = points.length ? `Found ${points.length} pointers.` : "I couldn't find products or services on that page. Add pointers yourself below.";
+      $("siteStatus").textContent = points.length ? `Found ${points.length} pointers${info.fromSearch ? " from Google search (the site itself wouldn't open), so check them carefully" : ""}.` : "I couldn't find products or services on that page. Add pointers yourself below.";
       if (!points.length) $("review").hidden = false;
     } catch (e) {
       $("siteStatus").textContent = e.message || "Couldn't read that website. Check the address and try again.";
+      $("review").hidden = false; $("reviewQ").textContent = "Add the business's products and services yourself:";
     } finally { btn.disabled = false; btn.textContent = "Read website"; }
   };
 
