@@ -295,7 +295,8 @@ ${bot.info || "(No details added yet. Tell the visitor the owner is still settin
       body: JSON.stringify({ model: MODEL, max_tokens: 800, temperature: 0.4, system: systemPrompt(), tools: TOOLS, messages: msgs, stream: true }),
     });
     if (!r.ok) {
-      const s = r.status;
+      const s = r.status; let why = ""; try { why = (await r.json()).error.message || ""; } catch {}
+      if (/credit balance/i.test(why)) throw new Error("Your Anthropic account has no credits yet. Add credits in the Claude Console under Billing, then try again.");
       throw new Error(s === 401 || s === 403 ? "That Claude key isn't valid. Remove it and paste a new one." : s === 400 ? "Claude refused the request. Check your Anthropic account has credits." : s === 429 ? "Too many messages right now. Wait a moment and try again." : s >= 500 ? "Claude is busy right now. Try again in a moment." : `Claude didn't respond (${s}). Try again.`);
     }
     const blocks = []; let stop = null, text = "";
