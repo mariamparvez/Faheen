@@ -23,4 +23,4 @@ http.createServer(async (req, res) => {
   if (!file.startsWith(path.join(__dirname, "public")) || !fs.existsSync(file)) { res.statusCode = 404; return res.end("Not found"); }
   res.setHeader("Content-Type", TYPES[path.extname(file)] || "application/octet-stream");
   fs.createReadStream(file).pipe(res);
-}).listen(PORT, () => console.log(`MiniSMS dev server on http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`Faheen server on http://localhost:${PORT}`));
