@@ -325,22 +325,32 @@ ${bot.info || "(No details added yet. Tell the visitor the owner is still settin
 
 
   // ---- Google Gemini (free tier) ----
-  const GEMINI_MODEL = "gemini-flash-latest";
   let ghist = [];
+  const GEMINI_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.8-flash", "gemini-pro-latest"];
+  let geminiFirst = 0;
   async function callGemini(key, el) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt() }] },
-        contents: ghist.slice(-30),
-        tools: [{ functionDeclarations: TOOLS.map(t => ({ name: t.name, description: t.description, parameters: t.input_schema })) }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 800 },
-      }),
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt() }] },
+      contents: ghist.slice(-30),
+      tools: [{ functionDeclarations: TOOLS.map(t => ({ name: t.name, description: t.description, parameters: t.input_schema })) }],
+      generationConfig: { temperature: 0.4, maxOutputTokens: 800 },
     });
-    if (!r.ok) {
-      const s = r.status; let why = ""; try { why = (await r.json()).error.message || ""; } catch {}
-      throw new Error(s === 400 && /key/i.test(why) ? "That Gemini key isn't valid. Remove it and paste a new one." : s === 403 ? "That Gemini key can't use this model. Create a new key at aistudio.google.com/apikey." : s === 429 ? "The free Gemini limit is used up for now. Wait a minute and try again." : s >= 500 ? "Gemini is busy right now. Try again in a moment." : `Gemini didn't respond (${s}). ${why}`.trim());
+    let r, s = 0, why = "";
+    // Try each free model in turn; skip ones that are busy, rate-limited or unavailable.
+    for (let a = 0; a < GEMINI_MODELS.length * 2; a++) {
+      const i = (geminiFirst + a) % GEMINI_MODELS.length;
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODELS[i]}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body, signal: AbortSignal.timeout(30000) });
+      } catch { s = 0; continue; }
+      if (r.ok) { geminiFirst = i; break; }
+      s = r.status; why = ""; try { why = (await r.json()).error.message || ""; } catch {}
+      if (s === 400 && /key/i.test(why)) break;
+      if (s === 401 || s === 403) break;
+      if (a === GEMINI_MODELS.length - 1) await new Promise(res => setTimeout(res, 1500));
+      r = null;
+    }
+    if (!r || !r.ok) {
+      throw new Error(s === 400 && /key/i.test(why) || s === 401 || s === 403 ? "That Gemini key isn't valid. Click Remove key and paste a new one." : s === 429 ? "The free Gemini limit is used up for now. Wait a minute and try again." : s === 0 ? "Couldn't reach Gemini. Check your internet connection." : "Gemini is very busy right now. Try again in a minute.");
     }
     const j = await r.json();
     const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
