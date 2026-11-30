@@ -77,21 +77,21 @@
 <main>
   <p class="brand">Faheen</p>
   <h1>Build an AI chatbot for any business</h1>
-  <p class="lede">Tell the bot about the business, pick a colour, and chat with it on the right. It answers with Claude, remembers the conversation, and can talk out loud. Everything stays in this browser.</p>
+  <p class="lede">Tell the bot about the business, pick a colour, and chat with it on the right. It answers with AI, remembers the conversation, and can talk out loud. Everything stays in this browser.</p>
 
   <div class="grid">
     <section class="panel" aria-label="Chatbot settings">
-      <h2>Connect Claude</h2>
+      <h2>Connect the AI</h2>
       <div id="keyForm">
         <div class="field">
-          <label for="key">Claude API key</label>
-          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-          <p class="hint">Get one at console.anthropic.com. It's saved only in this browser and sent only to Anthropic, never to GitHub.</p>
+          <label for="key">Gemini or Claude API key</label>
+          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… or sk-ant-…">
+          <p class="hint">Free: get a Gemini key at aistudio.google.com/apikey. Or use a Claude key from console.anthropic.com. It's saved only in this browser and never sent to GitHub.</p>
         </div>
         <button class="btn" id="saveKey" type="button">Connect</button>
       </div>
       <div id="keyDone" class="row" hidden>
-        <span class="key-ok">✓ Claude is connected</span>
+        <span class="key-ok" id="keyOk">✓ Connected</span>
         <button class="btn ghost" id="forgetKey" type="button">Remove key</button>
       </div>
 
@@ -208,7 +208,8 @@
   }
 
   // ---- key ----
-  function keyUI() { const has = !!store.get("key", ""); $("keyForm").hidden = has; $("keyDone").hidden = !has; }
+  const isGemini = k => /^AIza/.test(k || "");
+  function keyUI() { const k = store.get("key", ""), has = !!k; $("keyForm").hidden = has; $("keyDone").hidden = !has; $("keyOk").textContent = "✓ " + (isGemini(k) ? "Gemini" : "Claude") + " is connected"; }
   $("saveKey").onclick = () => { const k = $("key").value.trim(); if (!k) return $("key").focus(); store.set("key", k); $("key").value = ""; keyUI(); setStatus(""); };
   $("forgetKey").onclick = () => { store.del("key"); keyUI(); };
 
@@ -223,7 +224,7 @@
   }
   function add(cls, text) { const d = document.createElement("div"); d.className = "msg " + cls; linkify(d, text); log.append(d); log.scrollTop = log.scrollHeight; return d; }
   function setStatus(t) { $("status").textContent = t; }
-  function restart() { stopConvo(); history = []; log.innerHTML = ""; const g = bot.greeting || DEFAULT.greeting; add("a", g); history.push({ role: "assistant", content: g }); paint(); }
+  function restart() { stopConvo(); history = []; ghist = []; log.innerHTML = ""; const g = bot.greeting || DEFAULT.greeting; add("a", g); history.push({ role: "assistant", content: g }); paint(); }
 
   function systemPrompt() {
     return `You are ${bot.name || "the assistant"}, the chat assistant on the website of ${bot.business || "this business"}. You talk with visitors like a friendly, sharp shop assistant.
@@ -322,11 +323,61 @@ ${bot.info || "(No details added yet. Tell the visitor the owner is still settin
     return { content, stop, text };
   }
 
+
+  // ---- Google Gemini (free tier) ----
+  const GEMINI_MODEL = "gemini-flash-latest";
+  let ghist = [];
+  async function callGemini(key, el) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt() }] },
+        contents: ghist.slice(-30),
+        tools: [{ functionDeclarations: TOOLS.map(t => ({ name: t.name, description: t.description, parameters: t.input_schema })) }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 800 },
+      }),
+    });
+    if (!r.ok) {
+      const s = r.status; let why = ""; try { why = (await r.json()).error.message || ""; } catch {}
+      throw new Error(s === 400 && /key/i.test(why) ? "That Gemini key isn't valid. Remove it and paste a new one." : s === 403 ? "That Gemini key can't use this model. Create a new key at aistudio.google.com/apikey." : s === 429 ? "The free Gemini limit is used up for now. Wait a minute and try again." : s >= 500 ? "Gemini is busy right now. Try again in a moment." : `Gemini didn't respond (${s}). ${why}`.trim());
+    }
+    const j = await r.json();
+    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+    ghist.push({ role: "model", parts: parts.length ? parts : [{ text: "…" }] });
+    const text = parts.filter(p => p.text && !p.thought).map(p => p.text).join("").trim();
+    if (text) { linkify(el, text); log.scrollTop = log.scrollHeight; }
+    return { calls: parts.filter(p => p.functionCall).map(p => p.functionCall), text };
+  }
+  async function sendGemini(key, text) {
+    const mark = ghist.length;
+    ghist.push({ role: "user", parts: [{ text }] });
+    busy = true; setStatus((bot.name || "Assistant") + " is typing…");
+    let spoken = "", el = add("a", "…");
+    try {
+      for (let step = 0; step < 5; step++) {
+        const { calls, text: said } = await callGemini(key, el);
+        if (said) spoken += (spoken ? " " : "") + said; else el.remove();
+        if (!calls.length) break;
+        ghist.push({ role: "user", parts: calls.map(c => ({ functionResponse: { name: c.name, response: { result: runTool(c.name, c.args || {}) } } })) });
+        el = add("a", "…");
+      }
+      if (el.isConnected && el.textContent === "…") el.remove();
+      if (!spoken) add("a", "Sorry, I didn't catch that. Could you ask again?");
+      setStatus(""); busy = false; speak(spoken || "");
+    } catch (e) {
+      if (el.isConnected && el.textContent === "…") el.remove();
+      ghist.length = mark;
+      add("err", e.message && !/fetch/i.test(e.message) ? e.message : "Couldn't reach Gemini. Check your internet connection.");
+      setStatus(""); busy = false; if (convo) stopConvo();
+    }
+  }
   async function send(text) {
     text = (text || "").trim(); if (!text || busy) return;
     const key = store.get("key", "");
     add("u", text); $("q").value = ""; $("chips").innerHTML = "";
-    if (!key) { add("err", "Connect Claude first: paste your Claude API key in the box on the left."); return; }
+    if (!key) { add("err", "Connect the AI first: paste a Gemini or Claude API key in the box on the left."); return; }
+    if (isGemini(key)) return sendGemini(key, text);
     const mark = history.length;
     history.push({ role: "user", content: text });
     busy = true; setStatus((bot.name || "Assistant") + " is typing…");
