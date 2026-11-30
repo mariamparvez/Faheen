@@ -8,6 +8,15 @@ It has three parts:
 - **Chatbots:** AI chatbots that a business adds to its website with one line of code. "Create with AI" reads a business's website (pages, Shopify products, brand colour) and builds the bot. Visitors can type or talk, and hear replies.
 - **Calls:** 1:1 voice and video calls in the browser over WebRTC, joined by a link.
 
+
+## Turn on the AI (Claude)
+
+1. Get an API key at https://console.anthropic.com (API keys → Create key).
+2. Copy `.env.example` to `.env` and paste the key after `ANTHROPIC_API_KEY=`.
+3. Run `npm install` then `npm run dev`, and open http://localhost:3000.
+
+Chatbots reply with Claude Haiku 5.5 by default (Sonnet 5.5 is available per bot). Without a key, bots give a short "not connected" reply so you can still test the flow.
+
 ## Run it on your computer
 
 Requires Node.js 20 or newer.
