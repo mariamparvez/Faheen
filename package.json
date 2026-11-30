@@ -1,0 +1,13 @@
+{
+  "name": "faheen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small self-hosted Twilio-style SMS platform",
+  "scripts": {
+    "dev": "node dev.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@vercel/blob": "latest"
+  }
+}
