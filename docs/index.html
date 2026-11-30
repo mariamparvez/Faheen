@@ -70,6 +70,17 @@
   .act{align-self:flex-start;font-size:.8125rem;color:var(--muted);display:flex;gap:6px;align-items:center}
   .act::before{content:"\2713";color:var(--signal);font-weight:700}
   .handoff{align-self:flex-start;background:#25D366;color:#073b1c;font-weight:600;text-decoration:none;border-radius:999px;padding:8px 14px}
+  .review-q{font-weight:600;margin:0 0 12px}
+  .points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .points li{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+  .points li.off{opacity:.5}
+  .points input[type=checkbox]{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--signal)}
+  .points .pt{flex:1;min-width:0}
+  .points .pt-title{font-weight:600;border:0;padding:0;width:100%;font:inherit;font-weight:600;color:var(--ink);background:transparent}
+  .points .pt-detail{border:0;padding:0;width:100%;font:inherit;font-size:.9375rem;color:var(--muted);background:transparent;resize:none;min-height:0}
+  .points .pt-title:focus,.points .pt-detail:focus{outline:2px solid var(--line);outline-offset:2px;border-radius:4px}
+  .points .rm{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1.25rem;line-height:1;padding:0 4px}
+  .add-point{margin-top:10px}
   .status{font-size:.8125rem;color:var(--muted);padding:0 20px 8px;min-height:1.2em}
 </style>
 </head>
@@ -93,6 +104,28 @@
       <div id="keyDone" class="row" hidden>
         <span class="key-ok" id="keyOk">✓ Connected</span>
         <button class="btn ghost" id="forgetKey" type="button">Remove key</button>
+      </div>
+
+      <h2>Start from a website</h2>
+      <div class="field">
+        <label for="site">Business website</label>
+        <div class="row">
+          <input id="site" type="text" inputmode="url" placeholder="desniosense.com" style="flex:1;min-width:200px">
+          <button class="btn" id="readSite" type="button">Read website</button>
+        </div>
+        <p class="hint" id="siteStatus">The AI goes through the site and lists what the business offers, so you can check it before customers chat.</p>
+      </div>
+      <div id="review" hidden>
+        <p class="review-q" id="reviewQ">Are these the products and services the business provides? Untick anything that's wrong, edit the wording, or add more.</p>
+        <ul class="points" id="points"></ul>
+        <div class="row add-point">
+          <input id="newPoint" type="text" placeholder="Add a pointer, e.g. Free delivery in Chennai" style="flex:1;min-width:200px">
+          <button class="btn ghost" id="addPoint" type="button">Add</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="usePoints" type="button">Yes, teach the bot these</button>
+          <span class="hint" id="usedNote" hidden></span>
+        </div>
       </div>
 
       <h2>Your chatbot</h2>
@@ -445,7 +478,112 @@ ${bot.info || "(No details added yet. Tell the visitor the owner is still settin
     listen();
   };
 
-  fill(); keyUI(); speakUI(); showActs(); paint(); restart();
+
+  // ---- read a website: the AI goes through it and proposes pointers ----
+  let points = store.get("points", []);
+  function showPoints() {
+    const ul = $("points"); ul.innerHTML = "";
+    points.forEach((p, i) => {
+      const li = document.createElement("li"); if (!p.on) li.className = "off";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = p.on; cb.setAttribute("aria-label", "Keep " + p.title);
+      cb.onchange = () => { p.on = cb.checked; li.classList.toggle("off", !p.on); store.set("points", points); };
+      const box = document.createElement("div"); box.className = "pt";
+      const t = document.createElement("input"); t.className = "pt-title"; t.value = p.title; t.setAttribute("aria-label", "Pointer");
+      t.oninput = () => { p.title = t.value; store.set("points", points); };
+      const d = document.createElement("textarea"); d.className = "pt-detail"; d.rows = 1; d.value = p.detail || ""; d.placeholder = "Details (price, options, timings)"; d.setAttribute("aria-label", "Details");
+      const grow = () => { d.style.height = "auto"; d.style.height = d.scrollHeight + "px"; };
+      d.oninput = () => { p.detail = d.value; store.set("points", points); grow(); };
+      box.append(t, d);
+      const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "×"; rm.setAttribute("aria-label", "Remove " + p.title);
+      rm.onclick = () => { points.splice(i, 1); store.set("points", points); showPoints(); };
+      li.append(cb, box, rm); ul.append(li); requestAnimationFrame(grow);
+    });
+    $("review").hidden = points.length === 0;
+  }
+  function addPoint() {
+    const v = $("newPoint").value.trim(); if (!v) return $("newPoint").focus();
+    const [title, ...rest] = v.split(/\s[-–:]\s|:\s/);
+    points.push({ title: title.trim(), detail: rest.join(" ").trim(), on: true }); store.set("points", points);
+    $("newPoint").value = ""; showPoints(); $("newPoint").focus();
+  }
+  $("addPoint").onclick = addPoint;
+  $("newPoint").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addPoint(); } });
+  $("usePoints").onclick = () => {
+    const kept = points.filter(p => p.on && p.title.trim());
+    if (!kept.length) return;
+    const site = store.get("siteInfo", {});
+    bot.info = [site.summary, ...kept.map(p => "- " + p.title.trim() + (p.detail && p.detail.trim() ? ": " + p.detail.trim() : "")), site.contact ? "Contact: " + site.contact : "", site.url ? "Website: " + site.url : ""].filter(Boolean).join("\n");
+    if (site.businessName) bot.business = site.businessName;
+    if (site.greeting) bot.greeting = site.greeting;
+    if (site.suggestions && site.suggestions.length) bot.sugg = site.suggestions.join(", ");
+    if (!bot.name || bot.name === DEFAULT.name || bot.name === EXAMPLE.name) bot.name = site.botName || "Assistant";
+    store.set("bot", bot); fill(); restart();
+    $("usedNote").hidden = false; $("usedNote").textContent = `✓ The bot now knows ${kept.length} pointer${kept.length > 1 ? "s" : ""}. Try it on the right.`;
+  };
+
+  const READ_PROMPT = url => `Go through this business website: ${url}
+Read the home page and the most useful linked pages (products, services, menu, pricing, about, contact, FAQ, shipping, returns).
+
+Then reply with JSON only, no other text, in exactly this shape:
+{"businessName": "...", "summary": "One or two sentences on what the business is and where it operates.",
+ "pointers": [{"title": "A product, service or policy name", "detail": "Price, options, timings or key facts exactly as the site states them"}],
+ "contact": "Phone, WhatsApp, email or address if shown, else empty",
+ "botName": "A short friendly first name for the chat assistant",
+ "greeting": "A warm one-line first message for visitors, in the brand's tone",
+ "suggestions": ["3 short questions a visitor might ask"]}
+
+Rules: include 5 to 15 pointers covering the main products or services plus delivery, returns, hours or booking policies if present. Use only facts found on the site; never invent prices. Keep each detail under 25 words.`;
+
+  function parseJSON(text) {
+    const m = (text || "").replace(/```json|```/g, "").match(/\{[\s\S]*\}/);
+    if (!m) throw new Error("no json");
+    return JSON.parse(m[0]);
+  }
+  async function readWithGemini(key, url) {
+    const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: READ_PROMPT(url) }] }], tools: [{ url_context: {} }], generationConfig: { temperature: 0.2, maxOutputTokens: 3000 } });
+    let last = 0, why = "";
+    for (const m of ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.8-flash", "gemini-pro-latest"]) {
+      let r; try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body, signal: AbortSignal.timeout(90000) }); } catch { last = 0; continue; }
+      if (!r.ok) { last = r.status; try { why = (await r.json()).error.message || ""; } catch {} if (last === 401 || last === 403 || (last === 400 && /key/i.test(why))) break; continue; }
+      const j = await r.json();
+      const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
+      try { return parseJSON(text); } catch { last = -1; continue; }
+    }
+    throw new Error(last === 401 || last === 403 || last === 400 && /key/i.test(why) ? "That Gemini key isn't valid. Remove it and paste a new one." : last === 429 ? "The free Gemini limit is used up for now. Wait a minute and try again." : last === -1 ? "Couldn't make sense of that website. Try the home page address, or add pointers yourself below." : "Gemini is busy right now. Try again in a minute.");
+  }
+  async function readWithClaude(key, url) {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: MODEL, max_tokens: 3000, temperature: 0.2, tools: [{ type: "web_fetch_20250910", name: "web_fetch", max_uses: 6 }], messages: [{ role: "user", content: READ_PROMPT(url) }] }),
+    });
+    if (!r.ok) { let why = ""; try { why = (await r.json()).error.message || ""; } catch {} throw new Error(/credit/i.test(why) ? "Your Anthropic account has no credits yet. Add credits under Billing, or use a free Gemini key." : "Claude couldn't read the website. " + why); }
+    const j = await r.json();
+    return parseJSON((j.content || []).filter(c => c.type === "text").map(c => c.text).join(""));
+  }
+  $("readSite").onclick = async () => {
+    let url = $("site").value.trim();
+    if (!url) return $("site").focus();
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    const key = store.get("key", "");
+    if (!key) { $("siteStatus").textContent = "Connect the AI first: paste a Gemini or Claude key above."; return; }
+    const btn = $("readSite"); btn.disabled = true; btn.textContent = "Reading…";
+    $("siteStatus").textContent = "Going through " + url.replace(/^https?:\/\//, "") + " — this takes about 20–40 seconds.";
+    try {
+      const info = isGemini(key) ? await readWithGemini(key, url) : await readWithClaude(key, url);
+      info.url = url; store.set("siteInfo", info);
+      points = (info.pointers || []).filter(p => p && p.title).map(p => ({ title: String(p.title), detail: String(p.detail || ""), on: true }));
+      store.set("points", points); showPoints();
+      $("usedNote").hidden = true;
+      $("reviewQ").textContent = `I went through ${info.businessName || "the website"}. Are these the products and services the business provides? Untick anything that's wrong, edit the wording, or add more.`;
+      $("siteStatus").textContent = points.length ? `Found ${points.length} pointers.` : "I couldn't find products or services on that page. Add pointers yourself below.";
+      if (!points.length) $("review").hidden = false;
+    } catch (e) {
+      $("siteStatus").textContent = e.message || "Couldn't read that website. Check the address and try again.";
+    } finally { btn.disabled = false; btn.textContent = "Read website"; }
+  };
+
+  fill(); keyUI(); speakUI(); showActs(); showPoints(); paint(); restart();
 })();
 </script>
 </body>
