@@ -1,3 +1,5 @@
+// Load .env (AI_GATEWAY_API_KEY and friends) if present, without extra packages.
+try { for (const line of require("fs").readFileSync(require("path").join(__dirname, ".env"), "utf8").split(/\r?\n/)) { const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, ""); } } catch {}
 // Local dev server: serves public/ and routes /v1/* to the same code Vercel runs. Data goes to data/db.json.
 const http = require("http");
 const fs = require("fs");

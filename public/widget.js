@@ -79,7 +79,7 @@
   <div class="log" aria-live="polite"></div>
   <form>
     <textarea rows="1" placeholder="Type or tap the mic" aria-label="Message" maxlength="2000"></textarea>
-    <button class="mic" type="button" aria-label="Speak your message" title="Speak" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg></button>
+    <button class="mic" type="button" aria-label="Talk to the assistant" aria-pressed="false" title="Talk hands-free" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg></button>
     <button class="send" type="submit" aria-label="Send message" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
   </form>
   <div class="ft">Powered by Faheen · AI replies can be wrong</div>
@@ -93,27 +93,42 @@
   const canSpeak = "speechSynthesis" in window;
   if (!canSpeak) spk.remove();
   function speak(text) {
-    if (!canSpeak || !(speakOn || voiceTurn)) return;
+    if (!canSpeak || !(speakOn || voiceTurn || convo)) { afterReply(); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/https?:\/\/\S+/g, "the link"));
     u.lang = document.documentElement.lang || navigator.language || "en-IN";
+    u.onend = afterReply; u.onerror = afterReply;
     speechSynthesis.speak(u);
   }
   spk && (spk.onclick = () => { speakOn = !speakOn; store.set("faheen:speak", speakOn ? "1" : null); spk.setAttribute("aria-pressed", String(speakOn)); if (!speakOn && canSpeak) speechSynthesis.cancel(); });
 
+  // Hands-free conversation: tap the mic once, talk, hear the reply, and it listens again until you tap to stop.
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null, listening = false;
+  let rec = null, listening = false, convo = false, idle = 0;
+  function setMic(on) { mic.classList.toggle("on", on); mic.setAttribute("aria-pressed", String(on)); mic.setAttribute("aria-label", on ? "Stop talking to the assistant" : "Talk to the assistant"); input.placeholder = on ? "Listening… just speak" : "Type or tap the mic"; }
+  function listen() {
+    if (!convo || listening || busy) return;
+    rec = new Rec(); rec.lang = document.documentElement.lang || navigator.language || "en-IN"; rec.interimResults = true; rec.continuous = false;
+    let heard = "";
+    rec.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(""); input.value = heard; input.dispatchEvent(new Event("input")); };
+    rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { stopConvo(); add("error", "Allow microphone access to talk to the assistant."); } };
+    rec.onend = () => {
+      listening = false;
+      if (!convo) return;
+      if (heard.trim()) { idle = 0; voiceTurn = true; $("form").requestSubmit(); }
+      else if (++idle < 3) setTimeout(listen, 250);   // nothing heard yet: keep listening a little longer
+      else { stopConvo(); }
+    };
+    try { rec.start(); listening = true; } catch { listening = false; }
+  }
+  function stopConvo() { convo = false; idle = 0; setMic(false); try { rec && rec.stop(); } catch {} if (canSpeak) speechSynthesis.cancel(); }
+  function afterReply() { if (convo) setTimeout(function again() { busy ? setTimeout(again, 200) : listen(); }, 300); } // called once the reply has been read out
   if (Rec) {
     mic.hidden = false;
     mic.onclick = () => {
-      if (listening) { rec.stop(); return; }
+      if (convo) return stopConvo();
       if (canSpeak) speechSynthesis.cancel();
-      rec = new Rec(); rec.lang = document.documentElement.lang || navigator.language || "en-IN"; rec.interimResults = true; rec.continuous = false;
-      let finalText = "";
-      rec.onresult = e => { let t = ""; for (const r of e.results) { t += r[0].transcript; if (r.isFinal) finalText = t; } input.value = t; input.dispatchEvent(new Event("input")); };
-      rec.onerror = e => { if (e.error === "not-allowed") add("error", "Allow microphone access to talk to the assistant."); };
-      rec.onend = () => { listening = false; mic.classList.remove("on"); mic.setAttribute("aria-label", "Speak your message"); if ((finalText || input.value).trim()) { voiceTurn = true; $("form").requestSubmit(); } };
-      rec.start(); listening = true; mic.classList.add("on"); mic.setAttribute("aria-label", "Stop listening");
+      convo = true; idle = 0; setMic(true); listen();
     };
   }
   function chips(list) {
@@ -185,9 +200,9 @@
         }
       }
       if (bubble) { linkify(bubble); speak(reply); }
-      else { typing.remove(); add("error", "No reply came back. Try again."); }
-    } catch (err) { typing.remove(); add("error", err.message); }
-    voiceTurn = false; busy = false; sendBtn.disabled = !input.value.trim(); input.focus();
+      else { typing.remove(); add("error", "No reply came back. Try again."); afterReply(); }
+    } catch (err) { typing.remove(); add("error", err.message); if (convo) { speak(err.message); } }
+    voiceTurn = false; busy = false; sendBtn.disabled = !input.value.trim(); if (!convo) input.focus();
   };
 
   fetch(`${base}/v1/bots/${botId}/public`).then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => {
