@@ -85,7 +85,7 @@ p { margin: 0; }
   display: flex; flex-direction: column; padding: var(--s-5) var(--s-3);
 }
 .logo { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-3) var(--s-6); color: #fff; text-decoration: none; }
-.logo svg { width: 34px; height: 34px; flex: none; }
+.logo svg { width: 42px; height: 42px; flex: none; }
 .logo span { font: 750 1.375rem/1 var(--font-display); letter-spacing: -.02em; }
 .side-nav { display: flex; flex-direction: column; gap: 2px; }
 .side-nav a {
@@ -111,7 +111,7 @@ p { margin: 0; }
   .scrim { position: fixed; inset: 0; background: rgba(16, 27, 45, .45); z-index: 39; }
   .mobile-bar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--ink); color: #fff; position: sticky; top: 0; z-index: 30; }
   .mobile-bar .logo { padding: 0; }
-  .mobile-bar .logo svg { width: 28px; height: 28px; }
+  .mobile-bar .logo svg { width: 38px; height: 38px; }
   .menu-btn { background: transparent; border: 0; color: #fff; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-sm); cursor: pointer; }
   .menu-btn svg { width: 22px; height: 22px; }
 }
