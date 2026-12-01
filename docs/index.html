@@ -112,6 +112,9 @@
   .vc-btn{font:inherit;font-weight:600;border-radius:999px;padding:10px 22px;cursor:pointer;background:transparent;color:inherit;border:1.5px solid currentColor}
   .vc-btn.end{background:#B3261E;border-color:#B3261E;color:#fff}
   .vc-btn[aria-pressed=true]{background:var(--on);color:var(--c)}
+  .credits{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:.9375rem}
+  .credits p{margin:0 0 10px}
+  a.btn{text-decoration:none;display:inline-block}
   .status{font-size:.8125rem;color:var(--muted);padding:0 20px 8px;min-height:1.2em}
 </style>
 </head>
@@ -131,6 +134,13 @@
           <p class="hint">Free: get a Gemini key at aistudio.google.com/apikey. Or use a Claude key from console.anthropic.com. It's saved only in this browser and never sent to GitHub.</p>
         </div>
         <button class="btn" id="saveKey" type="button">Connect</button>
+      </div>
+      <div id="credits" class="credits" hidden>
+        <p><strong>AI credits are paid straight to Google.</strong> This business's own Gemini account pays for its chats. Faheen takes no cut. Free use has daily limits; to serve more customers, top up credits on Google (from $10, with optional auto top-up).</p>
+        <div class="row">
+          <a class="btn" href="https://aistudio.google.com/billing" target="_blank" rel="noopener">Top up AI credits on Google</a>
+          <a class="btn ghost" href="https://aistudio.google.com/usage" target="_blank" rel="noopener">See usage</a>
+        </div>
       </div>
       <div id="keyDone" class="row" hidden>
         <span class="key-ok" id="keyOk">✓ Connected</span>
@@ -307,7 +317,7 @@
 
   // ---- key ----
   const isGemini = k => !!k && !/^sk-ant-/.test(k);
-  function keyUI() { const k = store.get("key", ""), has = !!k; $("keyForm").hidden = has; $("keyDone").hidden = !has; $("keyOk").textContent = "✓ " + (isGemini(k) ? "Gemini" : "Claude") + " is connected"; }
+  function keyUI() { const k = store.get("key", ""), has = !!k; $("keyForm").hidden = has; $("keyDone").hidden = !has; $("keyOk").textContent = "✓ " + (isGemini(k) ? "Gemini" : "Claude") + " is connected"; $("credits").hidden = !has || !isGemini(k); }
   $("saveKey").onclick = () => { const k = $("key").value.trim(); if (!k) return $("key").focus(); store.set("key", k); $("key").value = ""; keyUI(); setStatus(""); };
   $("forgetKey").onclick = () => { store.del("key"); keyUI(); };
 
@@ -442,13 +452,14 @@ ${bot.info || "(No details added yet. Tell the visitor the owner is still settin
       } catch { s = 0; continue; }
       if (r.ok) { geminiFirst = i; break; }
       s = r.status; why = ""; try { why = (await r.json()).error.message || ""; } catch {}
+      if (s === 402) break;
       if (s === 400 && /key/i.test(why)) break;
       if (s === 401 || s === 403) break;
       if (a === GEMINI_MODELS.length - 1) await new Promise(res => setTimeout(res, 1500));
       r = null;
     }
     if (!r || !r.ok) {
-      throw new Error(s === 400 && /key/i.test(why) || s === 401 || s === 403 ? "That Gemini key isn't valid. Click Remove key and paste a new one." : s === 429 ? "The free Gemini limit is used up for now. Wait a minute and try again." : s === 0 ? "Couldn't reach Gemini. Check your internet connection." : "Gemini is very busy right now. Try again in a minute.");
+      throw new Error(s === 402 ? "The AI credits have run out. Top up AI credits on Google (button on the left), then try again." : s === 400 && /key/i.test(why) || s === 401 || s === 403 ? "That Gemini key isn't valid. Click Remove key and paste a new one." : s === 429 ? "The free AI limit is used up for now. Wait a minute, or top up AI credits on Google to serve more customers." : s === 0 ? "Couldn't reach Gemini. Check your internet connection." : "Gemini is very busy right now. Try again in a minute.");
     }
     const j = await r.json();
     const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
