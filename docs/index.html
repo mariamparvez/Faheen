@@ -14,7 +14,12 @@
   body{background:var(--paper);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
   [hidden]{display:none!important}
   main{max-width:1180px;margin:0 auto;padding:32px 20px 64px}
-  .brand{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin:0 0 24px}
+  .brand{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin:0}
+  .topbar{display:flex;align-items:center;gap:24px;margin:0 0 24px;flex-wrap:wrap}
+  .nav{display:flex;gap:4px}
+  .nav a{color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:500}
+  .nav a:hover{color:var(--ink);background:rgba(28,43,54,.06)}
+  .nav a[aria-current]{color:var(--ink);background:var(--field)}
   h1{font-size:2rem;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
   .lede{color:var(--muted);margin:0 0 28px;max-width:62ch}
   .grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;align-items:start}
@@ -120,7 +125,7 @@
 </head>
 <body>
 <main>
-  <p class="brand">Faheen</p>
+  <div class="topbar"><p class="brand">Faheen</p><nav class="nav"><a href="./" aria-current="page">Chatbot builder</a><a href="crm.html">CRM</a></nav></div>
   <h1>Build an AI chatbot for any business</h1>
   <p class="lede">Tell the bot about the business, pick a colour, and chat with it on the right. It answers with AI, remembers the conversation, and can talk out loud. Everything stays in this browser.</p>
 
@@ -221,7 +226,7 @@
       </div>
 
       <h2>What the bot has done</h2>
-      <p class="hint" id="noActs">Leads, orders and bookings the bot takes in the chat show up here.</p>
+      <p class="hint" id="noActs">Leads, orders and bookings the bot takes in the chat show up here. Manage them all in the <a href="crm.html">CRM</a>.</p>
       <ul class="acts" id="acts"></ul>
       <button class="btn ghost" id="clearActs" type="button" hidden>Clear list</button>
     </section>
@@ -362,6 +367,12 @@ ${bot.info || "(No details added yet. Tell the visitor the owner is still settin
       input_schema: { type: "object", properties: { summary: { type: "string", description: "One-line summary of what the visitor needs, written as the visitor's first message to the owner" } }, required: ["summary"] } },
   ];
   const money = n => "Rs " + Number(n || 0).toLocaleString("en-IN");
+  // Structured records for the CRM dashboard (crm.html reads the same storage).
+  function saveCrm(rec) {
+    const list = store.get("crm", []);
+    list.unshift(Object.assign({ id: "R" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), status: "New", notes: "", createdAt: Date.now(), source: "Chatbot", bot: bot.name || "", business: bot.business || "" }, rec));
+    store.set("crm", list);
+  }
   function record(kind, title, detail) {
     const list = store.get("acts", []); list.unshift({ kind, title, detail, at: Date.now() }); store.set("acts", list.slice(0, 50)); showActs();
   }
@@ -374,21 +385,25 @@ ${bot.info || "(No details added yet. Tell the visitor the owner is still settin
   function note(text) { const d = document.createElement("div"); d.className = "act"; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; }
   function runTool(name, x) {
     if (name === "save_lead") {
+      saveCrm({ type: "Lead", name: x.name, phone: x.phone || "", email: x.email || "", interest: x.interest || "" });
       record("Lead", x.name + (x.phone ? " · " + x.phone : "") + (x.email ? " · " + x.email : ""), x.interest);
       note("Saved " + x.name + " as a lead"); return "Lead saved. The team will contact them.";
     }
     if (name === "create_order") {
       const items = x.items || []; const total = items.reduce((t, i) => t + (i.unit_price || 0) * (i.quantity || 1), 0);
       const id = "FH-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      saveCrm({ type: "Order", orderId: id, name: x.name, phone: x.phone || "", address: x.address || "", items, total, interest: x.note || "" });
       record("Order", id + " · " + x.name + " · " + money(total), items.map(i => `${i.quantity || 1} × ${i.product}${i.option ? " (" + i.option + ")" : ""}`).join(", ") + " → " + x.address + (x.phone ? " · " + x.phone : ""));
       note("Order " + id + " placed · " + money(total)); return `Order placed. Order number ${id}, total ${money(total)}. Tell the visitor the number and that the team will confirm payment and delivery on their phone.`;
     }
     if (name === "book_appointment") {
+      saveCrm({ type: "Booking", name: x.name, phone: x.phone || "", when: x.when, interest: x.reason || "Appointment" });
       record("Booking", x.name + " · " + x.when, (x.reason || "Appointment") + " · " + x.phone);
       note("Booked " + x.name + " for " + x.when); return "Booked. The team will confirm by phone.";
     }
     if (name === "handoff_to_human") {
       const num = (bot.wa || "").replace(/\D/g, "");
+      saveCrm({ type: "Handoff", name: "Visitor", interest: x.summary || "" });
       if (!num) { record("Handoff", "Visitor asked for a person", x.summary); note("Flagged for the owner"); return "No WhatsApp number is set. Tell the visitor the team has been notified and will reach out, and ask for their phone number if you don't have it."; }
       const a = document.createElement("a"); a.className = "handoff"; a.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(x.summary); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Chat with the team on WhatsApp";
       log.append(a); log.scrollTop = log.scrollHeight; record("Handoff", "Sent to WhatsApp", x.summary);
