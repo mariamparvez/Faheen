@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add to website · Faheen</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/faheen.css">
+<style>
+  .install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s-6); align-items: start; }
+  @media (max-width: 1100px) { .install { grid-template-columns: minmax(0, 1fr); } }
+  .opt-group { padding: var(--s-5) var(--s-6); border-top: 1px solid var(--border); }
+  .opt-group:first-child { border-top: 0; }
+  .opt-group > h2 { font-size: var(--t-md); margin-bottom: var(--s-1); }
+  .opt-group > p { color: var(--text-secondary); font-size: var(--t-sm); margin-bottom: var(--s-3); }
+  .launcher-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  @media (max-width: 520px) { .launcher-opts { grid-template-columns: 1fr; } }
+  .lopt { position: relative; margin: 0; cursor: pointer; }
+  .lopt input { position: absolute; opacity: 0; pointer-events: none; }
+  .lopt > span { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); text-align: center; border: 1.5px solid var(--border); border-radius: var(--r-md); padding: var(--s-4) var(--s-3); font-weight: 600; font-size: var(--t-sm); transition: border-color var(--fast), background var(--fast); height: 100%; }
+  .lopt > span small { font-weight: 400; color: var(--text-secondary); font-size: var(--t-xs); }
+  .lopt input:checked + span { border-color: var(--accent); background: var(--accent-wash); }
+  .lopt input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .lopt .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--on); }
+  .lopt .dot svg { width: 28px; height: 28px; }
+  .lopt .dot.none { background: var(--bg-sunken); color: var(--text-secondary); border: 1.5px dashed var(--border-strong); }
+  .lopt .dot img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .code-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); flex-wrap: wrap; }
+  .platforms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--border); border-radius: var(--r-md); }
+  .platforms div { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border); font-size: var(--t-sm); }
+  .platforms div:nth-child(-n+2) { border-top: 0; }
+  .platforms div:nth-child(even) { border-left: 1px solid var(--border); }
+  .platforms b { display: block; }
+  .platforms span { color: var(--text-secondary); }
+  @media (max-width: 520px) { .platforms { grid-template-columns: 1fr; } .platforms div:nth-child(even) { border-left: 0; } .platforms div:nth-child(2) { border-top: 1px solid var(--border); } }
+  #frame { width: 100%; height: 640px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-surface); display: block; }
+  .preview-col { position: sticky; top: var(--s-6); }
+  .viewport-toggle { margin-bottom: var(--s-2); }
+</style>
+</head>
+<body data-page="install">
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1>Add the chatbot to a website</h1>
+      <p class="lede">Choose where the chat button sits and what it looks like, then paste one line of code into the website. No other coding needed.</p>
+    </div>
+  </div>
+
+  <div class="install">
+    <div style="display:flex;flex-direction:column;gap:var(--s-4);min-width:0">
+      <section class="panel" aria-label="Look and position">
+        <div class="opt-group">
+          <h2>Position</h2>
+          <p>Which corner of the website the chat button sits in.</p>
+          <div class="segmented" role="radiogroup" aria-label="Position">
+            <label><input type="radio" name="pos" value="right"><span>Bottom right</span></label>
+            <label><input type="radio" name="pos" value="left"><span>Bottom left</span></label>
+          </div>
+        </div>
+        <div class="opt-group">
+          <h2>Chat button</h2>
+          <p>What visitors tap to open the chat.</p>
+          <div class="launcher-opts" role="radiogroup" aria-label="Chat button">
+            <label class="lopt"><input type="radio" name="launcher" value="faheen"><span><i class="dot" id="faDot"></i>Faheen icon<small>The ف chat bubble</small></span></label>
+            <label class="lopt"><input type="radio" name="launcher" value="custom"><span><i class="dot" id="logoDot"></i>Your logo<small>Use the business's own logo</small></span></label>
+            <label class="lopt"><input type="radio" name="launcher" value="none"><span><i class="dot none" aria-hidden="true">—</i>No button<small>Open it from your own link</small></span></label>
+          </div>
+          <div class="field" id="logoField" style="margin:var(--s-4) 0 0">
+            <label for="logo">Logo image address</label>
+            <input id="logo" type="url" placeholder="https://yourshop.com/logo.png">
+            <p class="hint">A square image works best. It also shows at the top of the chat.</p>
+          </div>
+          <div class="well" id="noneHelp" style="margin-top:var(--s-4);font-size:var(--t-sm)" hidden>
+            Add <code>data-faheen-open</code> to any button or link on the website and it opens the chat, for example:<br>
+            <code>&lt;a href="#" data-faheen-open&gt;Chat with us&lt;/a&gt;</code>
+          </div>
+        </div>
+        <div class="opt-group">
+          <h2>Colour and content</h2>
+          <p>The bot's colour, name and knowledge come from the chatbot builder.</p>
+          <div class="row"><span class="badge plain" id="botSummary"></span><a class="btn sm" href="builder.html">Edit the chatbot</a></div>
+        </div>
+      </section>
+
+      <section class="panel panel-pad" aria-labelledby="codeTitle">
+        <div class="code-head">
+          <div><h2 id="codeTitle">Your one line of code</h2><p class="muted" style="font-size:var(--t-sm)">Paste it just before <code>&lt;/body&gt;</code> on every page.</p></div>
+          <button class="btn primary" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy code</span></button>
+        </div>
+        <pre class="snippet" id="snippet" style="margin:0;white-space:pre-wrap"></pre>
+        <button class="btn quiet sm" id="more" type="button" style="margin-top:var(--s-2)">Show the full code</button>
+        <div class="note-box" id="noKey" style="margin-top:var(--s-4)" hidden><p><strong>Connect the AI first.</strong> The code needs an AI key to answer customers. Add one in <a href="builder.html#step1">step 1 of the builder</a>.</p></div>
+      </section>
+
+      <section class="panel panel-pad" aria-labelledby="whereTitle">
+        <h2 id="whereTitle" style="margin-bottom:var(--s-3)">Where to paste it</h2>
+        <div class="platforms">
+          <div><b>WordPress</b><span>Appearance › Theme File Editor › footer.php, or a "Header and Footer" plugin.</span></div>
+          <div><b>Shopify</b><span>Online Store › Themes › Edit code › theme.liquid, before &lt;/body&gt;.</span></div>
+          <div><b>Wix</b><span>Settings › Custom code › Add code, placed in Body – end.</span></div>
+          <div><b>Any HTML site</b><span>Each page's HTML file, just before &lt;/body&gt;.</span></div>
+        </div>
+      </section>
+
+      <section class="panel panel-pad" aria-labelledby="keepTitle">
+        <h2 id="keepTitle" style="margin-bottom:var(--s-3)">Keep it safe and up to date</h2>
+        <ul class="check-list">
+          <li><span>The code carries the business's AI key, so anyone can see it in the page source. In Google Cloud Console, under Credentials, set the key to only work on this business's website addresses.</span></li>
+          <li><span>Use a separate AI key for each business, so each one pays for its own chats.</span></li>
+          <li><span>When you change the chatbot in the builder, copy the code again and replace the old line.</span></li>
+          <li><span>Orders, leads and bookings arrive on the business's WhatsApp as a ready-made message the customer sends with one tap.</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="preview-col">
+      <div class="preview-label"><span>Preview on a website</span>
+        <div class="segmented viewport-toggle" role="radiogroup" aria-label="Preview size">
+          <label><input type="radio" name="vp" value="desktop" checked><span>Desktop</span></label>
+          <label><input type="radio" name="vp" value="mobile"><span>Phone</span></label>
+        </div>
+      </div>
+      <iframe id="frame" title="Website preview with the chatbot"></iframe>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" hidden role="status"><span id="toastText"></span></div>
+
+<script src="widget.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), S = window.FaheenStore;
+  const SRC = new URL("widget.js", location.href).href;
+  let bot = S.bot();
+
+  function ui() {
+    document.querySelector(`input[name=pos][value=${bot.position === "left" ? "left" : "right"}]`).checked = true;
+    document.querySelector(`input[name=launcher][value=${bot.launcher || "faheen"}]`).checked = true;
+    $("logo").value = bot.logo || "";
+    $("logoField").hidden = bot.launcher !== "custom";
+    $("noneHelp").hidden = bot.launcher !== "none";
+    document.documentElement.style.setProperty("--c", bot.color || "#327a6c");
+    $("faDot").innerHTML = window.Faheen.icon;
+    $("logoDot").innerHTML = bot.logo ? `<img src="${bot.logo.replace(/"/g, "")}" alt="">` : "Logo";
+    $("botSummary").textContent = `${bot.name || "Assistant"}${bot.business ? " · " + bot.business : ""}`;
+    code(); frame();
+  }
+  function save() { S.set("bot", bot); ui(); }
+  document.querySelectorAll("input[name=pos]").forEach(r => r.onchange = () => { bot.position = r.value; save(); });
+  document.querySelectorAll("input[name=launcher]").forEach(r => r.onchange = () => { bot.launcher = r.value; save(); if (r.value === "custom") $("logo").focus(); });
+  let lt; $("logo").oninput = () => { clearTimeout(lt); lt = setTimeout(() => { bot.logo = $("logo").value.trim(); save(); }, 400); };
+
+  function snippet() { return `<script src="${SRC}" data-config="${window.Faheen.encode(S.widgetConfig())}" async><\/script>`; }
+  function code() {
+    $("snippet").textContent = snippet();
+    $("noKey").hidden = !!S.get("key", "");
+  }
+  $("more").onclick = () => { const open = $("snippet").classList.toggle("open"); $("more").textContent = open ? "Show less" : "Show the full code"; };
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(snippet()); } catch { const r = document.createRange(); r.selectNodeContents($("snippet")); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); }
+    S.set("copiedCode", true); $("copy").querySelector("span").textContent = "Copied"; $("toastText").textContent = "Code copied. Paste it before </body> on the website."; $("toast").hidden = false;
+    setTimeout(() => { $("copy").querySelector("span").textContent = "Copy code"; $("toast").hidden = true; }, 2600);
+  };
+
+  // Preview: a sample website with the exact embed code running inside it.
+  let ft;
+  function frame() {
+    clearTimeout(ft);
+    ft = setTimeout(() => {
+      const c = bot.color || "#327a6c";
+      $("frame").srcdoc = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+        body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#14191e;background:#fff}
+        nav{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid #ebedf0}
+        nav b{font-size:18px} nav span{display:flex;gap:18px;color:#606d7e;font-size:14px}
+        .hero{padding:48px 28px;background:linear-gradient(180deg,#f6f7f8,#fff)} .hero h1{font-size:34px;margin:0 0 10px;max-width:14ch;line-height:1.1}
+        .hero p{color:#606d7e;max-width:40ch;margin:0 0 18px} .hero a{display:inline-block;background:${c};color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:8px 28px 120px} .grid div{height:170px;border-radius:12px;background:#ebedf0}
+      </style></head><body>
+        <nav><b>${(bot.business || "Your business").replace(/</g, "")}</b><span>Shop<span>About</span>${bot.launcher === "none" ? '<a href="#" data-faheen-open style="color:' + c + ';font-weight:600">Chat with us</a>' : "Contact"}</span></nav>
+        <section class="hero"><h1>${(bot.business || "Your business").replace(/</g, "")}</h1><p>This is a sample page showing how the chatbot looks on a website.</p><a href="#" ${bot.launcher === "none" ? "data-faheen-open" : ""}>${bot.launcher === "none" ? "Chat with us" : "Shop now"}</a></section>
+        <div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        ${snippet()}
+      </body></html>`;
+    }, 250);
+  }
+  document.querySelectorAll("input[name=vp]").forEach(r => r.onchange = () => { $("frame").style.width = r.value === "mobile" ? "390px" : "100%"; $("frame").style.margin = r.value === "mobile" ? "0 auto" : "0"; });
+  ui();
+})();
+</script>
+</body>
+</html>

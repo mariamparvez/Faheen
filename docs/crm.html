@@ -7,284 +7,383 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/faheen.css">
 <style>
-  .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .bar-row { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); }
   .grow { flex: 1; }
-  #search { width: 260px; max-width: 100%; }
+  #search { width: 240px; max-width: 100%; }
   #statusFilter { width: auto; }
-  .bulk { display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: var(--marigold-wash); border-bottom: 1px solid var(--line); font-weight: 600; }
-  .who b { display: block; font-size: var(--t-md); }
-  .who a { color: var(--muted); text-decoration: none; }
-  .who a:hover { color: var(--ink); text-decoration: underline; }
-  .what { max-width: 36ch; }
-  .what small { display: block; color: var(--muted); margin-top: 2px; }
-  td .st { padding: 6px 30px 6px 10px; font-size: var(--t-sm); width: auto; }
-  .money { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
-  .date { color: var(--muted); white-space: nowrap; }
-  .rowbtns { display: flex; gap: 2px; justify-content: flex-end; }
-  .note { color: var(--muted); font-size: var(--t-sm); margin: 12px 0 0; }
-  .ro { background: var(--sunken); border-radius: var(--r-sm); padding: 10px 12px; font-size: var(--t-sm); }
+  .bulk { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-4); background: var(--attention-wash); color: var(--attention-text); border-bottom: 1px solid var(--attention-border); font-weight: 600; font-size: var(--t-sm); }
+  .who b { display: block; }
+  .who span { color: var(--text-secondary); font-size: var(--t-xs); }
+  .what { max-width: 34ch; }
+  .what small { display: block; color: var(--text-secondary); }
+  .money { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; text-align: right; }
+  .date { color: var(--text-secondary); white-space: nowrap; }
+  .status-pill { display: inline-block; font: 600 var(--t-xs)/1 var(--font-ui); padding: 5px 9px; border-radius: var(--r-full); background: var(--bg-sunken); white-space: nowrap; }
+  .status-pill.New { background: var(--attention-wash); color: var(--attention-text); }
+  .status-pill.Won, .status-pill.Delivered, .status-pill.Done, .status-pill.Closed { background: var(--accent-wash); color: var(--accent-text); }
+  .status-pill.Lost, .status-pill.Cancelled, .status-pill.No-show { color: var(--text-secondary); }
+  .ins { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4); }
+  @media (max-width: 1000px) { .ins { grid-template-columns: minmax(0, 1fr); } }
+  .ins .panel { border-radius: var(--r-md); }
+  .rank { list-style: none; margin: 0; padding: 0; }
+  .rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s-3); align-items: center; padding: var(--s-2) 0; font-size: var(--t-sm); }
+  .rank .bar { grid-column: 1 / -1; height: 6px; background: var(--bg-sunken); border-radius: 3px; overflow: hidden; }
+  .rank .bar i { display: block; height: 100%; border-radius: 3px; }
+  .rank b { text-align: right; font-variant-numeric: tabular-nums; }
+  .col-total { font: 600 var(--t-xs)/1 var(--font-ui); color: var(--text-secondary); padding: 0 var(--s-3) var(--s-2); }
+  .card-add { border: 1.5px dashed var(--border-strong); background: transparent; color: var(--text-secondary); border-radius: var(--r-sm); padding: var(--s-2); font: 500 var(--t-sm)/1.2 var(--font-ui); cursor: pointer; }
+  .card-add:hover { color: var(--text); border-color: var(--text-secondary); }
+  .sample { display: flex; gap: var(--s-3); align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--s-4); }
   @media (max-width: 760px) {
-    .table thead { display: none; }
-    .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
-    .table tr.row { padding: 14px 16px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; }
-    .table tr.row td { border: 0; padding: 0; background: none !important; }
-    .table tr.row td.c-chk { grid-row: span 5; }
-    .table tr.row td.c-btns { grid-column: 3; grid-row: 1; }
-    .table tr.row td:not(.c-chk):not(.c-btns) { grid-column: 2; }
+    .tbl thead { display: none; }
+    .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+    .tbl tr { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); display: grid !important; grid-template-columns: auto 1fr auto; gap: 4px var(--s-3); }
+    .tbl td { border: 0 !important; padding: 0 !important; }
+    .tbl td.c-chk { grid-row: span 4; }
+    .tbl td:not(.c-chk) { grid-column: 2; }
+    .tbl td.money { grid-column: 3; grid-row: 1; }
   }
 </style>
 </head>
 <body data-page="crm">
 <main class="page">
-
   <div class="page-head">
     <div>
       <h1>Customers</h1>
-      <p class="lede">Every lead, order and booking your chatbot takes lands here. Update the status, add notes, follow up on WhatsApp, or delete what you don't need.</p>
+      <p class="lede">Everyone your chatbot turned into a lead, an order or a booking. Move them through your pipeline, add notes, and follow up on WhatsApp.</p>
     </div>
-    <div class="actions">
-      <button class="btn ghost" id="exportBtn" type="button">Export CSV</button>
-      <button class="btn primary" id="addBtn" type="button">Add lead</button>
+    <div class="btn-row">
+      <button class="btn" id="exportBtn" type="button">Export CSV</button>
+      <button class="btn primary" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add customer</button>
     </div>
   </div>
 
-  <section class="stats" aria-label="Summary">
-    <div class="stat"><b id="sLeads">0</b><span>new leads</span></div>
-    <div class="stat"><b id="sOrders">0</b><span>open orders</span></div>
-    <div class="stat"><b id="sValue">₹0</b><span>order value</span></div>
-    <div class="stat"><b id="sBookings">0</b><span>bookings to confirm</span></div>
+  <div class="sample" id="sampleBar" hidden>
+    <p class="muted" style="font-size:var(--t-sm)" id="sampleText"></p>
+    <button class="btn sm" id="sampleBtn" type="button"></button>
+  </div>
+
+  <section class="kpis" aria-label="Last 14 days">
+    <div class="kpi attn"><span class="kpi-label">New leads waiting</span><span class="kpi-value" id="kNew">0</span><div class="kpi-foot"><span id="kNewFoot"></span><svg class="spark" id="sLead"></svg></div></div>
+    <div class="kpi"><span class="kpi-label">Orders, 14 days</span><span class="kpi-value" id="kOrders">0</span><div class="kpi-foot"><span id="kOrdersFoot"></span><svg class="spark" id="sOrder"></svg></div></div>
+    <div class="kpi"><span class="kpi-label">Order value, 14 days</span><span class="kpi-value" id="kValue">₹0</span><div class="kpi-foot"><span id="kValueFoot"></span><svg class="spark" id="sValue"></svg></div></div>
+    <div class="kpi"><span class="kpi-label">Lead win rate</span><span class="kpi-value" id="kWin">—</span><div class="kpi-foot"><span id="kWinFoot"></span></div></div>
   </section>
 
-  <section class="panel" aria-label="Records">
-    <div class="toolbar">
-      <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="panel" aria-label="Customers">
+    <div class="bar-row">
+      <div class="tabs" role="tablist" aria-label="View" id="views">
+        <button type="button" role="tab" data-view="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>Pipeline</button>
+        <button type="button" role="tab" data-view="table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Table</button>
+        <button type="button" role="tab" data-view="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Type" id="types"></div>
       <span class="grow"></span>
-      <select id="statusFilter" aria-label="Filter by status"><option value="">Any status</option></select>
+      <select id="statusFilter" aria-label="Filter by status"></select>
       <input id="search" type="search" placeholder="Search name, phone, product…" aria-label="Search">
     </div>
-    <div class="bulk" id="bulk" hidden>
-      <span id="bulkText"></span>
-      <button class="btn danger" id="bulkDel" type="button">Delete selected</button>
-      <button class="btn ghost" id="bulkClear" type="button">Cancel</button>
+    <div class="bulk" id="bulk" hidden><span id="bulkText"></span><button class="btn danger sm" id="bulkDel" type="button">Delete selected</button><button class="btn quiet sm" id="bulkClear" type="button">Clear selection</button></div>
+
+    <div id="pipeline" class="board"></div>
+    <div id="table" hidden style="overflow-x:auto"><table class="table tbl"><thead><tr>
+      <th style="width:44px"><input type="checkbox" id="all" aria-label="Select all shown"></th>
+      <th><button type="button" data-sort="name">Customer</button></th><th>Type</th><th>Details</th>
+      <th><button type="button" data-sort="status">Status</button></th><th style="text-align:right"><button type="button" data-sort="total">Value</button></th><th><button type="button" data-sort="createdAt">Added</button></th>
+    </tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="insights" hidden>
+      <div class="ins">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Activity, last 30 days</h2><p>What the chatbot captured each day</p></div><div class="legend" id="actLegend"></div></div>
+          <div class="panel-pad" style="padding:16px 20px"><div id="actChart"></div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Lead pipeline</h2><p>How far leads get</p></div></div>
+          <div class="panel-pad" style="padding:16px 20px"><div class="funnel" id="funnel"></div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Best-selling products</h2><p>By order value</p></div></div>
+          <div class="panel-pad" style="padding:12px 20px"><ul class="rank" id="topProducts"></ul></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Where customers came from</h2><p>Website the chat ran on</p></div></div>
+          <div class="panel-pad" style="padding:12px 20px"><ul class="rank" id="sources"></ul></div>
+        </section>
+      </div>
     </div>
-    <div style="overflow-x:auto"><table class="table">
-      <thead><tr>
-        <th scope="col" style="width:40px"><input type="checkbox" id="all" aria-label="Select all shown"></th>
-        <th scope="col">Customer</th><th scope="col">Type</th><th scope="col">Details</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Added</th><th scope="col"><span class="sr" hidden>Actions</span></th>
-      </tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div>
     <div class="empty" id="empty" hidden></div>
   </section>
-  <p class="note">Records are saved in this browser on this device. Export a CSV to back them up or open them in Excel or Google Sheets.</p>
+  <p class="hint" style="margin-top:var(--s-3)">Saved in this browser. Export a CSV to back up or open in Excel or Google Sheets.</p>
 </main>
 
-<dialog id="dlg" aria-labelledby="dlgTitle">
-  <form class="dlg" id="form" method="dialog">
-    <h2 id="dlgTitle">Lead</h2>
-    <div class="two">
-      <div class="field"><label for="fType">Type</label><select id="fType"></select></div>
-      <div class="field"><label for="fStatus">Status</label><select id="fStatus"></select></div>
-    </div>
-    <div class="field"><label for="fName">Name</label><input id="fName" required></div>
-    <div class="two">
-      <div class="field"><label for="fPhone">Phone / WhatsApp</label><input id="fPhone" inputmode="tel"></div>
-      <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email"></div>
-    </div>
-    <div class="field" id="itemsBox" hidden><label>Order</label><div class="ro" id="fItems"></div></div>
-    <div class="field" id="addrBox" hidden><label for="fAddress">Delivery address</label><input id="fAddress"></div>
-    <div class="field" id="whenBox" hidden><label for="fWhen">Date and time</label><input id="fWhen"></div>
-    <div class="field"><label for="fInterest">Looking for</label><input id="fInterest"></div>
-    <div class="field"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Called on Monday, wants green in size M…"></textarea></div>
-    <div class="foot">
-      <div class="actions">
-        <button class="btn danger" id="dDel" type="button">Delete</button>
-        <a class="btn wa" id="dWa" target="_blank" rel="noopener" hidden>WhatsApp</a>
-      </div>
-      <div class="actions">
-        <button class="btn ghost" id="dCancel" type="button">Cancel</button>
-        <button class="btn primary" id="dSave" type="submit">Save</button>
-      </div>
-    </div>
-  </form>
-</dialog>
+<div id="drawerHost"></div>
 
 <dialog id="confirm" aria-labelledby="cTitle">
   <div class="dlg">
     <h2 id="cTitle">Delete?</h2>
-    <p id="cText" style="margin:0"></p>
-    <div class="foot" style="justify-content:flex-end">
-      <button class="btn ghost" id="cNo" type="button">Keep</button>
-      <button class="btn danger" id="cYes" type="button">Delete</button>
-    </div>
+    <p id="cText"></p>
+    <div class="foot" style="justify-content:flex-end"><button class="btn" id="cNo" type="button">Keep</button><button class="btn danger" id="cYes" type="button">Delete</button></div>
   </div>
 </dialog>
-
 <div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button type="button" id="undo">Undo</button></div>
 
 <script src="assets/shell.js"></script>
+<script src="assets/charts.js"></script>
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  const KEY = "faheen:crm";
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };
+  const $ = id => document.getElementById(id), S = window.FaheenStore, C = window.FaheenCharts;
+  const load = () => S.get("crm", []), save = () => S.set("crm", data);
   let data = load();
   const TYPES = ["Lead", "Order", "Booking", "Handoff"];
+  const PLURAL = { Lead: "Leads", Order: "Orders", Booking: "Bookings", Handoff: "Handoffs" };
   const STATUSES = {
     Lead: ["New", "Contacted", "Interested", "Won", "Lost"],
     Order: ["New", "Confirmed", "Shipped", "Delivered", "Cancelled"],
     Booking: ["New", "Confirmed", "Done", "No-show", "Cancelled"],
     Handoff: ["New", "Replied", "Closed"],
   };
-  const PLURAL = { Lead: "Leads", Order: "Orders", Booking: "Bookings", Handoff: "Handoffs" };
-  let tab = "All", selected = new Set(), editing = null;
+  const url = new URLSearchParams(location.search);
+  let view = url.get("view") || "pipeline", type = url.get("type") || "Lead", sort = { k: "createdAt", dir: -1 }, selected = new Set();
 
   const money = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
-  const digits = p => (p || "").replace(/\D/g, "");
-  const waNum = p => { const d = digits(p); return d.length === 10 ? "91" + d : d; };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const digits = p => (p || "").replace(/\D/g, ""), waNum = p => { const d = digits(p); return d.length === 10 ? "91" + d : d; };
   const when = t => new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  const itemsText = r => (r.items || []).map(i => `${i.quantity || 1} × ${i.product}${i.option ? " (" + i.option + ")" : ""}`).join(", ");
-  const details = r => r.type === "Order" ? itemsText(r) : r.type === "Booking" ? (r.when || "") : (r.interest || "");
-  const sub = r => r.type === "Order" ? [r.orderId, r.address].filter(Boolean).join(" · ") : r.type === "Booking" ? r.interest : "";
-  const text = r => [r.name, r.phone, r.email, r.interest, r.address, r.when, r.orderId, itemsText(r), r.notes].join(" ").toLowerCase();
+  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago"; };
+  const items = r => (r.items || []).map(i => `${i.quantity || 1} × ${i.product}${i.option ? " (" + i.option + ")" : ""}`).join(", ");
+  const detail = r => r.type === "Order" ? items(r) : r.type === "Booking" ? [r.when, r.interest].filter(Boolean).join(" · ") : (r.interest || "");
+  const hay = r => [r.name, r.phone, r.email, r.interest, r.address, r.when, r.orderId, items(r), r.notes].join(" ").toLowerCase();
+  const setStatus = (r, to) => { if (r.status === to) return; (r.history = r.history || []).push({ at: Date.now(), from: r.status, to }); r.status = to; save(); };
 
-  function stats() {
-    $("sLeads").textContent = data.filter(r => r.type === "Lead" && r.status === "New").length;
-    const open = data.filter(r => r.type === "Order" && !["Delivered", "Cancelled"].includes(r.status));
-    $("sOrders").textContent = open.length;
-    $("sValue").textContent = money(data.filter(r => r.type === "Order" && r.status !== "Cancelled").reduce((t, r) => t + (Number(r.total) || 0), 0));
-    $("sBookings").textContent = data.filter(r => r.type === "Booking" && r.status === "New").length;
+  /* ---------- sample data so the dashboards can be explored ---------- */
+  function sampleUI() {
+    const has = data.some(r => r.sample);
+    $("sampleBar").hidden = data.length > 3 && !has;
+    $("sampleText").textContent = has ? "Sample customers are mixed in with your real ones." : "Only a few customers so far. Load sample customers to see the dashboards filled in.";
+    $("sampleBtn").textContent = has ? "Remove sample customers" : "Load sample customers";
   }
-  function tabs() {
-    const t = $("tabs"); t.innerHTML = "";
-    ["All", ...TYPES].forEach(k => {
+  $("sampleBtn").onclick = () => {
+    if (data.some(r => r.sample)) { data = data.filter(r => !r.sample); save(); return render(); }
+    const names = ["Priya S", "Arun K", "Kavya R", "Rahul M", "Fatima Z", "Vikram P", "Sneha I", "Imran A", "Divya N", "Karthik V", "Ananya T", "Suresh B", "Meera L", "Rohan D", "Ayesha F", "Nikhil G"];
+    const prods = [["Classic Snapback", 749, "Forest Green"], ["Dad Cap", 649, "Navy"], ["Custom cap", 899, "Logo print"], ["Classic Snapback", 749, "Black"]];
+    const sites = ["desniosense.com", "desniosense.com", "muxion.in", "mariamparvez.in"];
+    let seed = 7; const rnd = n => { seed = (seed * 9301 + 49297) % 233280; return Math.floor(seed / 233280 * n); };
+    const out = [];
+    for (let i = 0; i < 46; i++) {
+      const t = ["Lead", "Lead", "Order", "Order", "Booking", "Lead", "Handoff"][rnd(7)], name = names[rnd(names.length)];
+      const at = Date.now() - rnd(29) * C.DAY - rnd(20) * 36e5, st = STATUSES[t][rnd(STATUSES[t].length)];
+      const r = { id: "S" + i, sample: true, type: t, name, phone: "98" + (40000000 + rnd(9999999)), status: st, notes: "", createdAt: at, source: sites[rnd(4)], history: st === "New" ? [] : [{ at: at + 36e5, from: "New", to: st }] };
+      if (t === "Order") { const p = prods[rnd(4)], q = 1 + rnd(3); Object.assign(r, { items: [{ product: p[0], option: p[2], quantity: q, unit_price: p[1] }], total: p[1] * q, orderId: "FH-" + (10000 + i), address: ["Adyar", "Anna Nagar", "T Nagar", "Velachery"][rnd(4)] + ", Chennai" }); }
+      else if (t === "Booking") Object.assign(r, { when: ["Sat 11am", "Mon 4pm", "Fri 6pm"][rnd(3)], interest: "Custom cap fitting" });
+      else r.interest = ["Custom caps for a cricket team", "Bulk order for a college fest", "Wants the green snapback", "Corporate gifting, 50 caps", "Asked about returns"][rnd(5)];
+      out.push(r);
+    }
+    data = [...data, ...out].sort((a, b) => b.createdAt - a.createdAt); save(); render();
+  };
+
+  /* ---------- KPIs ---------- */
+  function kpis() {
+    const since = Date.now() - 14 * C.DAY, recent = data.filter(r => r.createdAt >= since), prev = data.filter(r => r.createdAt < since && r.createdAt >= since - 14 * C.DAY);
+    const days = C.byDay(data, 14), orders = recent.filter(r => r.type === "Order" && r.status !== "Cancelled");
+    const value = orders.reduce((t, r) => t + (Number(r.total) || 0), 0);
+    $("kNew").textContent = data.filter(r => r.type === "Lead" && r.status === "New").length;
+    $("kNewFoot").textContent = `${recent.filter(r => r.type === "Lead").length} leads in 14 days`;
+    $("kOrders").textContent = orders.length;
+    const diff = orders.length - prev.filter(r => r.type === "Order" && r.status !== "Cancelled").length;
+    $("kOrdersFoot").textContent = diff === 0 ? "Same as the 14 days before" : `${diff > 0 ? "+" : ""}${diff} vs the 14 days before`;
+    $("kValue").textContent = money(value);
+    $("kValueFoot").textContent = orders.length ? `Avg ${money(value / orders.length)} per order` : "No orders yet";
+    const leads = data.filter(r => r.type === "Lead"), closed = leads.filter(r => r.status === "Won" || r.status === "Lost"), won = leads.filter(r => r.status === "Won");
+    $("kWin").textContent = closed.length ? Math.round(won.length / closed.length * 100) + "%" : "—";
+    $("kWinFoot").textContent = closed.length ? `${won.length} won of ${closed.length} decided` : "Mark leads Won or Lost to see this";
+    C.sparkline($("sLead"), days.map(d => d.Lead), "--series-lead");
+    C.sparkline($("sOrder"), days.map(d => d.Order), "--series-order");
+    C.sparkline($("sValue"), C.byDay(data.filter(r => r.type === "Order" && r.status !== "Cancelled"), 14, r => Number(r.total) || 0).map(d => d.Order), "--series-order");
+  }
+
+  /* ---------- filters ---------- */
+  function typeTabs() {
+    const t = $("types"); t.innerHTML = "";
+    if (view === "pipeline" && type === "All") type = "Lead";
+    const opts = view === "pipeline" ? TYPES : ["All", ...TYPES];
+    opts.forEach(k => {
       const n = k === "All" ? data.length : data.filter(r => r.type === k).length;
-      if (k === "Handoff" && !n) return;
-      const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(tab === k));
+      if (k === "Handoff" && !n && type !== "Handoff") return;
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(type === k));
       b.innerHTML = `${k === "All" ? "All" : PLURAL[k]}<span class="n">${n}</span>`;
-      b.onclick = () => { tab = k; selected.clear(); statusOptions(); render(); };
+      b.onclick = () => { type = k; selected.clear(); render(); };
       t.append(b);
     });
-  }
-  function statusOptions() {
-    const sel = $("statusFilter"), cur = sel.value;
-    const list = tab === "All" ? [...new Set(Object.values(STATUSES).flat())] : STATUSES[tab];
+    t.hidden = view === "insights";
+    const sel = $("statusFilter"), cur = sel.value, list = type === "All" ? [...new Set(Object.values(STATUSES).flat())] : STATUSES[type];
     sel.innerHTML = '<option value="">Any status</option>' + list.map(s => `<option>${s}</option>`).join("");
-    sel.value = list.includes(cur) ? cur : "";
+    sel.value = list.includes(cur) ? cur : ""; sel.hidden = view !== "table";
+    $("search").hidden = view === "insights";
   }
-  function shown() {
+  const shown = () => {
     const q = $("search").value.trim().toLowerCase(), st = $("statusFilter").value;
-    return data.filter(r => (tab === "All" || r.type === tab) && (!st || r.status === st) && (!q || text(r).includes(q)));
-  }
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const ICON = {
-    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
-    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12Z"/></svg>',
+    return data.filter(r => (type === "All" || r.type === type) && (!st || view !== "table" || r.status === st) && (!q || hay(r).includes(q)));
   };
-  function render() {
-    tabs(); stats();
-    const list = shown(), body = $("rows"); body.innerHTML = "";
+
+  /* ---------- pipeline (kanban) ---------- */
+  function pipeline() {
+    const host = $("pipeline"); host.innerHTML = "";
+    const list = shown();
+    STATUSES[type].forEach(st => {
+      const recs = list.filter(r => r.status === st);
+      const col = document.createElement("section"); col.className = "col"; col.setAttribute("aria-label", `${st}, ${recs.length}`);
+      col.innerHTML = `<div class="col-head">${st}<span>${recs.length}</span></div>${type === "Order" && recs.length ? `<div class="col-total">${money(recs.reduce((t, r) => t + (Number(r.total) || 0), 0))}</div>` : ""}<div class="col-body"></div>`;
+      const body = col.querySelector(".col-body");
+      recs.forEach(r => {
+        const c = document.createElement("div"); c.className = "card"; c.draggable = true; c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", `${r.name || "Visitor"}, ${r.status}. Open details`);
+        c.innerHTML = `<b>${esc(r.name || "Visitor")}</b><p>${esc(detail(r)) || "No details"}</p><div class="card-foot"><span>${ago(r.createdAt)}</span>${r.type === "Order" ? `<b>${money(r.total)}</b>` : r.phone ? `<span>${esc(r.phone)}</span>` : ""}</div>`;
+        c.onclick = () => openDrawer(r); c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDrawer(r); } };
+        c.ondragstart = e => { e.dataTransfer.setData("text/plain", r.id); c.classList.add("dragging"); };
+        c.ondragend = () => c.classList.remove("dragging");
+        body.append(c);
+      });
+      if (st === "New") { const a = document.createElement("button"); a.type = "button"; a.className = "card-add"; a.textContent = "+ Add " + type.toLowerCase(); a.onclick = () => openDrawer(null, type); body.append(a); }
+      col.ondragover = e => { e.preventDefault(); col.classList.add("over"); };
+      col.ondragleave = () => col.classList.remove("over");
+      col.ondrop = e => { e.preventDefault(); col.classList.remove("over"); const r = data.find(x => x.id === e.dataTransfer.getData("text/plain")); if (r) { setStatus(r, st); render(); } };
+      host.append(col);
+    });
+  }
+
+  /* ---------- table ---------- */
+  function table() {
+    const val = (r, k) => k === "total" ? Number(r.total) || 0 : (r[k] || "");
+    const list = shown().sort((a, b) => { const av = val(a, sort.k), bv = val(b, sort.k); return (av > bv ? 1 : av < bv ? -1 : 0) * sort.dir; });
+    const body = $("rows"); body.innerHTML = "";
     list.forEach(r => {
-      const tr = document.createElement("tr"); tr.className = "row";
-      const wa = r.phone ? `<a class="icon-btn" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent("Hi " + (r.name || "") + ", ")}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(r.name)}">${ICON.wa}</a>` : "";
-      tr.innerHTML = `
-        <td class="c-chk"><input type="checkbox" aria-label="Select ${esc(r.name)}" ${selected.has(r.id) ? "checked" : ""}></td>
-        <td class="who"><b>${esc(r.name || "Unknown")}</b>${r.phone ? `<a href="tel:${esc(digits(r.phone))}">${esc(r.phone)}</a>` : ""}${r.email ? `<br><a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ""}</td>
+      const tr = document.createElement("tr"); if (selected.has(r.id)) tr.className = "sel";
+      tr.innerHTML = `<td class="c-chk"><input type="checkbox" aria-label="Select ${esc(r.name)}" ${selected.has(r.id) ? "checked" : ""}></td>
+        <td class="who"><b>${esc(r.name || "Visitor")}</b><span>${esc(r.phone || r.email || "")}</span></td>
         <td><span class="badge ${r.type}">${r.type}</span></td>
-        <td class="what">${esc(details(r)) || "—"}${sub(r) ? `<small>${esc(sub(r))}</small>` : ""}${r.notes ? `<small>Note: ${esc(r.notes)}</small>` : ""}</td>
+        <td class="what">${esc(detail(r)) || "—"}${r.notes ? `<small>${esc(r.notes)}</small>` : ""}</td>
+        <td><span class="status-pill ${r.status}">${r.status}</span></td>
         <td class="money">${r.type === "Order" ? money(r.total) : "—"}</td>
-        <td><select class="st" aria-label="Status for ${esc(r.name)}">${(STATUSES[r.type] || STATUSES.Lead).map(s => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></td>
-        <td class="date">${when(r.createdAt)}</td>
-        <td class="c-btns"><div class="rowbtns">${wa}<button type="button" class="icon-btn" aria-label="Edit ${esc(r.name)}">${ICON.edit}</button><button type="button" class="icon-btn del" aria-label="Delete ${esc(r.name)}">${ICON.del}</button></div></td>`;
-      tr.querySelector("input[type=checkbox]").onchange = e => { e.target.checked ? selected.add(r.id) : selected.delete(r.id); bulkUI(); };
-      tr.querySelector(".st").onchange = e => { r.status = e.target.value; save(); stats(); };
-      tr.querySelector("button.icon-btn:not(.del)").onclick = () => openEdit(r);
-      tr.querySelector(".icon-btn.del").onclick = () => askDelete([r.id]);
+        <td class="date">${when(r.createdAt)}</td>`;
+      const cb = tr.querySelector("input");
+      cb.onclick = e => e.stopPropagation();
+      cb.onchange = () => { cb.checked ? selected.add(r.id) : selected.delete(r.id); tr.classList.toggle("sel", cb.checked); bulkUI(); };
+      tr.onclick = () => openDrawer(r);
+      tr.tabIndex = 0; tr.onkeydown = e => { if (e.key === "Enter") openDrawer(r); };
       body.append(tr);
     });
-    const e = $("empty");
-    if (!data.length) { e.hidden = false; e.innerHTML = "<b>No customers yet</b>When your chatbot takes a lead, order or booking, it shows up here. You can also add a lead yourself."; }
-    else if (!list.length) { e.hidden = false; e.innerHTML = "<b>Nothing matches</b>Try another search or status."; }
-    else e.hidden = true;
     $("all").checked = list.length > 0 && list.every(r => selected.has(r.id));
-    bulkUI();
   }
-  function bulkUI() {
-    const n = selected.size; $("bulk").hidden = n === 0;
-    $("bulkText").textContent = `${n} selected`;
-  }
+  document.querySelectorAll("th button[data-sort]").forEach(b => b.onclick = () => { const k = b.dataset.sort; sort = { k, dir: sort.k === k ? -sort.dir : (k === "name" || k === "status" ? 1 : -1) }; table(); });
   $("all").onchange = e => { shown().forEach(r => e.target.checked ? selected.add(r.id) : selected.delete(r.id)); render(); };
-  $("search").oninput = render; $("statusFilter").onchange = render;
+  function bulkUI() { $("bulk").hidden = selected.size === 0 || view !== "table"; $("bulkText").textContent = `${selected.size} selected`; }
   $("bulkClear").onclick = () => { selected.clear(); render(); };
   $("bulkDel").onclick = () => askDelete([...selected]);
 
-  // ---- delete with confirm + undo ----
+  /* ---------- insights ---------- */
+  function insights() {
+    C.stackedBars($("actChart"), C.byDay(data, 30), { legend: $("actLegend"), label: "Leads, orders, bookings and handoffs per day, last 30 days" });
+    const leads = data.filter(r => r.type === "Lead"), order = STATUSES.Lead;
+    const reached = st => leads.filter(r => r.status !== "Lost" ? order.indexOf(r.status) >= order.indexOf(st) : (r.history || []).some(h => order.indexOf(h.from) >= order.indexOf(st))).length;
+    const stages = [["All leads", leads.length], ["Contacted", reached("Contacted")], ["Interested", reached("Interested")], ["Won", reached("Won")]];
+    $("funnel").innerHTML = leads.length ? stages.map(([l, n]) => `<div class="funnel-row"><span>${l}</span><div class="funnel-bar"><i style="width:${n / leads.length * 100}%"></i></div><b>${n} <small>${Math.round(n / leads.length * 100)}%</small></b></div>`).join("") : '<p class="muted" style="font-size:var(--t-sm)">No leads yet.</p>';
+    const prod = {}; data.filter(r => r.type === "Order" && r.status !== "Cancelled").forEach(r => (r.items || []).forEach(i => { prod[i.product] = (prod[i.product] || 0) + (Number(i.unit_price) || 0) * (Number(i.quantity) || 1); }));
+    rank($("topProducts"), Object.entries(prod), money, "No orders yet.", "--series-order");
+    const src = {}; data.forEach(r => { const s = r.source || "Unknown"; src[s] = (src[s] || 0) + 1; });
+    rank($("sources"), Object.entries(src), n => n + (n === 1 ? " customer" : " customers"), "No customers yet.", "--series-lead");
+  }
+  function rank(ul, entries, fmt, empty, color) {
+    entries.sort((a, b) => b[1] - a[1]); const max = entries.length ? entries[0][1] : 1;
+    ul.innerHTML = entries.slice(0, 5).map(([k, v]) => `<li><span>${esc(k)}</span><b>${fmt(v)}</b><span class="bar"><i style="width:${v / max * 100}%;background:var(${color})"></i></span></li>`).join("") || `<li class="muted">${empty}</li>`;
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    data = load(); sampleUI(); kpis(); typeTabs();
+    document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === view)));
+    ["pipeline", "table", "insights"].forEach(v => $(v).hidden = v !== view);
+    const e = $("empty");
+    if (!data.length && view !== "insights") { e.hidden = false; $("pipeline").hidden = $("table").hidden = true; e.innerHTML = '<b>No customers yet</b>When your chatbot saves a lead, takes an order or books an appointment, it lands here.<br><a class="btn primary" href="builder.html">Test the chatbot</a>'; }
+    else e.hidden = true;
+    if (view === "pipeline" && data.length) pipeline();
+    if (view === "table" && data.length) table();
+    if (view === "insights") insights();
+    bulkUI();
+    history.replaceState(null, "", `?view=${view}&type=${type}`);
+  }
+  document.querySelectorAll("#views button").forEach(b => b.onclick = () => { view = b.dataset.view; selected.clear(); render(); });
+  $("search").oninput = () => view === "pipeline" ? pipeline() : table();
+  $("statusFilter").onchange = table;
+
+  /* ---------- drawer ---------- */
+  let lastFocus = null;
+  function openDrawer(r, newType) {
+    lastFocus = document.activeElement;
+    const t = r ? r.type : (newType || (type === "All" ? "Lead" : type));
+    const host = $("drawerHost");
+    host.innerHTML = `<div class="drawer-scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <div class="drawer-head"><div class="grow"><span class="badge ${t}">${t}</span><h2 id="dTitle" style="margin-top:8px">${r ? esc(r.name || "Visitor") : "Add a " + t.toLowerCase()}</h2>${r ? `<p class="muted" style="font-size:var(--t-sm)">Added ${when(r.createdAt)}${r.source ? " · " + esc(r.source) : ""}</p>` : ""}</div><button class="icon-btn" id="dClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <form class="drawer-body" id="dForm">
+        ${r && (r.phone || r.email) ? `<div class="btn-row" style="margin-bottom:var(--s-5)">${r.phone ? `<a class="btn wa sm" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent("Hi " + (r.name || "") + ", ")}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" href="tel:${digits(r.phone)}">Call</a>` : ""}${r.email ? `<a class="btn sm" href="mailto:${esc(r.email)}">Email</a>` : ""}</div>` : ""}
+        <div class="field"><label for="fStatus">Status</label><select id="fStatus">${STATUSES[t].map(s => `<option${r && r.status === s ? " selected" : ""}>${s}</option>`).join("")}</select></div>
+        ${r && r.type === "Order" ? `<dl class="facts"><dt>Order</dt><dd>${esc(r.orderId || "")}</dd><dt>Items</dt><dd>${esc(items(r))}</dd><dt>Total</dt><dd><b>${money(r.total)}</b></dd></dl>` : ""}
+        <div class="field"><label for="fName">Name</label><input id="fName" value="${r ? esc(r.name) : ""}" required></div>
+        <div class="two"><div class="field"><label for="fPhone">Phone</label><input id="fPhone" inputmode="tel" value="${r ? esc(r.phone) : ""}"></div><div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" value="${r ? esc(r.email) : ""}"></div></div>
+        ${t === "Order" ? `<div class="field"><label for="fAddress">Delivery address</label><input id="fAddress" value="${r ? esc(r.address) : ""}"></div>` : ""}
+        ${t === "Booking" ? `<div class="field"><label for="fWhen">Date and time</label><input id="fWhen" value="${r ? esc(r.when) : ""}"></div>` : ""}
+        <div class="field"><label for="fInterest">${t === "Order" ? "Note" : "Looking for"}</label><input id="fInterest" value="${r ? esc(r.interest) : ""}"></div>
+        <div class="field"><label for="fNotes">Your notes</label><textarea id="fNotes" style="min-height:96px" placeholder="Called on Monday, wants size M…">${r ? esc(r.notes) : ""}</textarea></div>
+        ${r ? `<h3 style="margin:var(--s-5) 0 var(--s-3)">History</h3><ol class="timeline">${[...(r.history || [])].reverse().map(h => `<li>Moved from ${esc(h.from)} to <b>${esc(h.to)}</b><time>${when(h.at)}</time></li>`).join("")}<li>${r.source === "Added by hand" ? "Added by hand" : "Captured by the chatbot"}<time>${when(r.createdAt)}</time></li></ol>` : ""}
+      </form>
+      <div class="drawer-foot">${r ? '<button class="btn danger sm" id="dDel" type="button">Delete</button>' : "<span></span>"}<div class="btn-row"><button class="btn" id="dCancel" type="button">Cancel</button><button class="btn primary" type="submit" form="dForm">Save</button></div></div>
+    </aside>`;
+    const close = () => { host.innerHTML = ""; if (lastFocus) lastFocus.focus(); };
+    host.querySelector(".drawer-scrim").onclick = close; $("dClose").onclick = close; $("dCancel").onclick = close;
+    host.querySelector(".drawer").onkeydown = e => { if (e.key === "Escape") close(); };
+    if (r) $("dDel").onclick = () => askDelete([r.id]);
+    $("dForm").onsubmit = e => {
+      e.preventDefault();
+      const v = id => $(id) ? $(id).value.trim() : undefined;
+      const name = v("fName"); if (!name) return $("fName").focus();
+      const fields = { name, phone: v("fPhone"), email: v("fEmail"), interest: v("fInterest"), notes: v("fNotes") };
+      if ($("fAddress")) fields.address = v("fAddress"); if ($("fWhen")) fields.when = v("fWhen");
+      if (r) { const rec = data.find(x => x.id === r.id); Object.assign(rec, fields); setStatus(rec, $("fStatus").value); save(); }
+      else S.addRecord(Object.assign({ type: t, status: $("fStatus").value, source: "Added by hand", total: 0, items: [] }, fields));
+      close(); render();
+    };
+    $("fName").focus();
+  }
+  $("addBtn").onclick = () => openDrawer(null);
+
+  /* ---------- delete with undo ---------- */
   let pending = null, undoTimer = null;
   function askDelete(ids) {
     const recs = data.filter(r => ids.includes(r.id)); if (!recs.length) return;
-    $("cTitle").textContent = recs.length === 1 ? `Delete ${recs[0].name || "this record"}?` : `Delete ${recs.length} records?`;
-    $("cText").textContent = recs.length === 1 ? `This removes the ${recs[0].type.toLowerCase()} and its notes. You can undo for a few seconds.` : "This removes them and their notes. You can undo for a few seconds.";
+    $("cTitle").textContent = recs.length === 1 ? `Delete ${recs[0].name || "this customer"}?` : `Delete ${recs.length} customers?`;
+    $("cText").textContent = "Their details and notes are removed. You can undo for a few seconds.";
     pending = ids; $("confirm").showModal();
   }
   $("cNo").onclick = () => { pending = null; $("confirm").close(); };
   $("cYes").onclick = () => {
-    const ids = pending || []; $("confirm").close(); if ($("dlg").open) $("dlg").close();
+    const ids = pending || []; $("confirm").close(); $("drawerHost").innerHTML = "";
     const removed = data.filter(r => ids.includes(r.id));
     data = data.filter(r => !ids.includes(r.id)); ids.forEach(id => selected.delete(id)); save(); render();
-    $("toastText").textContent = removed.length === 1 ? `Deleted ${removed[0].name || "record"}` : `Deleted ${removed.length} records`;
+    $("toastText").textContent = removed.length === 1 ? `Deleted ${removed[0].name || "customer"}` : `Deleted ${removed.length} customers`;
     $("toast").hidden = false; clearTimeout(undoTimer);
-    $("undo").onclick = () => { data = [...removed, ...data].sort((a, b) => b.createdAt - a.createdAt); save(); render(); $("toast").hidden = true; };
+    $("undo").onclick = () => { data = [...removed, ...load()].sort((a, b) => b.createdAt - a.createdAt); save(); render(); $("toast").hidden = true; };
     undoTimer = setTimeout(() => $("toast").hidden = true, 6000);
   };
 
-  // ---- add / edit ----
-  $("fType").innerHTML = TYPES.map(t => `<option>${t}</option>`).join("");
-  function fillStatus(type, cur) { $("fStatus").innerHTML = STATUSES[type].map(s => `<option${s === cur ? " selected" : ""}>${s}</option>`).join(""); }
-  function typeUI(type) {
-    $("itemsBox").hidden = !(editing && editing.type === "Order" && (editing.items || []).length) || type !== "Order";
-    $("addrBox").hidden = type !== "Order"; $("whenBox").hidden = type !== "Booking";
-  }
-  $("fType").onchange = () => { fillStatus($("fType").value, "New"); typeUI($("fType").value); };
-  function openEdit(r) {
-    editing = r || null;
-    const t = r ? r.type : (tab !== "All" ? tab : "Lead");
-    $("dlgTitle").textContent = r ? `${r.type}: ${r.name || "Unknown"}` : "Add a lead";
-    $("fType").value = t; fillStatus(t, r ? r.status : "New");
-    $("fName").value = r ? r.name || "" : ""; $("fPhone").value = r ? r.phone || "" : ""; $("fEmail").value = r ? r.email || "" : "";
-    $("fAddress").value = r ? r.address || "" : ""; $("fWhen").value = r ? r.when || "" : "";
-    $("fInterest").value = r ? r.interest || "" : ""; $("fNotes").value = r ? r.notes || "" : "";
-    $("fItems").textContent = r && r.type === "Order" ? `${itemsText(r)} · ${money(r.total)}${r.orderId ? " · " + r.orderId : ""}` : "";
-    typeUI(t);
-    $("dDel").hidden = !r;
-    const wa = $("dWa"); wa.hidden = !(r && r.phone); if (r && r.phone) wa.href = `https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent("Hi " + (r.name || "") + ", ")}`;
-    $("dlg").showModal(); $("fName").focus();
-  }
-  $("addBtn").onclick = () => openEdit(null);
-  $("dCancel").onclick = () => $("dlg").close();
-  $("dDel").onclick = () => editing && askDelete([editing.id]);
-  $("form").addEventListener("submit", e => {
-    e.preventDefault();
-    const name = $("fName").value.trim(); if (!name) return $("fName").focus();
-    const v = { type: $("fType").value, status: $("fStatus").value, name, phone: $("fPhone").value.trim(), email: $("fEmail").value.trim(), address: $("fAddress").value.trim(), when: $("fWhen").value.trim(), interest: $("fInterest").value.trim(), notes: $("fNotes").value.trim() };
-    if (editing) Object.assign(editing, v);
-    else data.unshift(Object.assign({ id: "R" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: Date.now(), source: "Added by hand", total: 0, items: [] }, v));
-    save(); $("dlg").close(); render();
-  });
-
-  // ---- export ----
+  /* ---------- export ---------- */
   $("exportBtn").onclick = () => {
     const cols = ["Type", "Status", "Name", "Phone", "Email", "Looking for", "Order", "Total", "Address", "Booking time", "Notes", "Source", "Added"];
-    const rows = data.map(r => [r.type, r.status, r.name, r.phone, r.email, r.interest, itemsText(r), r.type === "Order" ? r.total : "", r.address, r.when, r.notes, r.source, new Date(r.createdAt).toISOString()]);
+    const rows = data.map(r => [r.type, r.status, r.name, r.phone, r.email, r.interest, items(r), r.type === "Order" ? r.total : "", r.address, r.when, r.notes, r.source, new Date(r.createdAt).toISOString()]);
     const csv = [cols, ...rows].map(row => row.map(c => `"${String(c == null ? "" : c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
     a.download = `faheen-customers-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
 
-  // Stay in sync if the chatbot adds records in another tab.
-  window.addEventListener("storage", e => { if (e.key === KEY) { data = load(); render(); } });
-  statusOptions(); render();
+  window.addEventListener("storage", e => { if (e.key === "faheen:crm") render(); });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (view === "insights") insights(); }, 150); });
+  render();
 })();
 </script>
 </body>

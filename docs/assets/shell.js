@@ -4,6 +4,21 @@
     get(k, d) { try { const v = localStorage.getItem("faheen:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem("faheen:" + k, JSON.stringify(v)); } catch {} },
   };
+  // The chatbot's settings and how they become widget config (shared by builder, install and overview).
+  const BOT_DEFAULTS = { name: "Assistant", business: "", color: "#327a6c", greeting: "Hi! How can I help you today?", sugg: "", info: "", wa: "",
+    fVoice: true, fActions: true, pBase: 999, pVoice: 499, pActions: 499, position: "right", launcher: "faheen", logo: "" };
+  S.bot = () => Object.assign({}, BOT_DEFAULTS, S.get("bot", {}));
+  S.widgetConfig = (withKey = true) => {
+    const b = S.bot();
+    return { name: b.name || "Assistant", business: b.business, color: b.color, greeting: b.greeting, info: b.info,
+      suggestions: (b.sugg || "").split(",").map(x => x.trim()).filter(Boolean).slice(0, 4), whatsapp: b.wa,
+      key: withKey ? S.get("key", "") : "", voice: !!b.fVoice, actions: !!b.fActions, position: b.position, launcher: b.launcher, logo: b.logo };
+  };
+  S.addRecord = rec => {
+    const list = S.get("crm", []);
+    list.unshift(Object.assign({ id: "R" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), status: "New", notes: "", createdAt: Date.now(), source: "Chatbot", history: [] }, rec));
+    S.set("crm", list);
+  };
   window.FaheenStore = S;
 
   // One-time move: records the bot saved before the CRM existed become CRM records.
@@ -35,7 +50,7 @@
     S.set("acts", S.get("acts", []).map(a => Object.assign(a, { synced: true })));
   })();
 
-  const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 3h26a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H18l-8 7v-7H7a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6Z" fill="#0B7A69"/><g transform="translate(4.12 27.50) scale(0.02951 -0.02951)" fill="#fff"><path d="M268 0Q174 0 119.5 54.0Q65 108 65 203.5Q65 230.5 69.2 258.2Q73.5 286 81.5 311.8Q89.5 337.5 99.5 357.5H248.5Q241.5 326.5 237.5 294.5Q233.5 262.5 233.5 230.5Q233.5 187.5 259.5 160.8Q285.5 134 327.5 134H572Q555 150 542.0 170.5Q529 191 521.8 215.2Q514.5 239.5 514.5 265.5Q514.5 336.5 550.2 388.8Q586 441 653.8 469.8Q721.5 498.5 817.5 498.5H1011V0ZM842 134V364.5H820.5Q778.5 364.5 748.0 351.5Q717.5 338.5 701.0 312.8Q684.5 287 684.5 248.5Q684.5 213.5 701.8 187.5Q719 161.5 749.0 147.8Q779 134 815.5 134Z"/><path d="M754.5 588.5Q721.0 588.5 701.2 610.0Q681.5 631.5 681.5 667.0Q681.5 704.0 700.5 724.8Q719.5 745.5 754.5 745.5Q788.0 745.5 807.2 725.0Q826.5 704.5 826.5 667.0Q826.5 630.5 806.8 609.5Q787.0 588.5 754.5 588.5Z"/></g></svg>';
+  const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 3h26a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H18l-8 7v-7H7a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6Z" fill="#327a6c"/><g transform="translate(4.12 27.50) scale(0.02951 -0.02951)" fill="#fff"><path d="M268 0Q174 0 119.5 54.0Q65 108 65 203.5Q65 230.5 69.2 258.2Q73.5 286 81.5 311.8Q89.5 337.5 99.5 357.5H248.5Q241.5 326.5 237.5 294.5Q233.5 262.5 233.5 230.5Q233.5 187.5 259.5 160.8Q285.5 134 327.5 134H572Q555 150 542.0 170.5Q529 191 521.8 215.2Q514.5 239.5 514.5 265.5Q514.5 336.5 550.2 388.8Q586 441 653.8 469.8Q721.5 498.5 817.5 498.5H1011V0ZM842 134V364.5H820.5Q778.5 364.5 748.0 351.5Q717.5 338.5 701.0 312.8Q684.5 287 684.5 248.5Q684.5 213.5 701.8 187.5Q719 161.5 749.0 147.8Q779 134 815.5 134Z"/><path d="M754.5 588.5Q721.0 588.5 701.2 610.0Q681.5 631.5 681.5 667.0Q681.5 704.0 700.5 724.8Q719.5 745.5 754.5 745.5Q788.0 745.5 807.2 725.0Q826.5 704.5 826.5 667.0Q826.5 630.5 806.8 609.5Q787.0 588.5 754.5 588.5Z"/></g></svg>';
   const I = {
     home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
     bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
@@ -43,6 +58,7 @@
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
     ds: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
   };
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const page = document.body.dataset.page || "";
@@ -58,6 +74,7 @@
     <nav class="side-nav" aria-label="Main">
       ${link("./", "overview", "home", "Overview")}
       ${link("builder.html", "builder", "bot", "Chatbot builder")}
+      ${link("install.html", "install", "code", "Add to website")}
       ${link("crm.html", "crm", "crm", "Customers", newLeads ? `<span class="count" aria-label="${newLeads} new">${newLeads}</span>` : "")}
     </nav>
     <p class="side-label">Workspace</p>
