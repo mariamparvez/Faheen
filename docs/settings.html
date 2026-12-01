@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings · Faheen</title>
+<link rel="stylesheet" href="assets/faheen.css">
+<style>
+  .set { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding: 24px; border-top: 1px solid var(--line); }
+  .set:first-of-type { border-top: 0; }
+  .set > div:first-child p { color: var(--muted); font-size: var(--t-sm); margin-top: 4px; }
+  @media (max-width: 760px) { .set { grid-template-columns: 1fr; gap: 12px; } }
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: var(--t-sm); }
+  .kv:first-child { border-top: 0; }
+  .kv span { color: var(--muted); }
+</style>
+</head>
+<body data-page="settings">
+<main class="page" style="max-width:960px">
+  <div class="page-head"><div><h1>Settings</h1><p class="lede">The AI connection, credits and the data stored in this browser.</p></div></div>
+
+  <section class="panel">
+    <div class="set">
+      <div><h2>AI connection</h2><p>The business's own AI account that answers customers.</p></div>
+      <div>
+        <div id="connected" hidden>
+          <p style="margin-bottom:12px"><span class="key-ok" id="aiName"></span></p>
+          <div class="well" style="margin-bottom:12px;font-size:var(--t-sm)">Key ending <b id="keyEnd" class="num"></b> · saved only in this browser</div>
+          <button class="btn ghost" id="remove" type="button">Remove key</button>
+        </div>
+        <div id="notConnected">
+          <label for="key">Gemini or Claude API key</label>
+          <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key here" style="flex:1;min-width:220px"><button class="btn primary" id="save" type="button">Connect</button></div>
+          <p class="hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="set">
+      <div><h2>AI credits</h2><p>Paid straight to Google. Faheen takes no cut.</p></div>
+      <div>
+        <p style="margin-bottom:12px">Free Gemini use has daily limits. To serve more customers, the business tops up its own Google account from $10, with optional auto top-up. If credits run out, the chatbot tells you so.</p>
+        <div class="btn-row">
+          <a class="btn" href="https://aistudio.google.com/billing" target="_blank" rel="noopener">Top up AI credits</a>
+          <a class="btn ghost" href="https://aistudio.google.com/usage" target="_blank" rel="noopener">See usage on Google</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="set">
+      <div><h2>Data in this browser</h2><p>Chatbot settings and customer records are stored on this device.</p></div>
+      <div>
+        <div style="margin-bottom:16px">
+          <div class="kv"><span>Chatbot</span><b id="dBot"></b></div>
+          <div class="kv"><span>Customer records</span><b id="dCrm" class="num"></b></div>
+          <div class="kv"><span>Website pointers</span><b id="dPts" class="num"></b></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="backup" type="button">Download backup</button>
+          <label class="btn ghost" for="restoreFile" style="margin:0">Restore backup</label>
+          <input id="restoreFile" type="file" accept="application/json" class="sr-only">
+          <button class="btn danger" id="wipe" type="button">Delete all data</button>
+        </div>
+        <p class="hint" id="dataMsg" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirm" aria-labelledby="cTitle">
+  <div class="dlg">
+    <h2 id="cTitle">Delete all Faheen data?</h2>
+    <p>This removes the chatbot, every customer record and the AI key from this browser. It can't be undone, so download a backup first if you might need it.</p>
+    <div class="foot" style="justify-content:flex-end">
+      <button class="btn ghost" id="cNo" type="button">Keep my data</button>
+      <button class="btn danger" id="cYes" type="button">Delete everything</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="assets/shell.js"></script>
+<script>
+(() => {
+  const S = window.FaheenStore, $ = id => document.getElementById(id);
+  function ui() {
+    const k = S.get("key", "");
+    $("connected").hidden = !k; $("notConnected").hidden = !!k;
+    if (k) { $("aiName").textContent = (/^sk-ant-/.test(k) ? "Claude" : "Gemini") + " is connected"; $("keyEnd").textContent = "…" + k.slice(-4); }
+    const bot = S.get("bot", {});
+    $("dBot").textContent = bot.name ? `${bot.name}${bot.business ? " · " + bot.business : ""}` : "Not set up";
+    $("dCrm").textContent = S.get("crm", []).length;
+    $("dPts").textContent = S.get("points", []).length;
+  }
+  $("save").onclick = () => { const v = $("key").value.trim(); if (!v) return $("key").focus(); S.set("key", v); $("key").value = ""; location.reload(); };
+  $("remove").onclick = () => { localStorage.removeItem("faheen:key"); location.reload(); };
+  $("backup").onclick = () => {
+    const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("faheen:") && k !== "faheen:key") data[k] = localStorage.getItem(k); }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "faheen", at: new Date().toISOString(), data }, null, 2)], { type: "application/json" }));
+    a.download = `faheen-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+    $("dataMsg").textContent = "Backup downloaded. It doesn't include your AI key.";
+  };
+  $("restoreFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const j = JSON.parse(await f.text()); if (j.app !== "faheen") throw 0; Object.entries(j.data).forEach(([k, v]) => k.startsWith("faheen:") && localStorage.setItem(k, v)); $("dataMsg").textContent = "Backup restored."; ui(); }
+    catch { $("dataMsg").textContent = "That file isn't a Faheen backup."; }
+  };
+  $("wipe").onclick = () => $("confirm").showModal();
+  $("cNo").onclick = () => $("confirm").close();
+  $("cYes").onclick = () => { Object.keys(localStorage).filter(k => k.startsWith("faheen:")).forEach(k => localStorage.removeItem(k)); location.href = "./"; };
+  ui();
+})();
+</script>
+</body>
+</html>

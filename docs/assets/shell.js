@@ -1,0 +1,90 @@
+// Faheen app shell: sidebar navigation, mobile menu, AI status and shared storage helpers.
+(() => {
+  const S = {
+    get(k, d) { try { const v = localStorage.getItem("faheen:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("faheen:" + k, JSON.stringify(v)); } catch {} },
+  };
+  window.FaheenStore = S;
+
+  // One-time move: records the bot saved before the CRM existed become CRM records.
+  (function migrate() {
+    const acts = S.get("acts", []).filter(a => !a.synced), crm = S.get("crm", []);
+    if (!acts.length) return;
+    const have = new Set(crm.map(r => r.id).concat(crm.map(r => r.orderId).filter(Boolean)));
+    const moved = [];
+    acts.forEach(a => {
+      const parts = (a.title || "").split(" · ");
+      let rec = null;
+      if (a.kind === "Order") {
+        const [orderId, name, total] = parts;
+        if (have.has(orderId)) return;
+        const [itemsTxt, rest = ""] = (a.detail || "").split(" → ");
+        const [address, phone] = rest.split(" · ");
+        rec = { type: "Order", orderId, name, total: Number(String(total || "").replace(/[^\d.]/g, "")) || 0, address: address || "", phone: phone || "", interest: "",
+          items: (itemsTxt || "").split(", ").filter(Boolean).map(t => { const m = t.match(/^(\d+) × (.+?)(?: \((.+)\))?$/); return m ? { quantity: +m[1], product: m[2], option: m[3] || "" } : { quantity: 1, product: t }; }) };
+      } else if (a.kind === "Lead") {
+        rec = { type: "Lead", name: parts[0], phone: parts.find(p => /\d{6,}/.test(p)) || "", email: parts.find(p => p.includes("@")) || "", interest: a.detail || "" };
+      } else if (a.kind === "Booking") {
+        const [reason, phone] = (a.detail || "").split(" · ");
+        rec = { type: "Booking", name: parts[0], when: parts[1] || "", interest: reason || "Appointment", phone: phone || "" };
+      } else if (a.kind === "Handoff") rec = { type: "Handoff", name: "Visitor", interest: a.detail || "" };
+      const id = "A" + (a.at || 0).toString(36);
+      if (rec && !have.has(id)) moved.push(Object.assign({ id, status: "New", notes: "", createdAt: a.at || Date.now(), source: "Chatbot" }, rec));
+    });
+    if (moved.length) S.set("crm", [...crm, ...moved].sort((x, y) => y.createdAt - x.createdAt));
+    S.set("acts", S.get("acts", []).map(a => Object.assign(a, { synced: true })));
+  })();
+
+  const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4h24a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H18l-8 7v-7H8a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6Z" fill="#0B7A69"/><path d="M13 11h13M13 17h9M13 11v12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="28.5" cy="20.5" r="3" fill="#E89A1C"/></svg>';
+  const I = {
+    home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
+    bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
+    crm: '<path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
+    ds: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  };
+  const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const page = document.body.dataset.page || "";
+  const newLeads = S.get("crm", []).filter(r => r.status === "New" && (r.type === "Lead" || r.type === "Order" || r.type === "Booking")).length;
+  const key = S.get("key", "");
+  const ai = key ? (/^sk-ant-/.test(key) ? "Claude" : "Gemini") : "";
+  const link = (href, id, icon, label, extra = "") => `<a href="${href}"${page === id ? ' aria-current="page"' : ""}>${svg(I[icon])}<span>${label}</span>${extra}</a>`;
+
+  const side = document.createElement("aside");
+  side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
+  side.innerHTML = `
+    <a class="logo" href="./">${LOGO}<span>Faheen</span></a>
+    <nav class="side-nav" aria-label="Main">
+      ${link("./", "overview", "home", "Overview")}
+      ${link("builder.html", "builder", "bot", "Chatbot builder")}
+      ${link("crm.html", "crm", "crm", "Customers", newLeads ? `<span class="count" aria-label="${newLeads} new">${newLeads}</span>` : "")}
+    </nav>
+    <p class="side-label">Workspace</p>
+    <nav class="side-nav" aria-label="Workspace">
+      ${link("settings.html", "settings", "settings", "Settings")}
+      ${link("design-system.html", "ds", "ds", "Design system")}
+    </nav>
+    <div class="side-foot">
+      <a class="ai-pill${ai ? " on" : ""}" href="settings.html"><i></i>${ai ? `<span><b>${ai}</b> connected</span>` : "<span>AI not connected</span>"}</a>
+    </div>`;
+
+  const bar = document.createElement("header");
+  bar.className = "mobile-bar";
+  bar.innerHTML = `<button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">${svg(I.menu)}</button><a class="logo" href="./">${LOGO}<span>Faheen</span></a>`;
+
+  const main = document.querySelector("main");
+  const app = document.createElement("div"); app.className = "app";
+  const col = document.createElement("div"); col.style.minWidth = "0";
+  main.parentNode.insertBefore(app, main);
+  col.append(bar, main); app.append(side, col);
+
+  const btn = bar.querySelector(".menu-btn"); let scrim = null;
+  const close = () => { side.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); if (scrim) { scrim.remove(); scrim = null; } };
+  btn.onclick = () => {
+    side.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+    scrim = document.createElement("div"); scrim.className = "scrim"; scrim.onclick = close; document.body.append(scrim);
+    side.querySelector("a").focus();
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) { close(); btn.focus(); } });
+})();

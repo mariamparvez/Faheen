@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design system · Faheen</title>
+<link rel="stylesheet" href="assets/faheen.css">
+<style>
+  .ds-sec { padding: 28px; border-top: 1px solid var(--line); }
+  .ds-sec:first-child { border-top: 0; }
+  .ds-sec > h2 { margin-bottom: 4px; }
+  .ds-sec > p { color: var(--muted); margin-bottom: 20px; max-width: 64ch; font-size: var(--t-sm); }
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .sw { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+  .sw i { display: block; height: 64px; }
+  .sw div { padding: 10px 12px; font-size: var(--t-sm); }
+  .sw b { display: block; }
+  .sw code, code { font: 500 var(--t-xs)/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); }
+  .type-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
+  .type-row:first-child { border-top: 0; }
+  .type-row code { white-space: nowrap; }
+  .demo { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .spec { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .space-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: var(--t-sm); }
+  .space-row i { display: block; height: 12px; background: var(--teal); border-radius: 3px; }
+  .radius-demo { width: 72px; height: 72px; background: var(--sunken); border: 1.5px solid var(--line-strong); }
+  .rule { list-style: none; margin: 0; padding: 0; }
+  .rule li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .rule li:first-child { border-top: 0; }
+  .rule b { display: block; }
+  .rule span { color: var(--muted); font-size: var(--t-sm); }
+  .mini-chat { width: 340px; max-width: 100%; height: auto; max-height: none; }
+  .mini-chat .log { min-height: 0; }
+  @media (max-width: 600px) { .type-row { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body data-page="ds">
+<main class="page">
+  <div class="page-head"><div><h1>Faheen design system</h1><p class="lede">The colours, type, spacing and components every Faheen screen is built from. All of it lives in one file, <code>assets/faheen.css</code>. Change a token there and every page follows.</p></div></div>
+
+  <div class="panel">
+    <section class="ds-sec" aria-labelledby="principles">
+      <h2 id="principles">Principles</h2>
+      <p>The rules behind the choices below.</p>
+      <ul class="rule">
+        <li><b>Calm by default, loud when it matters</b><span>Ink and paper carry the product. Teal means "do this". Marigold appears only when something needs attention, like a new lead.</span></li>
+        <li><b>Plain words</b><span>Buttons say exactly what happens: "Read website", "Yes, teach the bot these", "Delete everything". Errors say what went wrong and what to do next.</span></li>
+        <li><b>The business's brand leads in the chat</b><span>Faheen's own colours stay out of the chatbot. Each bot takes its business's colour, and text on it switches between light and dark so it stays readable.</span></li>
+        <li><b>Nothing is lost by accident</b><span>Deleting asks first and offers Undo. Data can be backed up and restored.</span></li>
+      </ul>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="colour">
+      <h2 id="colour">Colour</h2>
+      <p>A cool, ink-led palette with one warm accent. Every text pairing below meets WCAG AA contrast.</p>
+      <div class="swatch-grid" id="swatches"></div>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="type">
+      <h2 id="type">Typography</h2>
+      <p>Bricolage Grotesque gives headings their character. Hanken Grotesk keeps the interface easy to read. Numbers use tabular figures so columns line up.</p>
+      <div>
+        <div class="type-row"><code>Display · 44</code><span style="font:750 var(--t-3xl)/1.05 var(--font-display);letter-spacing:-.02em">Your chatbots are working</span></div>
+        <div class="type-row"><code>H1 · 32</code><h1>Chatbot builder</h1></div>
+        <div class="type-row"><code>H2 · 18</code><h2>Read the business website</h2></div>
+        <div class="type-row"><code>Body · 16</code><span>The AI goes through the site and lists what the business offers.</span></div>
+        <div class="type-row"><code>Small · 14</code><span style="font-size:var(--t-sm);color:var(--muted)">Takes about 20–40 seconds.</span></div>
+        <div class="type-row"><code>Figures</code><span style="font:750 var(--t-2xl)/1 var(--font-display)" class="num">₹1,498 · 24 leads</span></div>
+      </div>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="space">
+      <h2 id="space">Spacing and shape</h2>
+      <p>A 4px grid. Small radius for controls, larger for containers, full for pills. Shadows are kept for things that float, like dialogs and the chat preview.</p>
+      <div class="spec">
+        <div id="spaces"></div>
+        <div class="demo">
+          <div style="text-align:center"><div class="radius-demo" style="border-radius:var(--r-sm)"></div><code>8 · controls</code></div>
+          <div style="text-align:center"><div class="radius-demo" style="border-radius:var(--r-md)"></div><code>12 · groups</code></div>
+          <div style="text-align:center"><div class="radius-demo" style="border-radius:var(--r-lg)"></div><code>18 · panels</code></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="buttons">
+      <h2 id="buttons">Buttons</h2>
+      <p>One primary action per area. Teal for the main action, ink for strong secondary actions, outlined for everything else, red only for deleting.</p>
+      <div class="demo">
+        <button class="btn primary" type="button">Connect</button>
+        <button class="btn" type="button">Read website</button>
+        <button class="btn ghost" type="button">Export CSV</button>
+        <button class="btn danger" type="button">Delete</button>
+        <button class="btn wa" type="button">WhatsApp</button>
+        <button class="btn ghost sm" type="button">Small</button>
+        <button class="btn primary" type="button" disabled>Disabled</button>
+      </div>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="forms">
+      <h2 id="forms">Form fields</h2>
+      <p>Labels sit above fields, and hints sit below in muted text. Focus shows a teal ring.</p>
+      <div class="spec">
+        <div class="field"><label for="dsName">Bot name</label><input id="dsName" value="Desi"><p class="hint">Shown at the top of the chat.</p></div>
+        <div class="field"><label for="dsSel">Status</label><select id="dsSel"><option>New</option><option>Contacted</option><option>Won</option></select></div>
+        <div class="field"><label class="plan-main" style="font-weight:400"><input type="checkbox" checked><span><strong>Voice conversation</strong><span>Talks hands-free.</span></span></label></div>
+      </div>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="badges">
+      <h2 id="badges">Badges and tabs</h2>
+      <p>Each record type keeps one colour everywhere it appears.</p>
+      <div class="demo" style="margin-bottom:16px">
+        <span class="badge Lead">Lead</span><span class="badge Order">Order</span><span class="badge Booking">Booking</span><span class="badge Handoff">Handoff</span><span class="badge">Off</span><span class="key-ok">Gemini is connected</span>
+      </div>
+      <div class="tabs" role="tablist" style="display:inline-flex"><button type="button" role="tab" aria-selected="true">All<span class="n">12</span></button><button type="button" role="tab" aria-selected="false">Leads<span class="n">7</span></button><button type="button" role="tab" aria-selected="false">Orders<span class="n">5</span></button></div>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="data">
+      <h2 id="data">Numbers and tables</h2>
+      <p>Stats sit in one shared strip rather than separate cards. The figure needing attention is marigold.</p>
+      <div class="stats" style="margin-bottom:16px">
+        <div class="stat attn"><b>3</b><span>new leads</span></div><div class="stat"><b>5</b><span>orders</span></div><div class="stat"><b>₹7,490</b><span>order value</span></div><div class="stat"><b>2</b><span>bookings</span></div>
+      </div>
+      <div class="panel" style="overflow-x:auto"><table class="table"><thead><tr><th>Customer</th><th>Type</th><th>Details</th><th>Value</th></tr></thead><tbody>
+        <tr><td><b>Priya</b><br><span style="color:var(--muted)">98765 43210</span></td><td><span class="badge Order">Order</span></td><td>2 × Classic Snapback (Forest Green)</td><td class="num"><b>₹1,498</b></td></tr>
+        <tr><td><b>Arun</b><br><span style="color:var(--muted)">90000 11111</span></td><td><span class="badge Lead">Lead</span></td><td>Custom caps for his cricket team</td><td>—</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="chatc">
+      <h2 id="chatc">Chat widget</h2>
+      <p>What customers see. It takes the business's colour; Faheen's palette stays out of it.</p>
+      <div class="preview-stage" style="display:inline-block">
+        <section class="chat mini-chat" style="--c:#6A3FC2;--on:#fff" aria-label="Example chat">
+          <header><span class="avatar" aria-hidden="true">D</span><div class="hd"><strong>Desi</strong><span>Desnio Sense</span></div><button type="button" class="call">Talk</button></header>
+          <div class="log">
+            <div class="msg a">Hey! Looking for a cap?</div>
+            <div class="msg u">Do you have green ones?</div>
+            <div class="msg a">Yes, the Classic Snapback in Forest Green is ₹749. Want two?</div>
+            <div class="act">Order FH-MCLU0 placed · ₹1,498</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="ds-sec" aria-labelledby="motion">
+      <h2 id="motion">Motion</h2>
+      <p>Motion only answers something you did. New messages rise in, dialogs pop open, and the voice orb breathes while it listens. Everything stops when the device asks for reduced motion.</p>
+      <div class="demo"><code>fast 140ms · hovers</code><code>base 220ms · dialogs, messages</code><code>ease-out · cubic-bezier(.22, 1, .36, 1)</code></div>
+    </section>
+  </div>
+</main>
+<script src="assets/shell.js"></script>
+<script>
+  const colours = [
+    ["Ink", "--ink", "Text, sidebar"], ["Paper", "--paper", "App background"], ["Surface", "--surface", "Panels, inputs"], ["Sunken", "--sunken", "Wells, hovers"],
+    ["Line", "--line", "Borders"], ["Muted", "--muted", "Secondary text"], ["Teal", "--teal", "Main actions, success"], ["Teal wash", "--teal-wash", "Success background"],
+    ["Marigold", "--marigold", "Needs attention"], ["Marigold wash", "--marigold-wash", "Attention background"], ["Danger", "--danger", "Delete, errors"], ["Info", "--info", "Orders"],
+  ];
+  const css = getComputedStyle(document.documentElement);
+  document.getElementById("swatches").innerHTML = colours.map(([n, v, use]) => `<div class="sw"><i style="background:var(${v})"></i><div><b>${n}</b><code>${css.getPropertyValue(v).trim()} · ${v}</code><br><span style="color:var(--muted)">${use}</span></div></div>`).join("");
+  document.getElementById("spaces").innerHTML = [4, 8, 12, 16, 24, 32, 48].map(n => `<div class="space-row"><code style="width:32px">${n}</code><i style="width:${n * 2}px"></i></div>`).join("");
+</script>
+</body>
+</html>
