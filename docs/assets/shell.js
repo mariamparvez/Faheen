@@ -54,18 +54,19 @@
   const I = {
     home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
     bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
+    sms: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8m-8 3h5"/>',
     crm: '<path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
     ds: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
   };
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const page = document.body.dataset.page || "";
   const newLeads = S.get("crm", []).filter(r => r.status === "New" && (r.type === "Lead" || r.type === "Order" || r.type === "Booking")).length;
   const key = S.get("key", "");
   const ai = key ? (/^sk-ant-/.test(key) ? "Claude" : "Gemini") : "";
-  const link = (href, id, icon, label, extra = "") => `<a href="${href}"${page === id ? ' aria-current="page"' : ""}>${svg(I[icon])}<span>${label}</span>${extra}</a>`;
+  const mainPage = page === "install" ? "builder" : page;
+  const link = (href, id, icon, label, extra = "") => `<a href="${href}"${mainPage === id ? ` aria-current="${page === id ? "page" : "true"}"` : ""}>${svg(I[icon])}<span>${label}</span>${extra}</a>`;
 
   const side = document.createElement("aside");
   side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
@@ -74,7 +75,7 @@
     <nav class="side-nav" aria-label="Main">
       ${link("./", "overview", "home", "Overview")}
       ${link("builder.html", "builder", "bot", "Chatbot builder")}
-      ${link("install.html", "install", "code", "Add to website")}
+      ${link("sms.html", "sms", "sms", "SMS workflows")}
       ${link("crm.html", "crm", "crm", "Customers", newLeads ? `<span class="count" aria-label="${newLeads} new">${newLeads}</span>` : "")}
     </nav>
     <p class="side-label">Workspace</p>
@@ -91,6 +92,15 @@
   bar.innerHTML = `<button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">${svg(I.menu)}</button><a class="logo" href="./">${LOGO}<span>Faheen</span></a>`;
 
   const main = document.querySelector("main");
+  if (mainPage === "builder") {
+    const builderNav = document.createElement("nav");
+    builderNav.className = "builder-nav";
+    builderNav.setAttribute("aria-label", "Chatbot builder");
+    builderNav.innerHTML = `
+      <a href="builder.html"${page === "builder" ? ' aria-current="page"' : ""}>Build chatbot</a>
+      <a href="install.html"${page === "install" ? ' aria-current="page"' : ""}>Add to website</a>`;
+    main.prepend(builderNav);
+  }
   const app = document.createElement("div"); app.className = "app";
   const col = document.createElement("div"); col.style.minWidth = "0";
   main.parentNode.insertBefore(app, main);

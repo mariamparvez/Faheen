@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMS workflows · Faheen</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/faheen.css">
+<link rel="stylesheet" href="assets/sms.css">
+</head>
+<body data-page="sms">
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1>SMS workflows</h1>
+      <p class="lede">Build and preview a bulk SMS workflow. Previews use the sample audience and deliver zero messages.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="save-workflow" type="button">Save draft</button>
+      <button class="btn primary" id="preview-workflow" type="button">Preview workflow</button>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="canvas-title">
+    <div class="panel-head">
+      <div><h2 id="canvas-title">Workflow</h2><p>Select a node to edit it. Use the connectors between nodes to switch each connection on or off.</p></div>
+    </div>
+    <div class="sms-canvas">
+      <button class="sms-node" type="button" data-node="audience" aria-pressed="true" aria-controls="audience-fields"><strong>Audience</strong><span>Sample recipients</span></button>
+      <button class="sms-connector" type="button" data-edge="audience" aria-label="Connect audience to message" aria-pressed="true"><span aria-hidden="true">→</span></button>
+      <button class="sms-node" type="button" data-node="message" aria-pressed="false" aria-controls="message-fields"><strong>Message</strong><span>SMS content</span></button>
+      <button class="sms-connector" type="button" data-edge="message" aria-label="Connect message to delivery" aria-pressed="true"><span aria-hidden="true">→</span></button>
+      <button class="sms-node" type="button" data-node="delivery" aria-pressed="false" aria-controls="delivery-fields"><strong>Delivery</strong><span>Sender and DLT details</span></button>
+    </div>
+  </section>
+
+  <div class="sms-detail">
+    <section class="panel panel-pad" id="audience-fields" aria-labelledby="audience-title">
+      <h2 id="audience-title">Audience</h2>
+      <div class="field"><label for="audience-size">Number of sample recipients</label><input id="audience-size" type="number" min="1" max="100000" step="1" value="25" required></div>
+    </section>
+    <section class="panel panel-pad" id="message-fields" aria-labelledby="message-title" hidden>
+      <h2 id="message-title">Message</h2>
+      <div class="field"><label for="sms-message">SMS text</label><textarea id="sms-message" rows="5" required></textarea><p class="hint" id="character-count"></p></div>
+    </section>
+    <section class="panel panel-pad" id="delivery-fields" aria-labelledby="delivery-title" hidden>
+      <h2 id="delivery-title">Delivery</h2>
+      <p class="muted">India · Preview mode</p>
+      <div class="field"><label for="sender-id">Sender ID</label><input id="sender-id" type="text"></div>
+      <div class="field"><label for="entity-id">DLT entity ID</label><input id="entity-id" type="text"></div>
+      <div class="field"><label for="template-id">DLT template ID</label><input id="template-id" type="text"></div>
+    </section>
+    <section class="panel panel-pad" aria-labelledby="preview-title">
+      <h2 id="preview-title">Preview</h2>
+      <p id="preview-result" role="status">Preview the workflow to see the message and sample recipient count.</p>
+      <p class="sms-bubble" id="message-preview" hidden></p>
+    </section>
+  </div>
+  <p class="sms-status" id="sms-status" role="status"></p>
+</main>
+<script src="assets/shell.js"></script>
+<script src="assets/sms.js"></script>
+</body>
+</html>

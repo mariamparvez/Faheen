@@ -99,7 +99,7 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .side-nav a { display: flex; align-items: center; gap: var(--s-3); padding: 9px var(--s-3); border-radius: var(--r-sm); color: var(--text-inverse-secondary); text-decoration: none; font-weight: 500; transition: background var(--fast), color var(--fast); }
 .side-nav a svg { width: 19px; height: 19px; flex: none; }
 .side-nav a:hover { background: var(--bg-inverse-raised); color: var(--text-inverse); }
-.side-nav a[aria-current="page"] { background: var(--bg-inverse-raised); color: var(--text-inverse); }
+.side-nav a[aria-current] { background: var(--bg-inverse-raised); color: var(--text-inverse); }
 .side-nav .count { margin-left: auto; font: 700 var(--t-xs)/20px var(--font-ui); background: var(--attention); color: var(--text); border-radius: var(--r-full); padding: 0 7px; }
 .side-label { font-size: var(--t-xs); color: var(--text-inverse-tertiary); font-weight: 600; padding: var(--s-5) var(--s-3) var(--s-2); }
 .side-foot { margin-top: auto; padding: var(--s-3); }
@@ -123,6 +123,10 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 @media (max-width: 700px) { .page { padding: var(--s-6) var(--s-4) var(--s-10); } }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-6); }
 .page-head .lede { color: var(--text-secondary); max-width: 64ch; margin-top: var(--s-2); }
+.builder-nav { display: flex; flex-wrap: wrap; gap: var(--s-4); margin-bottom: var(--s-6); border-bottom: 1px solid var(--border); }
+.builder-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-2); border-bottom: 2px solid transparent; color: var(--text-secondary); text-decoration: none; font-weight: 600; }
+.builder-nav a:hover { color: var(--text); }
+.builder-nav a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--text); }
 
 /* ---------- Buttons ---------- */
 .btn { font: 600 var(--t-md)/1 var(--font-ui); display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 42px; padding: 0 var(--s-4); border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background var(--fast), border-color var(--fast), transform var(--fast); }

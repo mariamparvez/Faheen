@@ -1,0 +1,45 @@
+.sms-canvas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr) 52px) minmax(0, 1fr);
+  align-items: center;
+  padding: var(--s-6);
+  background: var(--bg-sunken);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+.sms-node {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-4);
+  min-height: 88px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.sms-node span { color: var(--text-secondary); font-size: var(--t-sm); }
+.sms-node[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+.sms-connector {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.sms-connector[aria-pressed="false"] { color: var(--text-secondary); }
+.sms-detail { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-top: var(--s-4); }
+.sms-detail h2 { margin-bottom: var(--s-3); }
+.sms-detail .field:last-child { margin-bottom: 0; }
+.sms-detail .muted { margin-bottom: var(--s-3); }
+.sms-bubble { margin-top: var(--s-3); padding: var(--s-3); border-radius: var(--r-md); background: var(--accent-wash); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sms-status { margin-top: var(--s-2); color: var(--text-secondary); }
+@media (max-width: 720px) {
+  .sms-canvas, .sms-detail { grid-template-columns: minmax(0, 1fr); }
+  .sms-connector { justify-self: center; }
+  .sms-connector span { display: inline-block; transform: rotate(90deg); }
+}
