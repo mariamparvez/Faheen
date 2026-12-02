@@ -27,9 +27,22 @@
     return (.2126 * ch[0] + .7152 * ch[1] + .0722 * ch[2]) > .36 ? "#14191e" : "#ffffff";
   };
   const isClaude = k => /^sk-ant-/.test(k || "");
+  // Public Firebase web identifiers. Gemini credentials are held by Firebase AI Logic.
+  const sparkSetup = {
+    firebase: {
+      apiKey: "AIzaSyDXJGFizV_wV5Lte4dzAVneF8R55-HSjx8",
+      projectId: "faheen-56584",
+      appId: "1:794503593661:web:ae1a950b6359c9f8cec1d4",
+    },
+    siteKey: "6LdFsD0uAAAAABFlyTVbtURJOApfOLVGHrVVQ3gV",
+  };
+  const sparkOrigins = new Set([
+    "https://mariamparvez.in", "https://www.muxion.in", "https://www.desniosense.com",
+    "https://desnio-sense.vercel.app", "https://mariamparvez.github.io",
+  ]);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
-  const FA = '<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(2.94 31.82) scale(0.03171 -0.03171)" fill="currentColor"><path d="M268 0Q174 0 120 54Q65 108 65 204Q65 230 69 258Q74 286 82 312Q90 338 100 358H248Q242 326 238 294Q234 262 234 230Q234 188 260 161Q286 134 328 134H572Q555 150 542 170Q529 191 522 215Q514 240 514 266Q514 336 550 389Q586 441 654 470Q722 498 818 498H1011V0ZM842 134V364H820Q778 364 748 352Q718 338 701 313Q684 287 684 248Q684 214 702 188Q719 162 749 148Q779 134 816 134Z"/><path d="M754 588Q721 588 701 610Q682 632 682 667Q682 704 700 725Q720 746 754 746Q788 746 807 725Q826 704 826 667Q826 630 807 610Q787 588 754 588Z"/></g></svg>';
+  const FA = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="faheen-bubble" d="M34.5 18.5A14.5 14.5 0 1 0 20 33c2.2 0 4.3-.5 6.2-1.3l7.2 4-1.2-8.1a14.4 14.4 0 0 0 2.3-9.1Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><g transform="translate(10.3 25.1) scale(0.018 -0.018)" fill="currentColor"><path d="M268 0Q174 0 120 54Q65 108 65 204Q65 230 69 258Q74 286 82 312Q90 338 100 358H248Q242 326 238 294Q234 262 234 230Q234 188 260 161Q286 134 328 134H572Q555 150 542 170Q529 191 522 215Q514 240 514 266Q514 336 550 389Q586 441 654 470Q722 498 818 498H1011V0ZM842 134V364H820Q778 364 748 352Q718 338 701 313Q684 287 684 248Q684 214 702 188Q719 162 749 148Q779 134 816 134Z"/><path d="M754 588Q721 588 701 610Q682 632 682 667Q682 704 700 725Q720 746 754 746Q788 746 807 725Q826 704 826 667Q826 630 807 610Q787 588 754 588Z"/></g></svg>';
   const ICON = {
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -148,6 +161,9 @@
     /* ---------- config & rendering ---------- */
     set(cfg) {
       this.cfg = Object.assign({}, DEFAULTS, cfg || {});
+      if (!this.inline && !this.cfg.key && !this.cfg.chatEndpoint && !this.cfg.aiLogic && sparkOrigins.has(location.origin)) {
+        this.cfg.aiLogic = sparkSetup;
+      }
       if (!/^#[0-9a-f]{6}$/i.test(this.cfg.color)) this.cfg.color = DEFAULTS.color;
       this.host.style.setProperty("--c", this.cfg.color); this.host.style.setProperty("--on", readable(this.cfg.color));
       this.render();
@@ -204,7 +220,7 @@
     open() { if (this.inline || this.isOpen) return; this.isOpen = true; this.render(); this.$("textarea").focus(); }
     close() { if (this.inline || !this.isOpen) return; this.endCall(); this.isOpen = false; this.render(); const L = this.$(".launcher"); if (L) L.focus(); }
     toggle() { this.isOpen ? this.close() : this.open(); }
-    reset() { this.endCall(); this.history = []; this.ghist = []; this.save(); this.paintHistory(); }
+    reset() { this.endCall(); this.history = []; this.ghist = []; this.hostedSession = null; this.save(); this.paintHistory(); }
 
     /* ---------- messages ---------- */
     linkify(el, text) {
@@ -287,6 +303,59 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
     }
 
     /* ---------- AI ---------- */
+    async firebaseChat(text) {
+      const setup = this.cfg.aiLogic;
+      if (!setup?.firebase?.appId || !setup.siteKey) throw new Error("The assistant’s Firebase setup is incomplete.");
+      this.firebaseModel ||= (async () => {
+        const root = "https://www.gstatic.com/firebasejs/13.4.0/";
+        const [appSdk, checkSdk, aiSdk] = await Promise.all([
+          import(root + "firebase-app.js"), import(root + "firebase-app-check.js"), import(root + "firebase-ai.js"),
+        ]);
+        const appName = "faheen-" + setup.firebase.appId;
+        let app = appSdk.getApps().find(candidate => candidate.name === appName);
+        if (!app) {
+          app = appSdk.initializeApp(setup.firebase, appName);
+          checkSdk.initializeAppCheck(app, {
+            provider: new checkSdk.ReCaptchaEnterpriseProvider(setup.siteKey),
+            isTokenAutoRefreshEnabled: true,
+          });
+        }
+        const ai = aiSdk.getAI(app, { backend: new aiSdk.GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
+        return aiSdk.getGenerativeModel(ai, {
+          model: "gemini-3.5-flash-lite", systemInstruction: this.systemPrompt(),
+          generationConfig: { maxOutputTokens: 500 },
+        }, { timeout: 20000 });
+      })().catch(error => { this.firebaseModel = null; throw error; });
+      try {
+        const model = await this.firebaseModel;
+        const history = this.ghist.slice(-13, -1).filter(turn => turn.parts.every(part => typeof part.text === "string"));
+        if (history[0]?.role === "model") history.shift();
+        const result = await model.startChat({ history }).sendMessage(text);
+        const reply = result.response.text().trim();
+        if (!reply) throw new Error("Empty reply");
+        this.ghist.push({ role: "model", parts: [{ text: reply }] });
+        return { text: reply, calls: [] };
+      } catch {
+        throw new Error("The assistant could not reply. Please try again later.");
+      }
+    }
+
+    async hostedChat(endpoint, text) {
+      this.hostedSession ||= crypto.randomUUID();
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session: this.hostedSession, message: text }),
+        signal: AbortSignal.timeout(25000),
+      });
+      if (!response.ok) throw new Error(response.status === 429
+        ? "The chat limit was reached. Please try again later."
+        : "The assistant could not reply. Please try again.");
+      const { reply } = await response.json();
+      if (typeof reply !== "string" || !reply.trim()) throw new Error("The assistant returned an empty reply.");
+      return { text: reply, calls: [] };
+    }
+
     async gemini(key) {
       const body = JSON.stringify({ systemInstruction: { parts: [{ text: this.systemPrompt() }] }, contents: this.ghist.slice(-30),
         ...(this.cfg.actions ? { tools: [{ functionDeclarations: TOOLS.map(t => ({ name: t.name, description: t.description, parameters: t.input_schema })) }] } : {}),
@@ -322,15 +391,17 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
       const ta = this.$("textarea"); ta.value = ""; ta.style.height = "auto"; this.$(".chips").innerHTML = "";
       this.bubble("u", text);
       const key = this.cfg.key;
-      if (!key) { this.bubble("err", this.inline ? "Connect the AI first: add a Gemini or Claude key in step 1." : "This chatbot isn't connected to its AI yet."); return; }
-      const claude = isClaude(key), mark = [this.history.length, this.ghist.length];
+      const endpoint = !this.inline && typeof this.cfg.chatEndpoint === "string" && /^https:\/\//i.test(this.cfg.chatEndpoint) ? this.cfg.chatEndpoint : "";
+      const useFirebase = !this.inline && !endpoint && Boolean(this.cfg.aiLogic);
+      if (!key && !endpoint && !useFirebase) { this.bubble("err", this.inline ? "Connect the AI first: add a Gemini or Claude key in step 1." : "This chatbot isn't connected to its AI yet."); return; }
+      const claude = !useFirebase && !endpoint && isClaude(key), mark = [this.history.length, this.ghist.length];
       this.history.push({ role: "user", content: text });
       if (!claude) this.ghist.push({ role: "user", parts: [{ text }] });
       this.busy = true; this.vcState("thinking", text);
       let dots = this.typing(), spoken = "";
       try {
         for (let step = 0; step < 5; step++) {
-          const { text: said, calls } = claude ? await this.claude(key) : await this.gemini(key);
+          const { text: said, calls } = endpoint ? await this.hostedChat(endpoint, text) : useFirebase ? await this.firebaseChat(text) : claude ? await this.claude(key) : await this.gemini(key);
           dots.remove();
           if (said) { this.bubble("a", said); this.history.push({ role: "assistant", content: said, show: claude ? "ui" : true }); spoken += (spoken ? " " : "") + said; }
           if (!calls.length) break;
@@ -396,7 +467,7 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
     startConvo() { this.convo = true; this.idle = 0; speechSynthesis.cancel(); const m = this.$(".mic"); if (m) { m.classList.add("on"); m.setAttribute("aria-pressed", "true"); } this.$("textarea").placeholder = "Listening… just speak"; this.listen(); }
     stopConvo() { this.convo = false; this.idle = 0; if (this.rec) try { this.rec.abort(); } catch {} this.rec = null; const m = this.$(".mic"); if (m) { m.classList.remove("on"); m.setAttribute("aria-pressed", "false"); } const t = this.$("textarea"); if (t) t.placeholder = "Type a message…"; }
     startCall() {
-      if (!this.cfg.key) return this.bubble("err", this.inline ? "Connect the AI first: add a Gemini or Claude key in step 1." : "This chatbot isn't connected to its AI yet.");
+      if (!this.cfg.key && (this.inline || (!this.cfg.aiLogic && !/^https:\/\//i.test(this.cfg.chatEndpoint || "")))) return this.bubble("err", this.inline ? "Connect the AI first: add a Gemini or Claude key in step 1." : "This chatbot isn't connected to its AI yet.");
       this.call = true; this.convo = true; this.idle = 0; this.muted = false;
       this.$(".vc").hidden = false; this.$(".end").focus();
       this.speak(this.history.length ? "I'm listening." : (this.cfg.greeting || DEFAULTS.greeting));
