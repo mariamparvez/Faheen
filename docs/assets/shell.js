@@ -81,6 +81,7 @@
     <p class="side-label">Workspace</p>
     <nav class="side-nav" aria-label="Workspace">
       ${link("settings.html", "settings", "settings", "Settings")}
+      ${link("account.html", "account", "settings", "Account")}
       ${link("design-system.html", "ds", "ds", "Design system")}
     </nav>
     <div class="side-foot">
