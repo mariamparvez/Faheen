@@ -42,7 +42,6 @@
   .caps li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); font-size: var(--t-sm); }
   .caps li:first-child { border-top: 0; }
   .caps a.badge { text-decoration: none; }
-.bot-card[hidden] { display:none; }
   .site-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
   .site-tabs [aria-selected="true"] { background:var(--c); color:var(--on); }
   .range { width: auto; padding: 6px 30px 6px 10px; font-size: var(--t-sm); }
@@ -92,23 +91,79 @@
   </div>
 </main>
 <script src="widget.js"></script>
-<script src="assets/shell.js?v=site-demos"></script>
+<script src="assets/shell.js?v=full-dashboard"></script>
 <script src="assets/charts.js"></script>
 <script>
 (() => {
   const S = window.FaheenStore, C = window.FaheenCharts, $ = id => document.getElementById(id);
+  const crm = S.get("crm", []), bot = S.bot(), key = S.get("key", ""), points = S.get("points", []);
+  const money = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const h = new Date().getHours();
+  $("hello").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  const newLeads = crm.filter(r => r.type === "Lead" && r.status === "New").length;
+  $("sub").textContent = crm.length ? (newLeads ? `${newLeads} new ${newLeads === 1 ? "lead is" : "leads are"} waiting for you.` : "You're all caught up.") : "Set up a chatbot to start capturing customers.";
+
+  // KPIs
+  const since = Date.now() - 14 * C.DAY, recent = crm.filter(r => r.createdAt >= since);
+  const orders = recent.filter(r => r.type === "Order" && r.status !== "Cancelled"), value = orders.reduce((t, r) => t + (Number(r.total) || 0), 0);
+  const days = C.byDay(crm, 14);
+  $("kNew").textContent = newLeads;
+  $("kOrders").textContent = orders.length; $("kOrdersFoot").textContent = `${crm.filter(r => r.type === "Order" && r.status === "New").length} to confirm`;
+  $("kValue").textContent = money(value); $("kValueFoot").textContent = orders.length ? `Avg ${money(value / orders.length)}` : "No orders yet";
+  const books = recent.filter(r => r.type === "Booking");
+  $("kBook").textContent = books.length; $("kBookFoot").textContent = `${books.filter(r => r.status === "New").length} to confirm`;
+  C.sparkline($("sLead"), days.map(d => d.Lead), "--series-lead");
+  C.sparkline($("sOrder"), days.map(d => d.Order), "--series-order");
+  C.sparkline($("sValue"), C.byDay(crm.filter(r => r.type === "Order" && r.status !== "Cancelled"), 14, r => Number(r.total) || 0).map(d => d.Order), "--series-order");
+  C.sparkline($("sBook"), days.map(d => d.Booking), "--series-booking");
+
+  // Activity chart
+  const draw = () => C.stackedBars($("chart"), C.byDay(crm, Number($("range").value)), { legend: $("legend"), label: "Chatbot activity per day" });
+  $("range").onchange = draw; draw();
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
+
+  // Feed
+  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+  const what = r => r.type === "Order" ? (r.items || []).map(i => (i.quantity || 1) + " × " + i.product).join(", ") : r.type === "Booking" ? `${r.when || ""} · ${r.interest || ""}` : (r.interest || "");
+  crm.slice(0, 8).forEach(r => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span><span class="badge ${r.type}">${r.type}</span></span><a class="who" href="crm.html?view=table&type=${r.type}"><b>${esc(r.name || "Visitor")}</b><span>${esc(what(r))}</span></a>${r.type === "Order" ? `<span class="amt">${money(r.total)}</span>` : `<time datetime="${new Date(r.createdAt).toISOString()}">${ago(r.createdAt)}</time>`}`;
+    $("feed").append(li);
+  });
+  $("feedEmpty").hidden = crm.length > 0; $("feed").hidden = !crm.length;
+
+  // Bot card
+  document.documentElement.style.setProperty("--c", bot.color);
+  $("botAv").innerHTML = bot.logo ? `<img src="${esc(bot.logo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : window.Faheen.icon;
+  $("botName").textContent = bot.info ? bot.name : "Not set up yet";
+  $("botBiz").textContent = bot.business || "Open the builder to create one";
+  if (S.guest) document.querySelectorAll('main a[href^="builder.html"]').forEach(link => link.addEventListener("click", event => {
+    event.preventDefault();
+    $("siteDemos").scrollIntoView({ block: "center" });
+    $("siteDemos").querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+  }));
+  const cap = (label, on, href) => `<li><span>${label}</span>${on ? '<span class="badge on">On</span>' : `<a href="${href}" class="badge plain">Off</a>`}</li>`;
+  $("caps").innerHTML = cap("AI chat", S.guest || !!key, "builder.html#step1") + cap("Voice conversation", bot.fVoice, "builder.html#step4") + cap("Smart actions", bot.fActions, "builder.html#step4")
+    + `<li><span>Chat button</span><a class="muted" href="install.html">${bot.launcher === "none" ? "Hidden, opens from your link" : `${bot.launcher === "custom" ? "Your logo" : "Faheen icon"}, bottom ${bot.position === "left" ? "left" : "right"}`}</a></li>`;
+
+  // Go-live checklist (a real sequence, so it's numbered)
+  const steps = [
+    { done: !!key, t: "Connect the AI", d: "Paste a free Gemini key.", href: "builder.html#step1" },
+    { done: points.some(p => p.on), t: "Read the business website", d: "Let the AI find their products and services.", href: "builder.html#step2" },
+    { done: !!(bot.info && bot.info.trim()), t: "Shape the chatbot", d: "Name, colour and what it knows.", href: "builder.html#step3" },
+    { done: crm.some(r => !r.sample), t: "Test it like a customer", d: "Ask a question or place an order in the preview.", href: "builder.html" },
+    { done: !!S.get("copiedCode", false), t: "Add it to a website", d: "Copy the one line of code into the site.", href: "install.html" },
+  ];
+  const done = steps.filter(s => s.done).length;
+  $("setupCount").textContent = `${done} of ${steps.length} done`; $("setupBar").style.width = done / steps.length * 100 + "%";
+  steps.forEach(s => {
+    const li = document.createElement("li"); if (s.done) li.className = "done";
+    li.innerHTML = `<span class="tick" aria-hidden="true"></span><div><strong>${s.t}</strong><p>${s.d}</p>${s.done ? "" : `<a href="${s.href}">Do this now</a>`}</div>`;
+    $("checklist").append(li);
+  });
   if (S.guest) {
-    $("hello").textContent = "Faheen dashboard";
-    $("sub").textContent = "Interviewer view";
-    $("botTitle").textContent = "Live website chatbots";
-    document.querySelector('[aria-labelledby="setupTitle"]').hidden = true;
-    document.querySelector('[aria-labelledby="feedTitle"]').hidden = true;
-    document.querySelectorAll(".kpi-value").forEach(value => { value.textContent = "—"; });
-    document.querySelectorAll('main a[href^="builder.html"], main a[href^="crm.html"]').forEach(link => link.hidden = true);
-    $("range").hidden = true;
-    $("chart").textContent = "Activity is available to the workspace owner.";
-    $("caps").hidden = true;
-    document.querySelector(".bot-card").hidden = true;
+    $("sub").textContent = "Interviewer view · Demo workspace";
     const demos = $("siteDemos");
     demos.hidden = false;
     demos.innerHTML = '<div class="site-tabs" role="tablist" aria-label="Website chatbots"></div>';
@@ -177,6 +232,9 @@
     function select(item) {
       if (active !== item) active?.close();
       active = item;
+      const profile = profiles[tabs.indexOf(item)];
+      $("botName").textContent = profile.name;
+      $("botBiz").textContent = profile.label;
       tabs.forEach(({ tab, panel }) => {
         const selected = tab === item.tab;
         tab.setAttribute("aria-selected", String(selected));
@@ -194,69 +252,7 @@
       tabs[next].tab.focus();
     };
     select(tabs[0]);
-    return;
   }
-  const crm = S.get("crm", []), bot = S.bot(), key = S.get("key", ""), points = S.get("points", []);
-  const money = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const h = new Date().getHours();
-  $("hello").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const newLeads = crm.filter(r => r.type === "Lead" && r.status === "New").length;
-  $("sub").textContent = crm.length ? (newLeads ? `${newLeads} new ${newLeads === 1 ? "lead is" : "leads are"} waiting for you.` : "You're all caught up.") : "Set up a chatbot to start capturing customers.";
-
-  // KPIs
-  const since = Date.now() - 14 * C.DAY, recent = crm.filter(r => r.createdAt >= since);
-  const orders = recent.filter(r => r.type === "Order" && r.status !== "Cancelled"), value = orders.reduce((t, r) => t + (Number(r.total) || 0), 0);
-  const days = C.byDay(crm, 14);
-  $("kNew").textContent = newLeads;
-  $("kOrders").textContent = orders.length; $("kOrdersFoot").textContent = `${crm.filter(r => r.type === "Order" && r.status === "New").length} to confirm`;
-  $("kValue").textContent = money(value); $("kValueFoot").textContent = orders.length ? `Avg ${money(value / orders.length)}` : "No orders yet";
-  const books = recent.filter(r => r.type === "Booking");
-  $("kBook").textContent = books.length; $("kBookFoot").textContent = `${books.filter(r => r.status === "New").length} to confirm`;
-  C.sparkline($("sLead"), days.map(d => d.Lead), "--series-lead");
-  C.sparkline($("sOrder"), days.map(d => d.Order), "--series-order");
-  C.sparkline($("sValue"), C.byDay(crm.filter(r => r.type === "Order" && r.status !== "Cancelled"), 14, r => Number(r.total) || 0).map(d => d.Order), "--series-order");
-  C.sparkline($("sBook"), days.map(d => d.Booking), "--series-booking");
-
-  // Activity chart
-  const draw = () => C.stackedBars($("chart"), C.byDay(crm, Number($("range").value)), { legend: $("legend"), label: "Chatbot activity per day" });
-  $("range").onchange = draw; draw();
-  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
-
-  // Feed
-  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
-  const what = r => r.type === "Order" ? (r.items || []).map(i => (i.quantity || 1) + " × " + i.product).join(", ") : r.type === "Booking" ? `${r.when || ""} · ${r.interest || ""}` : (r.interest || "");
-  crm.slice(0, 8).forEach(r => {
-    const li = document.createElement("li");
-    li.innerHTML = `<span><span class="badge ${r.type}">${r.type}</span></span><a class="who" href="crm.html?view=table&type=${r.type}"><b>${esc(r.name || "Visitor")}</b><span>${esc(what(r))}</span></a>${r.type === "Order" ? `<span class="amt">${money(r.total)}</span>` : `<time datetime="${new Date(r.createdAt).toISOString()}">${ago(r.createdAt)}</time>`}`;
-    $("feed").append(li);
-  });
-  $("feedEmpty").hidden = crm.length > 0; $("feed").hidden = !crm.length;
-
-  // Bot card
-  document.documentElement.style.setProperty("--c", bot.color);
-  $("botAv").innerHTML = bot.logo ? `<img src="${esc(bot.logo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : window.Faheen.icon;
-  $("botName").textContent = bot.info ? bot.name : "Not set up yet";
-  $("botBiz").textContent = bot.business || "Open the builder to create one";
-  const cap = (label, on, href) => `<li><span>${label}</span>${on ? '<span class="badge on">On</span>' : `<a href="${href}" class="badge plain">Off</a>`}</li>`;
-  $("caps").innerHTML = cap("AI chat", !!key, "builder.html#step1") + cap("Voice conversation", bot.fVoice, "builder.html#step4") + cap("Smart actions", bot.fActions, "builder.html#step4")
-    + `<li><span>Chat button</span><a class="muted" href="install.html">${bot.launcher === "none" ? "Hidden, opens from your link" : `${bot.launcher === "custom" ? "Your logo" : "Faheen icon"}, bottom ${bot.position === "left" ? "left" : "right"}`}</a></li>`;
-
-  // Go-live checklist (a real sequence, so it's numbered)
-  const steps = [
-    { done: !!key, t: "Connect the AI", d: "Paste a free Gemini key.", href: "builder.html#step1" },
-    { done: points.some(p => p.on), t: "Read the business website", d: "Let the AI find their products and services.", href: "builder.html#step2" },
-    { done: !!(bot.info && bot.info.trim()), t: "Shape the chatbot", d: "Name, colour and what it knows.", href: "builder.html#step3" },
-    { done: crm.some(r => !r.sample), t: "Test it like a customer", d: "Ask a question or place an order in the preview.", href: "builder.html" },
-    { done: !!S.get("copiedCode", false), t: "Add it to a website", d: "Copy the one line of code into the site.", href: "install.html" },
-  ];
-  const done = steps.filter(s => s.done).length;
-  $("setupCount").textContent = `${done} of ${steps.length} done`; $("setupBar").style.width = done / steps.length * 100 + "%";
-  steps.forEach(s => {
-    const li = document.createElement("li"); if (s.done) li.className = "done";
-    li.innerHTML = `<span class="tick" aria-hidden="true"></span><div><strong>${s.t}</strong><p>${s.d}</p>${s.done ? "" : `<a href="${s.href}">Do this now</a>`}</div>`;
-    $("checklist").append(li);
-  });
 })();
 </script>
 </body>

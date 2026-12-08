@@ -1,7 +1,7 @@
 // Faheen app shell: sidebar navigation, mobile menu, AI status and shared storage helpers.
 (() => {
   const guest = document.body.dataset.page === "overview" && new URLSearchParams(location.search).get("view") === "interview";
-  const guestDashboard = "dashboard.html?view=interview&release=site-demos";
+  const guestDashboard = "dashboard.html?view=interview&release=full-dashboard";
   const overview = guest ? guestDashboard : "dashboard.html";
   const S = {
     guest,
@@ -68,7 +68,7 @@
   const page = document.body.dataset.page || "";
   const newLeads = S.get("crm", []).filter(r => r.status === "New" && (r.type === "Lead" || r.type === "Order" || r.type === "Booking")).length;
   const key = S.get("key", "");
-  const ai = key ? (/^sk-ant-/.test(key) ? "Claude" : "Gemini") : "";
+  const ai = guest ? "Gemini" : key ? (/^sk-ant-/.test(key) ? "Claude" : "Gemini") : "";
   const mainPage = page === "install" ? "builder" : page;
   const link = (href, id, icon, label, extra = "") => `<a href="${href}"${mainPage === id ? ` aria-current="${page === id ? "page" : "true"}"` : ""}>${svg(I[icon])}<span>${label}</span>${extra}</a>`;
 
@@ -92,15 +92,6 @@
       <a class="ai-pill${ai ? " on" : ""}" href="settings.html"><i></i>${ai ? `<span><b>${ai}</b> connected</span>` : "<span>AI not connected</span>"}</a>
     </div>`;
 
-  if (guest) {
-    const mainNav = side.querySelector('nav[aria-label="Main"]');
-    mainNav.querySelector('[href="builder.html"]').href = "#botTitle";
-    mainNav.querySelector('[href="sms.html"]').remove();
-    mainNav.querySelector('[href="crm.html"]').remove();
-    side.querySelector(".side-label").remove();
-    side.querySelector('nav[aria-label="Workspace"]').innerHTML = '<a href="./">Back to Faheen</a>';
-    side.querySelector(".side-foot").remove();
-  }
 
   const bar = document.createElement("header");
   bar.className = "mobile-bar";
