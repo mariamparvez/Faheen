@@ -1,7 +1,7 @@
 // Faheen app shell: sidebar navigation, mobile menu, AI status and shared storage helpers.
 (() => {
   const guest = document.body.dataset.page === "overview" && new URLSearchParams(location.search).get("view") === "interview";
-  const guestDashboard = "dashboard.html?view=interview&release=full-dashboard";
+  const guestDashboard = "dashboard.html?view=interview&release=website-tabs";
   const overview = guest ? guestDashboard : "dashboard.html";
   const S = {
     guest,

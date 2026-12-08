@@ -42,8 +42,6 @@
   .caps li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); font-size: var(--t-sm); }
   .caps li:first-child { border-top: 0; }
   .caps a.badge { text-decoration: none; }
-  .site-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-  .site-tabs [aria-selected="true"] { background:var(--c); color:var(--on); }
   .dashboard-nav { display:flex; gap:8px; margin:0 0 18px; }
   .dashboard-nav [aria-selected="true"] { background:var(--c); color:var(--on); }
   #useCases { scroll-margin-top:16px; }
@@ -101,11 +99,15 @@
   </div>
   <section class="panel" id="useCases" role="tabpanel" aria-labelledby="useCasesTab" hidden>
     <div class="panel-head"><h2 id="useCasesTitle">Chatbot use cases</h2></div>
-    <div id="siteDemos" class="panel-pad"></div>
+    <nav id="siteDemos" class="panel-pad btn-row" aria-label="Live chatbot websites">
+      <a class="btn" href="https://www.muxion.in/" target="_blank" rel="noopener">MUXION ↗</a>
+      <a class="btn" href="https://www.desniosense.com/" target="_blank" rel="noopener">Desnio Sense ↗</a>
+      <a class="btn" href="https://mariamparvez.in/" target="_blank" rel="noopener">Mariam Parvez ↗</a>
+    </nav>
   </section>
 </main>
 <script src="widget.js"></script>
-<script src="assets/shell.js?v=full-dashboard"></script>
+<script src="assets/shell.js?v=website-tabs"></script>
 <script src="assets/charts.js"></script>
 <script>
 (() => {
@@ -155,7 +157,7 @@
   if (S.guest) document.querySelectorAll('main a[href^="builder.html"]').forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
     $("useCasesTab").click();
-    $("siteDemos").querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+    $("siteDemos").querySelector("a").focus({ preventScroll: true });
   }));
   const cap = (label, on, href) => `<li><span>${label}</span>${on ? '<span class="badge on">On</span>' : `<a href="${href}" class="badge plain">Off</a>`}</li>`;
   $("caps").innerHTML = cap("AI chat", S.guest || !!key, "builder.html#step1") + cap("Voice conversation", bot.fVoice, "builder.html#step4") + cap("Smart actions", bot.fActions, "builder.html#step4")
@@ -178,7 +180,6 @@
   });
   if (S.guest) {
     $("sub").textContent = "Interviewer view · Demo workspace";
-    const demos = $("siteDemos");
     $("guestNavigation").hidden = false;
     $("overviewPanel").setAttribute("role", "tabpanel");
     $("overviewPanel").setAttribute("aria-labelledby", "overviewTab");
@@ -189,7 +190,6 @@
         tab.tabIndex = i === index ? 0 : -1;
         $(tab.getAttribute("aria-controls")).hidden = i !== index;
       });
-      if (index === 0) active?.close();
     }
     views.forEach((tab, i) => {
       tab.onclick = () => showView(i);
@@ -201,92 +201,8 @@
         views[next].focus();
       };
     });
-    demos.innerHTML = '<div class="site-tabs" role="tablist" aria-label="Website chatbots"></div>';
-    const profiles = [
-      {
-        "id": "desnio",
-        "label": "Desnio Sense",
-        "url": "https://www.desniosense.com/",
-        "color": "#27474e",
-        "name": "Faheen",
-        "greeting": "Hi, I’m Faheen. How can I help? You can also reach Desnio Sense through the WhatsApp link.",
-        "info": "Desnio Sense sells original streetwear, accessories, drinkware, and stationery. The shop includes T-shirts, hoodies, jerseys, caps, sweatshirts, phone cases, tote bags, bottles, coffee cups, plates, journals, notepads, and stickers. Visitors can browse Shop all or use Customise to create a personalised product. The site also has a Corporate & Bulk Orders page. For order tracking, use Track orders on the storefront. Contact hello@desniosense.com."
-      },
-      {
-        "id": "mariam",
-        "label": "Mariam Parvez",
-        "url": "https://mariamparvez.in/",
-        "color": "#3d38f5",
-        "name": "Mariam",
-        "greeting": "Hi! I'm Mariam's assistant. Ask about her design services or projects. For inquiries, email designwithmariam@gmail.com.",
-        "info": "Mariam Parvez is a UI/UX designer, product design lead and frontend developer in Chennai, India with 8+ years of experience. Her portfolio covers SaaS onboarding and dashboards, CPaaS interfaces for messaging and voice, fintech, healthcare, and e-commerce. For project inquiries, email designwithmariam@gmail.com."
-      },
-      {
-        "id": "muxion",
-        "label": "MUXION",
-        "url": "https://www.muxion.in/",
-        "color": "#a4c9fb",
-        "name": "Faheen",
-        "greeting": "Hi! I'm Faheen, MUXION's chat assistant. What would you like to know?",
-        "info": "MUXION has three products. Muxion Academy offers UI/UX Design Mastery, live workshops and one-to-one mentorship with Mariam Parvez, including portfolio and case study feedback. Muxion Build offers website, app and full-stack design and development. Muxion Learn offers school support in Maths, Physics and Chemistry. Contact hello@muxion.in."
-      }
-    ];
-    const tablist = demos.firstElementChild;
-    let active;
-    const tabs = profiles.map(profile => {
-      const tab = document.createElement("button");
-      const panel = document.createElement("div");
-      tab.type = "button";
-      tab.className = "btn sm";
-      tab.id = "tab-" + profile.id;
-      tab.textContent = profile.label;
-      tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-controls", "demo-" + profile.id);
-      panel.id = "demo-" + profile.id;
-      panel.setAttribute("role", "tabpanel");
-      panel.setAttribute("aria-labelledby", tab.id);
-      panel.innerHTML = '<div class="btn-row"><button type="button" class="btn primary">Try chatbot</button><a class="btn" target="_blank" rel="noopener noreferrer">Open live website ↗</a></div>';
-      panel.querySelector("a").href = profile.url;
-      const host = document.createElement("div");
-      panel.append(host);
-      let chat;
-      panel.querySelector("button").onclick = () => {
-        chat ||= window.Faheen.mount(host, {
-          name: profile.name, business: profile.label, color: profile.color,
-          greeting: profile.greeting, info: profile.info, launcher: "none",
-          voice: false, actions: false, position: "right"
-        });
-        chat.open();
-      };
-      tablist.append(tab);
-      demos.append(panel);
-      const item = { tab, panel, close: () => chat?.close() };
-      tab.onclick = () => select(item);
-      return item;
-    });
-    function select(item) {
-      if (active !== item) active?.close();
-      active = item;
-      const profile = profiles[tabs.indexOf(item)];
-      $("botName").textContent = profile.name;
-      $("botBiz").textContent = profile.label;
-      tabs.forEach(({ tab, panel }) => {
-        const selected = tab === item.tab;
-        tab.setAttribute("aria-selected", String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-        panel.hidden = !selected;
-      });
-    }
-    tablist.onkeydown = event => {
-      const index = tabs.indexOf(active);
-      const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
-      if (next === undefined) return;
-      event.preventDefault();
-      select(tabs[next]);
-      tabs[next].tab.focus();
-    };
-    select(tabs[0]);
+    $("botName").textContent = "Mariam";
+    $("botBiz").textContent = "Mariam Parvez";
   }
 })();
 </script>
