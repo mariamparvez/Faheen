@@ -44,6 +44,9 @@
   .caps a.badge { text-decoration: none; }
   .site-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
   .site-tabs [aria-selected="true"] { background:var(--c); color:var(--on); }
+  .dashboard-nav { display:flex; gap:8px; margin:0 0 18px; }
+  .dashboard-nav [aria-selected="true"] { background:var(--c); color:var(--on); }
+  #useCases { scroll-margin-top:16px; }
   .range { width: auto; padding: 6px 30px 6px 10px; font-size: var(--t-sm); }
 </style>
 </head>
@@ -54,6 +57,13 @@
     <a class="btn primary" href="builder.html">Open the builder</a>
   </div>
 
+  <div id="guestNavigation" hidden>
+    <nav class="dashboard-nav" aria-label="Dashboard views" role="tablist">
+      <button class="btn sm" type="button" role="tab" id="overviewTab" aria-controls="overviewPanel" aria-selected="true">Overview</button>
+      <button class="btn sm" type="button" role="tab" id="useCasesTab" aria-controls="useCases" aria-selected="false" tabindex="-1">Use cases</button>
+    </nav>
+  </div>
+  <div id="overviewPanel">
   <section class="kpis" aria-label="Last 14 days">
     <div class="kpi attn"><span class="kpi-label">New leads waiting</span><span class="kpi-value" id="kNew">0</span><div class="kpi-foot"><a href="crm.html?view=pipeline&type=Lead">Follow up</a><svg class="spark" id="sLead"></svg></div></div>
     <div class="kpi"><span class="kpi-label">Orders, 14 days</span><span class="kpi-value" id="kOrders">0</span><div class="kpi-foot"><span id="kOrdersFoot"></span><svg class="spark" id="sOrder"></svg></div></div>
@@ -80,7 +90,6 @@
         <div class="panel-head"><h2 id="botTitle">Your chatbot</h2><a class="btn sm" href="builder.html">Edit</a></div>
         <div class="bot-card"><span class="bot-av" id="botAv"></span><div style="min-width:0"><b id="botName" style="display:block"></b><span id="botBiz" class="muted" style="font-size:var(--t-sm)"></span></div></div>
         <ul class="caps" id="caps"></ul>
-        <div id="siteDemos" class="panel-pad" hidden></div>
       </section>
       <section class="panel" aria-labelledby="setupTitle">
         <div class="panel-head"><h2 id="setupTitle">Go-live checklist</h2><span class="badge plain" id="setupCount"></span></div>
@@ -89,6 +98,11 @@
       </section>
     </div>
   </div>
+  </div>
+  <section class="panel" id="useCases" role="tabpanel" aria-labelledby="useCasesTab" hidden>
+    <div class="panel-head"><h2 id="useCasesTitle">Chatbot use cases</h2></div>
+    <div id="siteDemos" class="panel-pad"></div>
+  </section>
 </main>
 <script src="widget.js"></script>
 <script src="assets/shell.js?v=full-dashboard"></script>
@@ -140,7 +154,7 @@
   $("botBiz").textContent = bot.business || "Open the builder to create one";
   if (S.guest) document.querySelectorAll('main a[href^="builder.html"]').forEach(link => link.addEventListener("click", event => {
     event.preventDefault();
-    $("siteDemos").scrollIntoView({ block: "center" });
+    $("useCasesTab").click();
     $("siteDemos").querySelector('[aria-selected="true"]').focus({ preventScroll: true });
   }));
   const cap = (label, on, href) => `<li><span>${label}</span>${on ? '<span class="badge on">On</span>' : `<a href="${href}" class="badge plain">Off</a>`}</li>`;
@@ -165,7 +179,28 @@
   if (S.guest) {
     $("sub").textContent = "Interviewer view · Demo workspace";
     const demos = $("siteDemos");
-    demos.hidden = false;
+    $("guestNavigation").hidden = false;
+    $("overviewPanel").setAttribute("role", "tabpanel");
+    $("overviewPanel").setAttribute("aria-labelledby", "overviewTab");
+    const views = [$("overviewTab"), $("useCasesTab")];
+    function showView(index) {
+      views.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(index === i));
+        tab.tabIndex = i === index ? 0 : -1;
+        $(tab.getAttribute("aria-controls")).hidden = i !== index;
+      });
+      if (index === 0) active?.close();
+    }
+    views.forEach((tab, i) => {
+      tab.onclick = () => showView(i);
+      tab.onkeydown = event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - i;
+        showView(next);
+        views[next].focus();
+      };
+    });
     demos.innerHTML = '<div class="site-tabs" role="tablist" aria-label="Website chatbots"></div>';
     const profiles = [
       {
