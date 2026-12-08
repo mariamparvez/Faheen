@@ -18,7 +18,6 @@ async function connect() {
     signInButton.hidden = signedIn;
     signOutButton.hidden = !user;
     document.getElementById("open-dashboard").hidden = !isOwner(user);
-    document.getElementById("open-interview").hidden = !signedIn;
     status.textContent = signedIn ? `Signed in as ${user.email}.` : "Choose the Google Account you want to use.";
   });
 

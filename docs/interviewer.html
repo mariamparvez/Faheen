@@ -4,27 +4,18 @@
 <title>Interviewer dashboard · Faheen</title>
 <link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/faheen.css"></head>
 <body><main class="page">
-<p id="demo-status" role="status">Checking Google sign-in…</p>
-<div id="demo" hidden>
+<div>
 <div class="page-head"><div><h1>Faheen dashboard</h1><p class="lede">Interviewer view · Sample data</p></div><a class="btn" href="account.html">Back to account</a></div>
 <div class="btn-row" aria-label="Dashboard sections">
 <a class="btn" href="#overview">Overview</a><a class="btn" href="#chatbot">Chatbot builder</a><a class="btn" href="#customers">Customers</a><a class="btn" href="#campaigns">Workflows</a></div>
 <section class="panel panel-pad" id="overview" style="margin-top:var(--s-4)">
 <h2>Overview</h2><p>24 conversations · 8 new leads · 3 bookings</p></section>
 <section class="panel panel-pad" id="chatbot" style="margin-top:var(--s-4)">
-<h2>Chatbot builder</h2><p>The sample assistant answers questions from the business knowledge base.</p>
+<h2>Chatbot builder</h2><p>Answers from the knowledge base.</p>
 <details><summary>Explore the sample knowledge base</summary><p>Acme Studio offers website design and product consultations. Consultations are by appointment, Monday to Friday.</p></details></section>
 <section class="panel panel-pad" id="customers" style="margin-top:var(--s-4)">
 <h2>Customers</h2><ul><li>Website redesign enquiry · New lead</li><li>Discovery consultation · Booked</li><li>Portfolio review · Follow-up due</li></ul></section>
 <section class="panel panel-pad" id="campaigns" style="margin-top:var(--s-4)">
-<h2>Workflows</h2><details><summary>Explore a sample reminder workflow</summary><p>Choose recipients, draft the reminder, and preview the message before sending.</p></details></section>
+<h2>Workflows</h2><details><summary>Explore a sample reminder workflow</summary><p>Audience → Reminder → Preview.</p></details></section>
 </div></main>
-<script type="module">
-import { connectAuth, isGoogle } from "./assets/portal-auth.js";
-const status = document.getElementById("demo-status");
-connectAuth().then(({auth, sdk}) => sdk.onAuthStateChanged(auth, user => {
-  if (!isGoogle(user)) return location.replace("account.html");
-  status.hidden = true;
-  document.getElementById("demo").hidden = false;
-})).catch(() => { status.textContent = "Google sign-in is unavailable. Refresh to try again."; });
-</script></body></html>
+</body></html>
