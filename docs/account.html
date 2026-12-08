@@ -4,15 +4,17 @@ body{min-height:100svh;display:grid;place-items:center;margin:0;background:#eaf4
 .entry{max-width:950px;width:calc(100% - 32px);display:grid;grid-template-columns:1fr 1fr;background:white;border-radius:28px;overflow:hidden;border:1px solid #cbdfd7}
 .identity{padding:clamp(28px,6vw,66px);background:#123c32;color:#fff;display:grid;align-content:center;gap:14px}
 .identity img{width:52px}.identity h1{font-size:clamp(38px,6vw,66px);letter-spacing:-.05em}.identity p{color:#d8eee6}
-.access{padding:clamp(24px,5vw,54px);display:grid;align-content:center;gap:18px}.access .btn{width:100%;min-height:48px}.entry-status{min-height:1.5em}
+.access{padding:clamp(24px,5vw,54px);display:grid;align-content:center;gap:18px}.access .btn{width:100%;min-height:48px}.account-actions{display:flex;gap:10px}.account-actions .btn{width:auto;flex:1;white-space:nowrap;padding-inline:10px}.entry-status{min-height:1.5em}
 @media(max-width:650px){.entry{grid-template-columns:1fr}.identity{padding:28px}.identity h1{font-size:44px}}
 </style></head>
 <body><main class="entry"><section class="identity"><img src="assets/logo.svg" alt=""><h1>Faheen</h1><p>AI chat and business communications</p></section>
 <section class="access" aria-labelledby="welcome"><h2 id="welcome">Open Faheen</h2>
 <button class="btn primary" id="google-sign-in" type="button" disabled>Sign in with Google</button>
+<div class="account-actions">
 <a class="btn primary" id="open-dashboard" href="dashboard.html" hidden>Open dashboard</a>
-<a class="btn" id="interviewer-entry" href="interviewer.html?preview=project">If you’re an interviewer, click this</a>
 <button class="btn" id="google-sign-out" type="button" hidden>Sign out</button>
+</div>
+<a class="btn" href="interview.html">If you’re an interviewer, click this</a>
 <p class="muted entry-status" id="account-status" role="status"></p>
 </section></main><script type="module" src="assets/account.js"></script>
-<script>document.getElementById("interviewer-entry").hash = location.hash;</script></body></html>
+</body></html>

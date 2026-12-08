@@ -1,43 +1,42 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faheen dashboard</title><link rel="stylesheet" href="assets/faheen.css">
-<style>.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}.knowledge{white-space:pre-wrap;overflow-wrap:anywhere}.model-swatch{width:14px;height:14px;border-radius:50%;display:inline-block}</style></head>
-<body><main class="page"><div class="page-head"><div><h1>Faheen dashboard</h1><p class="lede">Interviewer view</p></div><div class="btn-row"><button class="btn" id="copy" hidden>Copy interviewer link</button><a class="btn" href="./">Back</a></div></div>
-<p id="notice" role="status">Open the interview link shared by the project owner to view their current chatbot.</p>
-<div class="preview-grid" id="preview" hidden>
-<section class="panel panel-pad"><h2 id="model"></h2><p id="business" class="muted"></p><p id="greeting"></p><div class="btn-row"><a id="website" class="btn" target="_blank" rel="noopener noreferrer" hidden>Open website</a><button class="btn primary" id="chat">Try the chatbot</button></div></section>
-<section class="panel panel-pad"><h2>Knowledge base</h2><p class="knowledge" id="knowledge"></p></section>
-</div></main><script src="widget.js"></script>
-<script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · Faheen</title><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/faheen.css">
+<style>
+.interview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.interview-grid h2{margin-bottom:8px}.interview-grid p{overflow-wrap:anywhere}.knowledge{white-space:pre-wrap;max-height:18rem;overflow:auto}
+@media(max-width:680px){.interview-grid{grid-template-columns:1fr}}
+</style></head><body><main class="page">
+<div class="page-head"><div><h1>Faheen dashboard</h1><p class="lede">Interviewer view</p></div><a class="btn" href="./">Back</a></div>
+<nav class="btn-row" aria-label="Dashboard"><a class="btn" href="#overview">Overview</a><a class="btn" href="#builder">Chatbot builder</a><a class="btn" href="#knowledge">Knowledge base</a><a class="btn" href="#workflows">Workflows</a></nav>
+<div class="interview-grid">
+<section class="panel panel-pad" id="overview"><h2>Overview</h2><p>Website chatbot, business knowledge, and communication workflows.</p></section>
+<section class="panel panel-pad" id="builder"><h2>Chatbot builder</h2><p id="bot-name">No chatbot has been saved in this browser.</p><div class="btn-row" style="margin-top:12px"><a class="btn" id="website" target="_blank" rel="noopener noreferrer" hidden>Open website</a><button class="btn primary" id="try-chat" hidden>Try chatbot</button></div></section>
+<section class="panel panel-pad" id="knowledge"><h2>Knowledge base</h2><p class="knowledge" id="bot-knowledge">No website knowledge is saved in this browser.</p></section>
+<section class="panel panel-pad" id="workflows"><h2>Workflows</h2><p>Sketch voice campaigns and SMS follow-ups.</p></section>
+</div></main>
+<script src="widget.js"></script><script>
 (() => {
-  const $ = id => document.getElementById(id);
-  let config;
-  try { config = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1)), c => c.charCodeAt(0)))); } catch { return; }
-  if (typeof config?.name !== "string" || !config.name.trim()) return;
-  const info = typeof config.info === "string" ? config.info.slice(0, 8000) : "";
-  $("notice").textContent = "";
-  $("preview").hidden = false;
-  $("copy").hidden = false;
-  $("model").textContent = config.name;
-  $("business").textContent = typeof config.business === "string" ? config.business : "";
-  $("greeting").textContent = typeof config.greeting === "string" ? config.greeting : "";
-  $("knowledge").textContent = info || "No knowledge has been added yet.";
+  const read = key => { try { return JSON.parse(localStorage.getItem("faheen:" + key)) || {}; } catch { return {}; } };
+  const bot = read("bot"), site = read("siteInfo");
+  if (!bot.business && !bot.name && !bot.info && !site.url) return;
+  document.getElementById("bot-name").textContent = bot.business || bot.name || "Website chatbot";
+  document.getElementById("bot-knowledge").textContent = bot.info || "No knowledge added yet.";
   try {
-    const url = new URL(config.website);
+    const url = new URL(site.url);
     if (url.protocol === "https:" || url.protocol === "http:") {
-      $("website").href = url.href;
-      $("website").hidden = false;
+      const link = document.getElementById("website");
+      link.href = url.href;
+      link.hidden = false;
     }
   } catch {}
-  const bot = window.Faheen.mount(document.body, {
-    name: config.name, business: $("business").textContent, greeting: $("greeting").textContent,
-    info, color: typeof config.color === "string" ? config.color : "", voice: false, actions: false, launcher: "none"
-  });
-  $("chat").onclick = () => bot.open();
-  $("copy").onclick = async () => {
-    const url = new URL("./", location.href);
-    url.hash = location.hash;
-    try { await navigator.clipboard.writeText(url.href); $("notice").textContent = "Interviewer link copied."; }
-    catch { $("notice").textContent = "Copy this page’s address from your browser."; }
-  };
+  if (window.Faheen) {
+    const preview = window.Faheen.mount(document.body, {
+      name: bot.name || "Faheen", business: bot.business, info: bot.info,
+      color: bot.color, greeting: bot.greeting, launcher: "none", voice: false, actions: false
+    });
+    const button = document.getElementById("try-chat");
+    button.hidden = false;
+    button.onclick = () => preview.open();
+  }
 })();
 </script></body></html>
