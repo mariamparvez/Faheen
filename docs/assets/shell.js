@@ -71,9 +71,9 @@
   const side = document.createElement("aside");
   side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
   side.innerHTML = `
-    <a class="logo" href="./">${LOGO}<span>Faheen</span></a>
+    <a class="logo" href="dashboard.html">${LOGO}<span>Faheen</span></a>
     <nav class="side-nav" aria-label="Main">
-      ${link("./", "overview", "home", "Overview")}
+      ${link("dashboard.html", "overview", "home", "Overview")}
       ${link("builder.html", "builder", "bot", "Chatbot builder")}
       ${link("sms.html", "sms", "sms", "SMS workflows")}
       ${link("crm.html", "crm", "crm", "Customers", newLeads ? `<span class="count" aria-label="${newLeads} new">${newLeads}</span>` : "")}
@@ -82,7 +82,7 @@
     <nav class="side-nav" aria-label="Workspace">
       ${link("settings.html", "settings", "settings", "Settings")}
       ${link("account.html", "account", "settings", "Account")}
-      ${link("design-system.html", "ds", "ds", "Design system")}
+      ${link("interviewer.html", "interviewer", "home", "View as interviewer")}
     </nav>
     <div class="side-foot">
       <a class="ai-pill${ai ? " on" : ""}" href="settings.html"><i></i>${ai ? `<span><b>${ai}</b> connected</span>` : "<span>AI not connected</span>"}</a>
@@ -90,7 +90,7 @@
 
   const bar = document.createElement("header");
   bar.className = "mobile-bar";
-  bar.innerHTML = `<button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">${svg(I.menu)}</button><a class="logo" href="./">${LOGO}<span>Faheen</span></a>`;
+  bar.innerHTML = `<button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">${svg(I.menu)}</button><a class="logo" href="dashboard.html">${LOGO}<span>Faheen</span></a>`;
 
   const main = document.querySelector("main");
   if (mainPage === "builder") {
@@ -115,4 +115,18 @@
     side.querySelector("a").focus();
   };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) { close(); btn.focus(); } });
+  app.hidden = true;
+  const authStatus = document.createElement("p");
+  authStatus.className = "page";
+  authStatus.setAttribute("role", "status");
+  authStatus.textContent = "Checking Google sign-in…";
+  app.before(authStatus);
+  import("./portal-auth.js").then(async ({ connectAuth, isOwner }) => {
+    const { auth, sdk } = await connectAuth();
+    sdk.onAuthStateChanged(auth, user => {
+      if (!isOwner(user)) return location.replace("account.html");
+      app.hidden = false;
+      authStatus.remove();
+    }, () => { authStatus.textContent = "Google sign-in is unavailable. Refresh to try again."; });
+  }).catch(() => { authStatus.textContent = "Google sign-in is unavailable. Refresh to try again."; });
 })();

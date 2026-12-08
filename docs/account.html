@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Account · Faheen</title>
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<title>Sign in · Faheen</title>
+<link rel="icon" href="assets/logo.svg">
 <link rel="stylesheet" href="assets/faheen.css">
 </head>
-<body data-page="account">
-<main class="page">
-  <div class="page-head"><div><h1>Account</h1><p class="lede">Sign in to Faheen with your Google Account.</p></div></div>
+<body>
+<main class="page" style="max-width:640px;padding-top:12vh">
+  <div class="page-head"><div><h1>Faheen</h1><p class="lede">Sign in with Google to open Faheen.</p></div></div>
   <section class="panel panel-pad" aria-labelledby="google-account">
     <h2 id="google-account">Google Account</h2>
-    <p id="account-status" class="muted" role="status">Google sign-in requires a connected Firebase project.</p>
+    <p id="account-status" class="muted" role="status">Checking sign-in…</p>
     <div class="btn-row" style="margin-top:var(--s-4)">
       <button class="btn primary" id="google-sign-in" type="button" disabled>Sign in with Google</button>
+      <a class="btn primary" id="open-dashboard" href="dashboard.html" hidden>Open dashboard</a>
+      <a class="btn" id="open-interview" href="interviewer.html" hidden>View as interviewer</a>
       <button class="btn" id="google-sign-out" type="button" hidden>Sign out</button>
     </div>
   </section>
 </main>
-<script src="assets/shell.js"></script>
 <script type="module" src="assets/account.js"></script>
 </body>
 </html>

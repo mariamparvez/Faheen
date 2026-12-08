@@ -3,158 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Overview · Faheen</title>
-<meta name="description" content="Faheen builds AI chatbots for businesses: answers questions, takes orders, books appointments and talks by voice.">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<title>Sign in · Faheen</title>
+<link rel="icon" href="assets/logo.svg">
 <link rel="stylesheet" href="assets/faheen.css">
-<style>
-  .ov { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
-  @media (max-width: 1080px) { .ov { grid-template-columns: minmax(0, 1fr); } }
-  .stack { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
-  .greet { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-6); }
-  .greet h1 { font-size: var(--t-3xl); line-height: 1.05; }
-  @media (max-width: 700px) { .greet h1 { font-size: var(--t-2xl); } }
-  .greet p { color: var(--text-secondary); margin-top: var(--s-2); }
-  .feed { list-style: none; margin: 0; padding: 0; }
-  .feed li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); }
-  .feed li:first-child { border-top: 0; }
-  .feed a { color: inherit; text-decoration: none; min-width: 0; }
-  .feed .who b { display: block; font-size: var(--t-sm); }
-  .feed .who span { color: var(--text-secondary); font-size: var(--t-xs); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .feed time { color: var(--text-secondary); font-size: var(--t-xs); white-space: nowrap; text-align: right; }
-  .feed .amt { font-weight: 600; font-size: var(--t-sm); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
-  .checklist { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-  .checklist li { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); counter-increment: step; }
-  .checklist li:first-child { border-top: 0; }
-  .checklist .tick { width: 24px; height: 24px; border-radius: 50%; background: var(--bg-sunken); flex: none; display: grid; place-items: center; font: 700 var(--t-xs)/1 var(--font-ui); margin-top: 1px; }
-  .checklist .tick::after { content: counter(step); }
-  .checklist li.done .tick { background: var(--accent); color: var(--on-accent); }
-  .checklist li.done .tick::after { content: "\2713"; }
-  .checklist li.done strong { color: var(--text-secondary); }
-  .checklist p { color: var(--text-secondary); font-size: var(--t-sm); }
-  .checklist a { font-weight: 600; font-size: var(--t-sm); }
-  .progress { height: 6px; background: var(--bg-sunken); border-radius: 3px; overflow: hidden; margin: var(--s-4) var(--s-5) var(--s-2); }
-  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-  .bot-card { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-4) var(--s-5); }
-  .bot-av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--c); color: var(--on); overflow: hidden; }
-  .bot-av svg { width: 30px; height: 30px; }
-  .caps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
-  .caps li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); font-size: var(--t-sm); }
-  .caps li:first-child { border-top: 0; }
-  .caps a.badge { text-decoration: none; }
-  .range { width: auto; padding: 6px 30px 6px 10px; font-size: var(--t-sm); }
-</style>
 </head>
-<body data-page="overview">
-<main class="page">
-  <div class="greet">
-    <div><h1 id="hello">Good day</h1><p id="sub">Here's what your chatbots did.</p></div>
-    <a class="btn primary" href="builder.html">Open the builder</a>
-  </div>
-
-  <section class="kpis" aria-label="Last 14 days">
-    <div class="kpi attn"><span class="kpi-label">New leads waiting</span><span class="kpi-value" id="kNew">0</span><div class="kpi-foot"><a href="crm.html?view=pipeline&type=Lead">Follow up</a><svg class="spark" id="sLead"></svg></div></div>
-    <div class="kpi"><span class="kpi-label">Orders, 14 days</span><span class="kpi-value" id="kOrders">0</span><div class="kpi-foot"><span id="kOrdersFoot"></span><svg class="spark" id="sOrder"></svg></div></div>
-    <div class="kpi"><span class="kpi-label">Order value, 14 days</span><span class="kpi-value" id="kValue">₹0</span><div class="kpi-foot"><span id="kValueFoot"></span><svg class="spark" id="sValue"></svg></div></div>
-    <div class="kpi"><span class="kpi-label">Bookings, 14 days</span><span class="kpi-value" id="kBook">0</span><div class="kpi-foot"><span id="kBookFoot"></span><svg class="spark" id="sBook"></svg></div></div>
+<body>
+<main class="page" style="max-width:640px;padding-top:12vh">
+  <div class="page-head"><div><h1>Faheen</h1><p class="lede">Sign in with Google to open Faheen.</p></div></div>
+  <section class="panel panel-pad" aria-labelledby="google-account">
+    <h2 id="google-account">Google Account</h2>
+    <p id="account-status" class="muted" role="status">Checking sign-in…</p>
+    <div class="btn-row" style="margin-top:var(--s-4)">
+      <button class="btn primary" id="google-sign-in" type="button" disabled>Sign in with Google</button>
+      <a class="btn primary" id="open-dashboard" href="dashboard.html" hidden>Open dashboard</a>
+      <a class="btn" id="open-interview" href="interviewer.html" hidden>View as interviewer</a>
+      <button class="btn" id="google-sign-out" type="button" hidden>Sign out</button>
+    </div>
   </section>
-
-  <div class="ov">
-    <div class="stack">
-      <section class="panel" aria-labelledby="actTitle">
-        <div class="panel-head"><div><h2 id="actTitle">Chatbot activity</h2><p>Leads, orders, bookings and handoffs captured each day</p></div>
-          <div class="row"><div class="legend" id="legend"></div><select class="range" id="range" aria-label="Time range"><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option></select></div></div>
-        <div class="panel-pad" style="padding:16px 20px"><div id="chart"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="feedTitle">
-        <div class="panel-head"><h2 id="feedTitle">Latest from your chatbots</h2><a class="btn sm" href="crm.html?view=table&type=All">All customers</a></div>
-        <ul class="feed" id="feed"></ul>
-        <div class="empty" id="feedEmpty" hidden><b>Nothing yet</b>When a chatbot saves a lead, takes an order or books an appointment, it shows up here.<br><a class="btn primary" href="builder.html">Test the chatbot</a></div>
-      </section>
-    </div>
-
-    <div class="stack">
-      <section class="panel" aria-labelledby="botTitle">
-        <div class="panel-head"><h2 id="botTitle">Your chatbot</h2><a class="btn sm" href="builder.html">Edit</a></div>
-        <div class="bot-card"><span class="bot-av" id="botAv"></span><div style="min-width:0"><b id="botName" style="display:block"></b><span id="botBiz" class="muted" style="font-size:var(--t-sm)"></span></div></div>
-        <ul class="caps" id="caps"></ul>
-      </section>
-      <section class="panel" aria-labelledby="setupTitle">
-        <div class="panel-head"><h2 id="setupTitle">Go-live checklist</h2><span class="badge plain" id="setupCount"></span></div>
-        <div class="progress"><i id="setupBar"></i></div>
-        <ol class="checklist" id="checklist"></ol>
-      </section>
-    </div>
-  </div>
 </main>
-<script src="widget.js"></script>
-<script src="assets/shell.js"></script>
-<script src="assets/charts.js"></script>
-<script>
-(() => {
-  const S = window.FaheenStore, C = window.FaheenCharts, $ = id => document.getElementById(id);
-  const crm = S.get("crm", []), bot = S.bot(), key = S.get("key", ""), points = S.get("points", []);
-  const money = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const h = new Date().getHours();
-  $("hello").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const newLeads = crm.filter(r => r.type === "Lead" && r.status === "New").length;
-  $("sub").textContent = crm.length ? (newLeads ? `${newLeads} new ${newLeads === 1 ? "lead is" : "leads are"} waiting for you.` : "You're all caught up.") : "Set up a chatbot to start capturing customers.";
-
-  // KPIs
-  const since = Date.now() - 14 * C.DAY, recent = crm.filter(r => r.createdAt >= since);
-  const orders = recent.filter(r => r.type === "Order" && r.status !== "Cancelled"), value = orders.reduce((t, r) => t + (Number(r.total) || 0), 0);
-  const days = C.byDay(crm, 14);
-  $("kNew").textContent = newLeads;
-  $("kOrders").textContent = orders.length; $("kOrdersFoot").textContent = `${crm.filter(r => r.type === "Order" && r.status === "New").length} to confirm`;
-  $("kValue").textContent = money(value); $("kValueFoot").textContent = orders.length ? `Avg ${money(value / orders.length)}` : "No orders yet";
-  const books = recent.filter(r => r.type === "Booking");
-  $("kBook").textContent = books.length; $("kBookFoot").textContent = `${books.filter(r => r.status === "New").length} to confirm`;
-  C.sparkline($("sLead"), days.map(d => d.Lead), "--series-lead");
-  C.sparkline($("sOrder"), days.map(d => d.Order), "--series-order");
-  C.sparkline($("sValue"), C.byDay(crm.filter(r => r.type === "Order" && r.status !== "Cancelled"), 14, r => Number(r.total) || 0).map(d => d.Order), "--series-order");
-  C.sparkline($("sBook"), days.map(d => d.Booking), "--series-booking");
-
-  // Activity chart
-  const draw = () => C.stackedBars($("chart"), C.byDay(crm, Number($("range").value)), { legend: $("legend"), label: "Chatbot activity per day" });
-  $("range").onchange = draw; draw();
-  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
-
-  // Feed
-  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
-  const what = r => r.type === "Order" ? (r.items || []).map(i => (i.quantity || 1) + " × " + i.product).join(", ") : r.type === "Booking" ? `${r.when || ""} · ${r.interest || ""}` : (r.interest || "");
-  crm.slice(0, 8).forEach(r => {
-    const li = document.createElement("li");
-    li.innerHTML = `<span><span class="badge ${r.type}">${r.type}</span></span><a class="who" href="crm.html?view=table&type=${r.type}"><b>${esc(r.name || "Visitor")}</b><span>${esc(what(r))}</span></a>${r.type === "Order" ? `<span class="amt">${money(r.total)}</span>` : `<time datetime="${new Date(r.createdAt).toISOString()}">${ago(r.createdAt)}</time>`}`;
-    $("feed").append(li);
-  });
-  $("feedEmpty").hidden = crm.length > 0; $("feed").hidden = !crm.length;
-
-  // Bot card
-  document.documentElement.style.setProperty("--c", bot.color);
-  $("botAv").innerHTML = bot.logo ? `<img src="${esc(bot.logo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : window.Faheen.icon;
-  $("botName").textContent = bot.info ? bot.name : "Not set up yet";
-  $("botBiz").textContent = bot.business || "Open the builder to create one";
-  const cap = (label, on, href) => `<li><span>${label}</span>${on ? '<span class="badge on">On</span>' : `<a href="${href}" class="badge plain">Off</a>`}</li>`;
-  $("caps").innerHTML = cap("AI chat", !!key, "builder.html#step1") + cap("Voice conversation", bot.fVoice, "builder.html#step4") + cap("Smart actions", bot.fActions, "builder.html#step4")
-    + `<li><span>Chat button</span><a class="muted" href="install.html">${bot.launcher === "none" ? "Hidden, opens from your link" : `${bot.launcher === "custom" ? "Your logo" : "Faheen icon"}, bottom ${bot.position === "left" ? "left" : "right"}`}</a></li>`;
-
-  // Go-live checklist (a real sequence, so it's numbered)
-  const steps = [
-    { done: !!key, t: "Connect the AI", d: "Paste a free Gemini key.", href: "builder.html#step1" },
-    { done: points.some(p => p.on), t: "Read the business website", d: "Let the AI find their products and services.", href: "builder.html#step2" },
-    { done: !!(bot.info && bot.info.trim()), t: "Shape the chatbot", d: "Name, colour and what it knows.", href: "builder.html#step3" },
-    { done: crm.some(r => !r.sample), t: "Test it like a customer", d: "Ask a question or place an order in the preview.", href: "builder.html" },
-    { done: !!S.get("copiedCode", false), t: "Add it to a website", d: "Copy the one line of code into the site.", href: "install.html" },
-  ];
-  const done = steps.filter(s => s.done).length;
-  $("setupCount").textContent = `${done} of ${steps.length} done`; $("setupBar").style.width = done / steps.length * 100 + "%";
-  steps.forEach(s => {
-    const li = document.createElement("li"); if (s.done) li.className = "done";
-    li.innerHTML = `<span class="tick" aria-hidden="true"></span><div><strong>${s.t}</strong><p>${s.d}</p>${s.done ? "" : `<a href="${s.href}">Do this now</a>`}</div>`;
-    $("checklist").append(li);
-  });
-})();
-</script>
+<script type="module" src="assets/account.js"></script>
 </body>
 </html>
