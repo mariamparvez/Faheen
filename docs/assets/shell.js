@@ -82,7 +82,7 @@
     <nav class="side-nav" aria-label="Workspace">
       ${link("settings.html", "settings", "settings", "Settings")}
       ${link("account.html", "account", "settings", "Account")}
-      ${link("interviewer.html", "interviewer", "home", "View as interviewer")}
+      <a id="interview-share" href="interviewer.html?preview=project">Open latest model for an interview</a>
     </nav>
     <div class="side-foot">
       <a class="ai-pill${ai ? " on" : ""}" href="settings.html"><i></i>${ai ? `<span><b>${ai}</b> connected</span>` : "<span>AI not connected</span>"}</a>
@@ -125,6 +125,18 @@
     const { auth, sdk } = await connectAuth();
     sdk.onAuthStateChanged(auth, user => {
       if (!isOwner(user)) return location.replace("account.html");
+      const share = document.getElementById("interview-share");
+      share.onclick = event => {
+        event.preventDefault();
+        const bot = S.widgetConfig(false);
+        const source = S.get("siteInfo", {})?.url || "";
+        const profile = { name: bot.name, business: bot.business, color: bot.color, greeting: bot.greeting,
+          info: String(bot.info || "").slice(0, 8000), suggestions: (bot.suggestions || []).slice(0, 4), website: source };
+        const bytes = new TextEncoder().encode(JSON.stringify(profile));
+        const url = new URL(share.href);
+        url.hash = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
+        location.assign(url);
+      };
       app.hidden = false;
       authStatus.remove();
     }, () => { authStatus.textContent = "Google sign-in is unavailable. Refresh to try again."; });

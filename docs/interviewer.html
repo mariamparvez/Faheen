@@ -1,21 +1,43 @@
 <!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Interviewer dashboard · Faheen</title>
-<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/faheen.css"></head>
-<body><main class="page">
-<div>
-<div class="page-head"><div><h1>Faheen dashboard</h1><p class="lede">Interviewer view · Sample data</p></div><a class="btn" href="account.html">Back to account</a></div>
-<div class="btn-row" aria-label="Dashboard sections">
-<a class="btn" href="#overview">Overview</a><a class="btn" href="#chatbot">Chatbot builder</a><a class="btn" href="#customers">Customers</a><a class="btn" href="#campaigns">Workflows</a></div>
-<section class="panel panel-pad" id="overview" style="margin-top:var(--s-4)">
-<h2>Overview</h2><p>24 conversations · 8 new leads · 3 bookings</p></section>
-<section class="panel panel-pad" id="chatbot" style="margin-top:var(--s-4)">
-<h2>Chatbot builder</h2><p>Answers from the knowledge base.</p>
-<details><summary>Explore the sample knowledge base</summary><p>Acme Studio offers website design and product consultations. Consultations are by appointment, Monday to Friday.</p></details></section>
-<section class="panel panel-pad" id="customers" style="margin-top:var(--s-4)">
-<h2>Customers</h2><ul><li>Website redesign enquiry · New lead</li><li>Discovery consultation · Booked</li><li>Portfolio review · Follow-up due</li></ul></section>
-<section class="panel panel-pad" id="campaigns" style="margin-top:var(--s-4)">
-<h2>Workflows</h2><details><summary>Explore a sample reminder workflow</summary><p>Audience → Reminder → Preview.</p></details></section>
-</div></main>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faheen dashboard</title><link rel="stylesheet" href="assets/faheen.css">
+<style>.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}.knowledge{white-space:pre-wrap;overflow-wrap:anywhere}.model-swatch{width:14px;height:14px;border-radius:50%;display:inline-block}</style></head>
+<body><main class="page"><div class="page-head"><div><h1>Faheen dashboard</h1><p class="lede">Interviewer view</p></div><div class="btn-row"><button class="btn" id="copy" hidden>Copy interviewer link</button><a class="btn" href="./">Back</a></div></div>
+<p id="notice" role="status">Open the interview link shared by the project owner to view their current chatbot.</p>
+<div class="preview-grid" id="preview" hidden>
+<section class="panel panel-pad"><h2 id="model"></h2><p id="business" class="muted"></p><p id="greeting"></p><div class="btn-row"><a id="website" class="btn" target="_blank" rel="noopener noreferrer" hidden>Open website</a><button class="btn primary" id="chat">Try the chatbot</button></div></section>
+<section class="panel panel-pad"><h2>Knowledge base</h2><p class="knowledge" id="knowledge"></p></section>
+</div></main><script src="widget.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let config;
+  try { config = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1)), c => c.charCodeAt(0)))); } catch { return; }
+  if (typeof config?.name !== "string" || !config.name.trim()) return;
+  const info = typeof config.info === "string" ? config.info.slice(0, 8000) : "";
+  $("notice").textContent = "";
+  $("preview").hidden = false;
+  $("copy").hidden = false;
+  $("model").textContent = config.name;
+  $("business").textContent = typeof config.business === "string" ? config.business : "";
+  $("greeting").textContent = typeof config.greeting === "string" ? config.greeting : "";
+  $("knowledge").textContent = info || "No knowledge has been added yet.";
+  try {
+    const url = new URL(config.website);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      $("website").href = url.href;
+      $("website").hidden = false;
+    }
+  } catch {}
+  const bot = window.Faheen.mount(document.body, {
+    name: config.name, business: $("business").textContent, greeting: $("greeting").textContent,
+    info, color: typeof config.color === "string" ? config.color : "", voice: false, actions: false, launcher: "none"
+  });
+  $("chat").onclick = () => bot.open();
+  $("copy").onclick = async () => {
+    const url = new URL("./", location.href);
+    url.hash = location.hash;
+    try { await navigator.clipboard.writeText(url.href); $("notice").textContent = "Interviewer link copied."; }
+    catch { $("notice").textContent = "Copy this page’s address from your browser."; }
+  };
+})();
+</script></body></html>
