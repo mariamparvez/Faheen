@@ -1,8 +1,12 @@
 // Faheen app shell: sidebar navigation, mobile menu, AI status and shared storage helpers.
 (() => {
+  const guest = document.body.dataset.page === "overview" && new URLSearchParams(location.search).get("view") === "interview";
+  const guestDashboard = "dashboard.html?view=interview";
+  const overview = guest ? guestDashboard : "dashboard.html";
   const S = {
-    get(k, d) { try { const v = localStorage.getItem("faheen:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem("faheen:" + k, JSON.stringify(v)); } catch {} },
+    guest,
+    get(k, d) { if (guest) return d; try { const v = localStorage.getItem("faheen:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { if (guest) return; try { localStorage.setItem("faheen:" + k, JSON.stringify(v)); } catch {} },
   };
   // The chatbot's settings and how they become widget config (shared by builder, install and overview).
   const BOT_DEFAULTS = { name: "Assistant", business: "", color: "#327a6c", greeting: "Hi! How can I help you today?", sugg: "", info: "", wa: "",
@@ -71,9 +75,9 @@
   const side = document.createElement("aside");
   side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
   side.innerHTML = `
-    <a class="logo" href="dashboard.html">${LOGO}<span>Faheen</span></a>
+    <a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a>
     <nav class="side-nav" aria-label="Main">
-      ${link("dashboard.html", "overview", "home", "Overview")}
+      ${link(overview, "overview", "home", "Overview")}
       ${link("builder.html", "builder", "bot", "Chatbot builder")}
       ${link("sms.html", "sms", "sms", "SMS workflows")}
       ${link("crm.html", "crm", "crm", "Customers", newLeads ? `<span class="count" aria-label="${newLeads} new">${newLeads}</span>` : "")}
@@ -82,15 +86,25 @@
     <nav class="side-nav" aria-label="Workspace">
       ${link("settings.html", "settings", "settings", "Settings")}
       ${link("account.html", "account", "settings", "Account")}
-      <a href="interview.html">Interviewer view</a>
+      <a href="${guestDashboard}">Interviewer view</a>
     </nav>
     <div class="side-foot">
       <a class="ai-pill${ai ? " on" : ""}" href="settings.html"><i></i>${ai ? `<span><b>${ai}</b> connected</span>` : "<span>AI not connected</span>"}</a>
     </div>`;
 
+  if (guest) {
+    const mainNav = side.querySelector('nav[aria-label="Main"]');
+    mainNav.querySelector('[href="builder.html"]').href = "#botTitle";
+    mainNav.querySelector('[href="sms.html"]').remove();
+    mainNav.querySelector('[href="crm.html"]').remove();
+    side.querySelector(".side-label").remove();
+    side.querySelector('nav[aria-label="Workspace"]').innerHTML = '<a href="./">Back to Faheen</a>';
+    side.querySelector(".side-foot").remove();
+  }
+
   const bar = document.createElement("header");
   bar.className = "mobile-bar";
-  bar.innerHTML = `<button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">${svg(I.menu)}</button><a class="logo" href="dashboard.html">${LOGO}<span>Faheen</span></a>`;
+  bar.innerHTML = `<button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">${svg(I.menu)}</button><a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a>`;
 
   const main = document.querySelector("main");
   if (mainPage === "builder") {
@@ -115,6 +129,7 @@
     side.querySelector("a").focus();
   };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) { close(); btn.focus(); } });
+  if (guest) return;
   app.hidden = true;
   const authStatus = document.createElement("p");
   authStatus.className = "page";

@@ -88,11 +88,45 @@
   </div>
 </main>
 <script src="widget.js"></script>
-<script src="assets/shell.js"></script>
+<script src="assets/shell.js?v=dashboard-guest"></script>
 <script src="assets/charts.js"></script>
 <script>
 (() => {
   const S = window.FaheenStore, C = window.FaheenCharts, $ = id => document.getElementById(id);
+  if (S.guest) {
+    const profile = {
+      name: "Faheen",
+      business: "WAQT Clothing",
+      greeting: "Hi! How can I help you with WAQT Clothing?",
+      info: "WAQT Clothing offers modest streetwear and graphic T-shirts inspired by faith, history and Islamic heritage.",
+      voice: false,
+      actions: false,
+      launcher: "none"
+    };
+    $("hello").textContent = "Faheen dashboard";
+    $("sub").textContent = "Interviewer view";
+    $("botAv").innerHTML = window.Faheen?.icon || "";
+    $("botName").textContent = profile.business;
+    $("botBiz").textContent = "Website chatbot";
+    $("caps").innerHTML = '<li><span>Knowledge base</span></li><li id="guestKnowledge"></li>';
+    $("guestKnowledge").textContent = profile.info;
+    document.querySelector('[aria-labelledby="setupTitle"]').hidden = true;
+    document.querySelector('[aria-labelledby="feedTitle"]').hidden = true;
+    document.querySelectorAll(".kpi-value").forEach(value => { value.textContent = "—"; });
+    document.querySelectorAll('main a[href^="builder.html"], main a[href^="crm.html"]').forEach(link => link.hidden = true);
+    $("range").hidden = true;
+    $("chart").textContent = "Activity is available to the workspace owner.";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "btn primary";
+    trigger.textContent = "Try chatbot";
+    if (window.Faheen) {
+      const chatbot = window.Faheen.mount(document.body, profile);
+      trigger.onclick = () => chatbot.open();
+      document.querySelector(".greet").append(trigger);
+    }
+    return;
+  }
   const crm = S.get("crm", []), bot = S.bot(), key = S.get("key", ""), points = S.get("points", []);
   const money = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
