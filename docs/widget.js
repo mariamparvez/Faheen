@@ -171,7 +171,7 @@
     update(cfg) { const keep = this.root.querySelector(".log"); this.set(cfg); if (keep && this.history.length) this.paintHistory(); }
     get storeKey() { return "faheen-chat:" + (this.cfg.business || this.cfg.name || "bot"); }
     render() {
-      const c = this.cfg, voiceOK = c.voice && !!(window.SpeechRecognition || window.webkitSpeechRecognition) && "speechSynthesis" in window;
+      const c = this.cfg, voiceOK = c.voice !== false && "speechSynthesis" in window;
       const avatar = c.logo ? `<img src="${esc(c.logo)}" alt="">` : FA;
       const launcherInner = c.launcher === "custom" && c.logo ? `<img src="${esc(c.logo)}" alt="">` : FA;
       const wrapCls = this.inline ? "inline" : `${c.position === "left" ? "left" : "right"}${c.launcher === "none" ? " nolauncher" : ""}${this.isOpen ? " open" : ""}`;
@@ -209,9 +209,10 @@
       this.$("form").onsubmit = e => { e.preventDefault(); this.send(this.$("textarea").value); };
       this.$("textarea").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this.send(this.$("textarea").value); } };
       this.$("textarea").oninput = e => { e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; };
-      const T = this.$(".talk"); if (T) T.onclick = () => this.startCall();
+      const noEar = () => { if (this.SR) return false; this.bubble("err", "Voice needs Chrome, Edge or Safari. You can still type here, and I'll read replies aloud with the speaker button."); return true; };
+      const T = this.$(".talk"); if (T) T.onclick = () => noEar() || this.startCall();
       const S = this.$(".spk"); if (S) S.onclick = () => { this.speakOn = !this.speakOn; if (!this.speakOn) speechSynthesis.cancel(); S.innerHTML = this.speakOn ? ICON.speaker : ICON.mute; S.setAttribute("aria-pressed", String(this.speakOn)); };
-      const M = this.$(".mic"); if (M) M.onclick = () => this.convo ? this.stopConvo() : this.startConvo();
+      const M = this.$(".mic"); if (M) M.onclick = () => this.convo ? this.stopConvo() : noEar() || this.startConvo();
       this.$(".end").onclick = () => this.endCall();
       this.$(".mute").onclick = () => this.toggleMute();
       this.$(".orb").onclick = () => { if (speechSynthesis.speaking) { speechSynthesis.cancel(); this.listen(); } else if (!this.rec && !this.busy) this.listen(); };
