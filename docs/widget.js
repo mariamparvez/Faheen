@@ -27,6 +27,23 @@
     return (.2126 * ch[0] + .7152 * ch[1] + .0722 * ch[2]) > .36 ? "#14191e" : "#ffffff";
   };
   const isClaude = k => /^sk-ant-/.test(k || "");
+
+  /* ---------- answer cache ----------
+   * The first question of a chat ("what are your timings?") is asked again and again by different visitors.
+   * Its answer depends only on the business's setup, so it is kept for 6 hours in this browser and reused
+   * instead of paying the AI again. Follow-up questions depend on the conversation and are never cached. */
+  const ANSWERS = "faheen-answers", ANSWER_TTL = 6 * 36e5, ANSWER_MAX = 40;
+  const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33) ^ s.charCodeAt(i); return (h >>> 0).toString(36); };
+  const answerKey = (cfg, q) => hash([cfg.name, cfg.business, cfg.info, cfg.greeting, cfg.actions].join("|")) + ":" + q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const answers = {
+    all() { try { return JSON.parse(localStorage.getItem(ANSWERS)) || {}; } catch { return {}; } },
+    get(k) { const a = this.all()[k]; return a && Date.now() - a.at < ANSWER_TTL ? a.text : null; },
+    put(k, text) {
+      const all = this.all(); all[k] = { text, at: Date.now() };
+      const keep = Object.entries(all).filter(([, v]) => Date.now() - v.at < ANSWER_TTL).sort((a, b) => b[1].at - a[1].at).slice(0, ANSWER_MAX);
+      try { localStorage.setItem(ANSWERS, JSON.stringify(Object.fromEntries(keep))); } catch {}
+    },
+  };
   // Public Firebase web identifiers. Gemini credentials are held by Firebase AI Logic.
   const sparkSetup = {
     firebase: {
@@ -396,6 +413,14 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
       const useFirebase = !this.inline && !endpoint && Boolean(this.cfg.aiLogic);
       if (!key && !endpoint && !useFirebase) { this.bubble("err", this.inline ? "Connect the AI first: add a Gemini or Claude key in step 1." : "This chatbot isn't connected to its AI yet."); return; }
       const claude = !useFirebase && !endpoint && isClaude(key), mark = [this.history.length, this.ghist.length];
+      const cacheKey = !this.inline && !this.history.some(m => m.role === "user") ? answerKey(this.cfg, text) : "";
+      const cached = cacheKey && answers.get(cacheKey);
+      if (cached) {
+        this.history.push({ role: "user", content: text }, { role: "assistant", content: cached, show: true });
+        if (!claude) this.ghist.push({ role: "user", parts: [{ text }] }, { role: "model", parts: [{ text: cached }] });
+        this.bubble("a", cached); this.save(); this.speak(cached); return;
+      }
+      let usedTools = false;
       this.history.push({ role: "user", content: text });
       if (!claude) this.ghist.push({ role: "user", parts: [{ text }] });
       this.busy = true; this.vcState("thinking", text);
@@ -406,13 +431,16 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
           dots.remove();
           if (said) { this.bubble("a", said); this.history.push({ role: "assistant", content: said, show: claude ? "ui" : true }); spoken += (spoken ? " " : "") + said; }
           if (!calls.length) break;
+          usedTools = true;
           const results = calls.map(c => ({ c, out: this.runTool(c.name, c.input) }));
           if (claude) this.history.push({ role: "user", content: results.map(({ c, out }) => ({ type: "tool_result", tool_use_id: c.id, content: out })), show: false });
           else this.ghist.push({ role: "user", parts: results.map(({ c, out }) => ({ functionResponse: { name: c.name, response: { result: out } } })) });
           dots = this.typing();
         }
         if (dots.isConnected) dots.remove();
+        const answered = spoken;
         if (!spoken) { spoken = "Sorry, I didn't catch that. Could you say it again?"; this.bubble("a", spoken); }
+        if (cacheKey && !usedTools && answered) answers.put(cacheKey, answered);
         this.busy = false; this.save(); this.speak(spoken);
       } catch (e) {
         if (dots.isConnected) dots.remove();

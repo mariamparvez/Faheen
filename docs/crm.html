@@ -128,6 +128,7 @@
 
 <script src="assets/shell.js"></script>
 <script src="assets/charts.js"></script>
+<script src="assets/search.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id), S = window.FaheenStore, C = window.FaheenCharts;
@@ -142,7 +143,7 @@
     Handoff: ["New", "Replied", "Closed"],
   };
   const url = new URLSearchParams(location.search);
-  let view = url.get("view") || "pipeline", type = url.get("type") || "Lead", sort = { k: "createdAt", dir: -1 }, selected = new Set();
+  let view = url.get("view") || "pipeline", type = url.get("type") || "Lead", sort = { k: null, dir: -1 }, selected = new Set();
 
   const money = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -151,7 +152,15 @@
   const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago"; };
   const items = r => (r.items || []).map(i => `${i.quantity || 1} × ${i.product}${i.option ? " (" + i.option + ")" : ""}`).join(", ");
   const detail = r => r.type === "Order" ? items(r) : r.type === "Booking" ? [r.when, r.interest].filter(Boolean).join(" · ") : (r.interest || "");
-  const hay = r => [r.name, r.phone, r.email, r.interest, r.address, r.when, r.orderId, items(r), r.notes].join(" ").toLowerCase();
+  // Ranked, typo-tolerant search. The index is rebuilt only when the records change.
+  const FIELDS = { name: 5, phone: 4, email: 4, orderId: 4, interest: 2, products: { boost: 2, get: items }, address: 1, when: 1, notes: 1, status: 1, type: 1 };
+  let idx = null, idxSig = "";
+  const ranked = q => {
+    const sig = data.length + ":" + data.map(r => r.id + (r.status || "") + (r.notes || "").length).join(",");
+    if (sig !== idxSig) { idx = FaheenSearch.index(data, FIELDS); idxSig = sig; }
+    return new Map(idx.search(q).map((h, i) => [h.id, i]));
+  };
+  const hl = (text, fallback = "") => FaheenSearch.highlight(text || fallback, $("search").value);
   const setStatus = (r, to) => { if (r.status === to) return; (r.history = r.history || []).push({ at: Date.now(), from: r.status, to }); r.status = to; save(); };
 
   /* ---------- sample data so the dashboards can be explored ---------- */
@@ -220,8 +229,9 @@
     $("search").hidden = view === "insights";
   }
   const shown = () => {
-    const q = $("search").value.trim().toLowerCase(), st = $("statusFilter").value;
-    return data.filter(r => (type === "All" || r.type === type) && (!st || view !== "table" || r.status === st) && (!q || hay(r).includes(q)));
+    const q = $("search").value.trim(), st = $("statusFilter").value, rank = q ? ranked(q) : null;
+    const list = data.filter(r => (type === "All" || r.type === type) && (!st || view !== "table" || r.status === st) && (!rank || rank.has(r.id)));
+    return rank ? list.sort((a, b) => rank.get(a.id) - rank.get(b.id)) : list;
   };
 
   /* ---------- pipeline (kanban) ---------- */
@@ -235,7 +245,7 @@
       const body = col.querySelector(".col-body");
       recs.forEach(r => {
         const c = document.createElement("div"); c.className = "card"; c.draggable = true; c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", `${r.name || "Visitor"}, ${r.status}. Open details`);
-        c.innerHTML = `<b>${esc(r.name || "Visitor")}</b><p>${esc(detail(r)) || "No details"}</p><div class="card-foot"><span>${ago(r.createdAt)}</span>${r.type === "Order" ? `<b>${money(r.total)}</b>` : r.phone ? `<span>${esc(r.phone)}</span>` : ""}</div>`;
+        c.innerHTML = `<b>${hl(r.name, "Visitor")}</b><p>${hl(detail(r)) || "No details"}</p><div class="card-foot"><span>${ago(r.createdAt)}</span>${r.type === "Order" ? `<b>${money(r.total)}</b>` : r.phone ? `<span>${esc(r.phone)}</span>` : ""}</div>`;
         c.onclick = () => openDrawer(r); c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDrawer(r); } };
         c.ondragstart = e => { e.dataTransfer.setData("text/plain", r.id); c.classList.add("dragging"); };
         c.ondragend = () => c.classList.remove("dragging");
@@ -252,12 +262,13 @@
   /* ---------- table ---------- */
   function table() {
     const val = (r, k) => k === "total" ? Number(r.total) || 0 : (r[k] || "");
-    const list = shown().sort((a, b) => { const av = val(a, sort.k), bv = val(b, sort.k); return (av > bv ? 1 : av < bv ? -1 : 0) * sort.dir; });
+    const k = sort.k || ($("search").value.trim() ? null : "createdAt");
+    const list = k ? shown().sort((a, b) => { const av = val(a, k), bv = val(b, k); return (av > bv ? 1 : av < bv ? -1 : 0) * sort.dir; }) : shown();
     const body = $("rows"); body.innerHTML = "";
     list.forEach(r => {
       const tr = document.createElement("tr"); if (selected.has(r.id)) tr.className = "sel";
       tr.innerHTML = `<td class="c-chk"><input type="checkbox" aria-label="Select ${esc(r.name)}" ${selected.has(r.id) ? "checked" : ""}></td>
-        <td class="who"><b>${esc(r.name || "Visitor")}</b><span>${esc(r.phone || r.email || "")}</span></td>
+        <td class="who"><b>${hl(r.name, "Visitor")}</b><span>${hl(r.phone || r.email)}</span></td>
         <td><span class="badge ${r.type}">${r.type}</span></td>
         <td class="what">${esc(detail(r)) || "—"}${r.notes ? `<small>${esc(r.notes)}</small>` : ""}</td>
         <td><span class="status-pill ${r.status}">${r.status}</span></td>
@@ -272,7 +283,7 @@
     });
     $("all").checked = list.length > 0 && list.every(r => selected.has(r.id));
   }
-  document.querySelectorAll("th button[data-sort]").forEach(b => b.onclick = () => { const k = b.dataset.sort; sort = { k, dir: sort.k === k ? -sort.dir : (k === "name" || k === "status" ? 1 : -1) }; table(); });
+  document.querySelectorAll("th button[data-sort]").forEach(b => b.onclick = () => { const k = b.dataset.sort; sort = { k, dir: (sort.k || "createdAt") === k ? -sort.dir : (k === "name" || k === "status" ? 1 : -1) }; table(); });
   $("all").onchange = e => { shown().forEach(r => e.target.checked ? selected.add(r.id) : selected.delete(r.id)); render(); };
   function bulkUI() { $("bulk").hidden = selected.size === 0 || view !== "table"; $("bulkText").textContent = `${selected.size} selected`; }
   $("bulkClear").onclick = () => { selected.clear(); render(); };
@@ -307,7 +318,8 @@
     if (view === "table" && data.length) table();
     if (view === "insights") insights();
     bulkUI();
-    history.replaceState(null, "", `?view=${view}&type=${type}`);
+    const q = $("search").value.trim();
+    history.replaceState(null, "", `?view=${view}&type=${type}${q ? "&q=" + encodeURIComponent(q) : ""}`);
   }
   document.querySelectorAll("#views button").forEach(b => b.onclick = () => { view = b.dataset.view; selected.clear(); render(); });
   $("search").oninput = () => view === "pipeline" ? pipeline() : table();
@@ -383,7 +395,12 @@
 
   window.addEventListener("storage", e => { if (e.key === "faheen:crm") render(); });
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (view === "insights") insights(); }, 150); });
+  // Arriving from quick search (Ctrl+K): ?q= fills the search, ?open= opens that record.
+  if (url.get("q")) $("search").value = url.get("q");
+  const opening = data.find(r => r.id === url.get("open"));
+  if (opening && url.get("type") !== "All") type = opening.type;
   render();
+  if (opening) openDrawer(opening);
 })();
 </script>
 </body>

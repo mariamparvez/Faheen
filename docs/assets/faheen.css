@@ -360,3 +360,19 @@ dialog[open] { animation: pop var(--base) var(--ease-out); }
 .acts li:first-child { border-top: 0; }
 .acts small { color: var(--text-secondary); }
 @media (max-width: 560px) { .kpi { padding: var(--s-4); } .kpi .spark { display: none; } .kpi .kpi-value { font-size: var(--t-xl); } }
+
+/* Search: matched text and the Ctrl+K quick search */
+mark { background: var(--attention-wash); color: inherit; border-radius: 3px; padding: 0 1px; }
+.qs { position: fixed; inset: 0; z-index: 60; display: grid; align-items: start; justify-items: center; padding: 12vh 16px 16px; background: rgb(10 20 18 / .45); }
+.qs[hidden] { display: none; }
+.qs-box { width: min(560px, 100%); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 24px 60px rgb(0 0 0 / .25); overflow: hidden; }
+.qs-box input { width: 100%; border: 0; border-bottom: 1px solid var(--border); background: transparent; padding: 16px 18px; font: 500 var(--t-md, 16px)/1.3 var(--font-ui); color: var(--text); outline: none; }
+.qs-list { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow: auto; }
+.qs-list a { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.qs-list a span { color: var(--text-secondary); font-size: var(--t-xs); margin-left: auto; white-space: nowrap; }
+.qs-list a small { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.qs-list a[aria-selected="true"], .qs-list a:hover { background: var(--accent-wash); }
+.qs-empty { padding: 14px 18px; color: var(--text-secondary); margin: 0; }
+.qs-hint { margin: 0; padding: 8px 18px; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: var(--t-xs); }
+.side-search { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-surface); color: var(--text-secondary); font: 500 var(--t-sm, 14px)/1 var(--font-ui); cursor: pointer; }
+.side-search kbd { font: 600 11px/1 var(--font-ui); border: 1px solid var(--border); border-radius: 5px; padding: 3px 5px; }

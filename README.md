@@ -15,4 +15,6 @@ Everything lives in `docs/` and is served by GitHub Pages. No build step.
 - `docs/assets/faheen.css` · The design system (one stylesheet for every page)
 - `docs/assets/shell.js` · Sidebar and shared storage
 - `docs/assets/charts.js` · Charts shared by Overview and Customers
+- `docs/assets/search.js` · Search engine: ranked, typo-tolerant, phone-aware (Customers search and Ctrl+K quick search)
+- `docs/sw.js` · Cache: app opens instantly and works offline; AI and sign-in requests are never cached
 - `docs/widget.js` · The chatbot itself: runs the builder preview and the one-line website install

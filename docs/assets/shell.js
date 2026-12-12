@@ -76,6 +76,7 @@
   side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
   side.innerHTML = `
     <a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a>
+    <button class="side-search" type="button" aria-keyshortcuts="Control+K Meta+K">Search<kbd>Ctrl K</kbd></button>
     <nav class="side-nav" aria-label="Main">
       ${link(overview, "overview", "home", "Overview")}
       ${link("builder.html", "builder", "bot", "Chatbot builder")}
@@ -120,6 +121,55 @@
     side.querySelector("a").focus();
   };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) { close(); btn.focus(); } });
+
+  // Quick search (Ctrl+K or /): customers, orders and pages in one ranked list.
+  const PAGES = [["Overview", overview], ["Chatbot builder", "builder.html"], ["Add chatbot to website", "install.html"], ["SMS workflows", "sms.html"],
+    ["Customers", "crm.html?view=table&type=All"], ["Settings", "settings.html"], ["Account", "account.html"]]
+    .map(([name, href]) => ({ id: "P" + href, name, href, kind: "Page" }));
+  let qs = null;
+  const SHELL_SRC = document.currentScript && document.currentScript.src;
+  async function openSearch() {
+    if (!window.FaheenSearch) { await new Promise((ok, fail) => { const sc = document.createElement("script"); sc.src = new URL("search.js", SHELL_SRC).href; sc.onload = ok; sc.onerror = fail; document.head.append(sc); }); }
+    const back = document.activeElement;
+    if (!qs) {
+      qs = document.createElement("div"); qs.className = "qs"; qs.hidden = true;
+      qs.innerHTML = `<div class="qs-box" role="dialog" aria-modal="true" aria-label="Search Faheen">
+        <input type="search" placeholder="Search customers, orders, phone numbers, pages…" aria-label="Search" aria-controls="qs-list" aria-autocomplete="list">
+        <ul class="qs-list" id="qs-list" role="listbox"></ul><p class="qs-hint">↑ ↓ to move · Enter to open · Esc to close</p></div>`;
+      document.body.append(qs);
+      qs.onclick = e => { if (e.target === qs) hide(); };
+    }
+    const input = qs.querySelector("input"), list = qs.querySelector("ul"), H = window.FaheenSearch;
+    const recs = S.get("crm", []).map(r => ({ ...r, kind: r.type || "Record", products: (r.items || []).map(i => i.product).join(" "),
+      href: `crm.html?view=table&type=All&open=${encodeURIComponent(r.id)}` }));
+    const idx = H.index([...PAGES, ...recs], { name: 5, phone: 4, email: 4, orderId: 4, kind: 2, interest: 2, products: 2, address: 1, notes: 1, status: 1 });
+    let at = 0, hits = [];
+    const paint = () => {
+      const q = input.value.trim();
+      hits = q ? idx.search(q, { limit: 8 }).map(h => h.doc) : PAGES;
+      at = Math.min(at, Math.max(hits.length - 1, 0));
+      list.innerHTML = hits.length ? hits.map((d, i) => `<li><a role="option" id="qs-${i}" href="${d.href}" aria-selected="${i === at}"><b>${H.highlight(d.name || "Visitor", q)}</b><small>${H.highlight(d.phone || d.email || d.interest || "", q)}</small><span>${d.kind}${d.status ? " · " + d.status : ""}</span></a></li>`).join("")
+        : `<li class="qs-empty">Nothing matches “${q.replace(/[&<>"]/g, "")}”. Try a name, phone number or product.</li>`;
+      input.setAttribute("aria-activedescendant", hits.length ? "qs-" + at : "");
+    };
+    const hide = () => { qs.hidden = true; document.removeEventListener("keydown", keys, true); back && back.focus && back.focus(); };
+    const keys = e => {
+      if (e.key === "Escape") { e.preventDefault(); hide(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (hits.length) { at = (at + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length; paint(); list.children[at].scrollIntoView({ block: "nearest" }); } }
+      else if (e.key === "Enter" && hits[at] && document.activeElement === input) { e.preventDefault(); location.href = hits[at].href; }
+    };
+    input.oninput = () => { at = 0; paint(); };
+    input.value = ""; paint(); qs.hidden = false; input.focus();
+    document.addEventListener("keydown", keys, true);
+  }
+  side.querySelector(".side-search").onclick = () => { close(); openSearch(); };
+  document.addEventListener("keydown", e => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable;
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) { if (qs && !qs.hidden) return; e.preventDefault(); openSearch(); }
+  });
+
+  // Cache: keeps the app shell fast and usable offline (see sw.js).
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(new URL("../sw.js", SHELL_SRC).href).catch(() => {});
   if (guest) return;
   app.hidden = true;
   const authStatus = document.createElement("p");
