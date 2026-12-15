@@ -18,7 +18,7 @@
   @media (max-width: 1100px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 860px) { .grid3, .grid2, .grid-bottom { grid-template-columns: minmax(0, 1fr); } }
 
-  .camp { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-4); }
+  .camp { padding: 16px; display: flex; flex-direction: column; justify-content: center; }
   .camp-top { display: flex; gap: var(--s-3); align-items: center; }
   .camp-ic { width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--bg-sunken); display: grid; place-items: center; flex: none; }
   .camp-ic svg { width: 20px; height: 20px; }
@@ -39,13 +39,12 @@
   .panel.camp:hover { border-color: var(--text); }
   .camp-name a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .camp-name a:focus-visible { outline: none; } .panel.camp:has(.camp-name a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .camp-foot .btn { position: relative; z-index: 2; }
+  .camp .new-file { position: relative; z-index: 2; flex: none; }
+  .camp-name p b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .camp-name p, .camp-name h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kebab { z-index: 5; }
   .panel.camp:has(.kebab-btn[aria-expanded="true"]) { z-index: 10; }
-  .camp-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--border); }
-  .camp-foot b { font-variant-numeric: tabular-nums; }
-  .camp-foot span { color: var(--text-secondary); font-size: var(--t-sm); }
-  .new-camp { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: transparent; display: grid; place-content: center; justify-items: center; gap: var(--s-2); padding: var(--s-5); text-align: center; font: inherit; color: var(--text); cursor: pointer; min-height: 150px; transition: border-color var(--fast), background var(--fast); }
+  .new-camp { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: transparent; display: flex; align-items: center; justify-content: center; gap: var(--s-2); padding: var(--s-5); text-align: center; font: inherit; color: var(--text); cursor: pointer; min-height: 0; transition: border-color var(--fast), background var(--fast); }
   .new-camp:hover { border-color: var(--text); background: var(--bg-surface); }
   .new-camp b { font-size: var(--t-md); }
   .new-camp span { color: var(--text-secondary); font-size: var(--t-sm); max-width: 26ch; }
@@ -110,8 +109,7 @@
     .greet { margin-bottom: 16px; } .greet h1 { font-size: var(--t-2xl); }
     .sample-note { margin-bottom: 16px; }
     .grid3, .grid2 { margin-bottom: 16px; gap: 16px; }
-    .camp { padding: 16px; gap: 16px; } .camp-foot { padding-top: 16px; } .new-camp { min-height: 0; }
-    .grid2 { flex: 1.15; min-height: 0; } .grid-bottom { flex: 1; min-height: 0; gap: 16px; }
+    .grid2 { flex: 2.3; min-height: 0; } .grid-bottom { flex: 1; min-height: 0; gap: 16px; }
     .grid2 > .panel, .grid-bottom > .panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
     .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 16px; padding-bottom: 8px; }
     .attn { flex: 1; overflow-y: auto; }
@@ -125,8 +123,7 @@
     .greet { margin-bottom: 8px; } .greet h1 { font-size: var(--t-xl); } .greet p { margin-top: 2px; font-size: var(--t-sm); }
     .sample-note { margin-bottom: 8px; font-size: var(--t-xs); }
     .grid3, .grid2 { margin-bottom: 12px; gap: 12px; } .grid-bottom { gap: 12px; }
-    .camp { padding: 12px 16px; gap: 8px; } .camp-foot { padding-top: 8px; } .camp-ic { width: 32px; height: 32px; }
-    .new-camp { padding: 8px; gap: 4px; } .new-camp span { display: none; }
+    .camp { padding: 12px 16px; } .camp-ic { width: 32px; height: 32px; }
     .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 10px; padding-bottom: 4px; }
     .grid2 .panel-head p, .grid-bottom .panel-head p { display: none; }
     .buy > p { display: none; } .buy .camp-top p { display: none; } .attn li a { padding-top: 8px; padding-bottom: 8px; }
@@ -238,11 +235,11 @@
     $("campaigns").innerHTML = list.map(c => {
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
       return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
-        <div class="camp-name"><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"}${live ? ` · ${live} live` : ""}</p></div>
+        <div class="camp-name"><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"}${live ? ` · ${live} live` : ""} · <b>${k(reached)}</b> reached</p></div>
+        <a class="btn sm new-file" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a>
         <div class="kebab"><button type="button" class="kebab-btn" aria-label="More for ${esc(c.name)}" aria-haspopup="true" aria-expanded="false" data-kebab="${esc(c.name)}">⋯</button>
-          <div class="kebab-menu" hidden><a href="files.html?campaign=${encodeURIComponent(c.name)}">Open files</a><button type="button" data-rename="${esc(c.name)}">Rename</button><button type="button" data-delcamp="${esc(c.name)}" class="danger-txt">Delete campaign</button></div></div></div>
-        <div class="camp-foot"><span><b>${k(reached)}</b> reached this month</span><a class="btn sm" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a></div></article>`;
-    }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b><span>Group flows for sales, OTP, alerts or any goal</span></button>`;
+          <div class="kebab-menu" hidden><a href="files.html?campaign=${encodeURIComponent(c.name)}">Open files</a><button type="button" data-rename="${esc(c.name)}">Rename</button><button type="button" data-delcamp="${esc(c.name)}" class="danger-txt">Delete campaign</button></div></div></div></article>`;
+    }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b></button>`;
     $("addCamp").onclick = () => { pendingCamp = null; $("campName").value = ""; $("newCampTitle").textContent = "Create a campaign"; $("campOk").textContent = "Create campaign"; $("newCamp").showModal(); };
 
     $("reach").innerHTML = list.slice(0, 2).map((c, i) => `<section class="panel" aria-labelledby="reach${i}"><div class="panel-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>Unique people reached each month</p></div>
