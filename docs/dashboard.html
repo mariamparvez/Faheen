@@ -115,7 +115,7 @@
   .grid-bottom { align-items: stretch; }
   @media (max-width: 1100px) { .grid-bottom { grid-template-columns: minmax(0, 1fr); } .buy .btn { margin-top: 8px; } }
   .grid2 .panel-head { flex-wrap: nowrap; align-items: flex-start; }
-  .grid2 .panel-head h2 { text-wrap: balance; }
+  .grid2 .panel-head h2, .grid2 .panel-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .grid2 .panel-head > div { min-width: 0; }
   .grid2 .range { flex: none; }
   .chart svg { display: block; overflow: visible; }
@@ -250,7 +250,7 @@
 
     $("reach").innerHTML = list.slice(0, 2).map((c, i) => {
       const rows = C.CHANNELS.map(ch => ({ ch, v: (c.reach || {})[ch.id] || 0 })), max = Math.max(1, ...rows.map(r => r.v)), top = Math.max(...rows.map(r => r.v)), m = mode(i);
-      return `<section class="panel" aria-labelledby="reach${i}" data-mode="${m}"><div class="panel-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>${m === "bars" ? "People reached this month" : "Unique people reached each month"}</p></div>
+      return `<section class="panel" aria-labelledby="reach${i}" data-mode="${m}"><div class="panel-head"><div><h2 id="reach${i}" title="${esc(c.name)} reach by channel">${esc(c.name)}</h2><p>${m === "bars" ? "Reach by channel, this month" : "Reach by channel, each month"}</p></div>
         <div class="head-ctl"><div class="seg" role="group" aria-label="Chart type"><button type="button" data-mode-set="${i}:bars" aria-pressed="${m === "bars"}">Bars</button><button type="button" data-mode-set="${i}:lines" aria-pressed="${m === "lines"}">Lines</button></div></div></div>
         ${m === "bars" ? `<ul class="bars">${rows.map(r => `<li class="${r.v && r.v === top ? "top" : ""}"><span class="lab">${C.icon(r.ch.id)}${r.ch.name}</span><span class="track" role="img" aria-label="${r.ch.name}: ${r.v.toLocaleString("en-IN")} people"><i style="width:${r.v / max * 100}%"></i></span><span class="val">${k(r.v)}</span></li>`).join("")}</ul>`
         : `<div class="chart" data-chart="${i}"></div><div class="chart-foot"><div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.name}</button>`).join("")}</div><select class="range" data-range="${i}" aria-label="Time range"><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>`}</section>`;
