@@ -46,6 +46,8 @@
     },
     // Deleting from sample data first keeps the other samples as the user's own, so nothing else disappears.
     deleteFlow(id) { const list = real() || JSON.parse(JSON.stringify(SAMPLE)); list.forEach(c => { c.flows = c.flows.filter(f => f.id !== id); }); C.save(list); },
+    renameCampaign(from, to) { const list = real() || JSON.parse(JSON.stringify(SAMPLE)); const c = list.find(x => x.name === from); if (c && to && !list.some(x => x.name.toLowerCase() === to.toLowerCase())) c.name = to; C.save(list); },
+    deleteCampaign(name) { const list = (real() || JSON.parse(JSON.stringify(SAMPLE))).filter(c => c.name !== name); C.save(list); },
     flow(id) { for (const c of C.all()) { const f = c.flows.find(x => x.id === id); if (f) return Object.assign({ campaign: c.name }, f); } return null; },
   };
   window.FaheenCampaigns = C;

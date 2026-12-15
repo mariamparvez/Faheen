@@ -24,6 +24,24 @@
   .camp-ic svg { width: 20px; height: 20px; }
   .camp h2 { font-size: var(--t-lg); }
   .camp-top p { color: var(--text-secondary); font-size: var(--t-sm); }
+  .camp-name { flex: 1; min-width: 0; }
+  .camp-name a { color: inherit; text-decoration: none; } .camp-name a:hover { text-decoration: underline; }
+  .kebab { position: relative; align-self: flex-start; }
+  .kebab-btn { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; font-size: 20px; line-height: 1; color: var(--text-secondary); cursor: pointer; }
+  .kebab-btn:hover, .kebab-btn[aria-expanded="true"] { background: var(--bg-sunken); color: var(--text); }
+  .kebab-menu { position: absolute; right: 0; top: 36px; z-index: 30; min-width: 180px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: var(--shadow-float); display: grid; }
+  .kebab-menu[hidden] { display: none; }
+  .kebab-menu a, .kebab-menu button { text-align: left; padding: 8px 12px; border: 0; border-radius: 6px; background: none; font: 500 var(--t-sm)/1.3 var(--font-ui); color: var(--text); text-decoration: none; cursor: pointer; }
+  .kebab-menu a:hover, .kebab-menu button:hover { background: var(--bg-hover); }
+  .kebab-menu .danger-txt { color: var(--danger-text); }
+  .panel.camp { overflow: visible; position: relative; cursor: pointer; transition: border-color var(--fast); }
+  /* The whole card opens the campaign's files; the menu and New file stay their own buttons */
+  .panel.camp:hover { border-color: var(--text); }
+  .camp-name a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .camp-name a:focus-visible { outline: none; } .panel.camp:has(.camp-name a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .camp-foot .btn { position: relative; z-index: 2; }
+  .kebab { z-index: 5; }
+  .panel.camp:has(.kebab-btn[aria-expanded="true"]) { z-index: 10; }
   .camp-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--border); }
   .camp-foot b { font-variant-numeric: tabular-nums; }
   .camp-foot span { color: var(--text-secondary); font-size: var(--t-sm); }
@@ -152,10 +170,17 @@
     <h2 id="newCampTitle">Create a campaign</h2>
     <p class="muted">A campaign groups flows with one goal: sales, OTP, alerts, support.</p>
     <div class="field"><label for="campName">Campaign name</label><input id="campName" required maxlength="40" placeholder="OTP and verification"></div>
-    <div class="btn-row" style="justify-content:flex-end"><button class="btn quiet" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Create campaign</button></div>
+    <div class="btn-row" style="justify-content:flex-end"><button class="btn quiet" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok" id="campOk">Create campaign</button></div>
   </form>
 </dialog>
 
+<dialog id="delCamp" aria-labelledby="delCampT">
+  <form method="dialog" style="padding:24px;display:grid;gap:16px">
+    <h2 id="delCampT">Delete “<span id="delCampName"></span>”?</h2>
+    <p class="muted">The campaign and all its files are removed. This can't be undone.</p>
+    <div class="btn-row" style="justify-content:flex-end"><button class="btn quiet" value="cancel">Cancel</button><button class="btn danger" value="ok">Delete campaign</button></div>
+  </form>
+</dialog>
 <script src="assets/shell.js"></script>
 <script src="assets/campaigns.js"></script>
 <script>
@@ -192,6 +217,15 @@
   document.addEventListener("click", e => {
     const b = e.target.closest(".legend [data-ch]"); if (b) { const id = b.dataset.ch; hidden.has(id) ? hidden.delete(id) : hidden.add(id); if (hidden.size === C.CHANNELS.length) hidden.delete(id); render(); }
   });
+  // Campaign card menu: open files, rename, delete
+  let pendingCamp = null;
+  document.addEventListener("click", e => {
+    const kb = e.target.closest("[data-kebab]");
+    document.querySelectorAll(".kebab-btn").forEach(b => { if (b !== kb) { b.setAttribute("aria-expanded", "false"); b.nextElementSibling.hidden = true; } });
+    if (kb) { const open = kb.nextElementSibling.hidden; kb.nextElementSibling.hidden = !open; kb.setAttribute("aria-expanded", String(open)); return; }
+    const rn = e.target.closest("[data-rename]"); if (rn) { pendingCamp = rn.dataset.rename; $("campName").value = pendingCamp; $("newCampTitle").textContent = "Rename campaign"; $("campOk").textContent = "Rename"; $("newCamp").showModal(); }
+    const dl = e.target.closest("[data-delcamp]"); if (dl) { pendingCamp = dl.dataset.delcamp; $("delCampName").textContent = pendingCamp; $("delCamp").showModal(); }
+  });
   document.addEventListener("change", e => { const sel = e.target.closest("[data-range]"); if (sel) drawLines($("reach").querySelector(`[data-chart="${sel.dataset.range}"]`), C.all()[+sel.dataset.range], +sel.value); });
   const prof = S.get("profile", {});
   $("meName").textContent = prof.name || (S.guest ? "Mariam Parvez" : "You");
@@ -206,10 +240,12 @@
     $("campaigns").innerHTML = list.map(c => {
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
       return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
-        <div><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}" style="color:inherit;text-decoration:none">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"} · ${live} live</p></div></div>
+        <div class="camp-name"><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"}${live ? ` · ${live} live` : ""}</p></div>
+        <div class="kebab"><button type="button" class="kebab-btn" aria-label="More for ${esc(c.name)}" aria-haspopup="true" aria-expanded="false" data-kebab="${esc(c.name)}">⋯</button>
+          <div class="kebab-menu" hidden><a href="files.html?campaign=${encodeURIComponent(c.name)}">Open files</a><button type="button" data-rename="${esc(c.name)}">Rename</button><button type="button" data-delcamp="${esc(c.name)}" class="danger-txt">Delete campaign</button></div></div></div>
         <div class="camp-foot"><span><b>${k(reached)}</b> reached this month</span><a class="btn sm" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a></div></article>`;
     }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b><span>Group flows for sales, OTP, alerts or any goal</span></button>`;
-    $("addCamp").onclick = () => { $("campName").value = ""; $("newCamp").showModal(); };
+    $("addCamp").onclick = () => { pendingCamp = null; $("campName").value = ""; $("newCampTitle").textContent = "Create a campaign"; $("campOk").textContent = "Create campaign"; $("newCamp").showModal(); };
 
     $("reach").innerHTML = list.slice(0, 2).map((c, i) => `<section class="panel" aria-labelledby="reach${i}"><div class="panel-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>Unique people reached each month</p></div>
       <select class="range" data-range="${i}" aria-label="Time range"><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>
@@ -230,8 +266,9 @@
   }
   $("newCamp").addEventListener("close", () => {
     const name = $("campName").value.trim();
-    if ($("newCamp").returnValue === "ok" && name) { C.addCampaign(name); render(); }
+    if ($("newCamp").returnValue === "ok" && name) { pendingCamp ? C.renameCampaign(pendingCamp, name) : C.addCampaign(name); pendingCamp = null; render(); }
   });
+  $("delCamp").addEventListener("close", () => { if ($("delCamp").returnValue === "ok" && pendingCamp) { C.deleteCampaign(pendingCamp); render(); } pendingCamp = null; });
   render();
 })();
 </script>
