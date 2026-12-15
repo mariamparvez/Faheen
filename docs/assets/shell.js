@@ -86,7 +86,7 @@
   const side = document.createElement("aside");
   side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
   side.innerHTML = `
-    <a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a>
+    <div class="side-top"><a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a><button class="side-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="chev" d="M15.5 10 13.5 12l2 2"/></svg></button></div>
     <button class="side-search" type="button" aria-keyshortcuts="Control+K Meta+K">Search<kbd>Ctrl K</kbd></button>
     <nav class="side-nav" aria-label="Main">
       ${link(overview, "overview", "home", "Dashboard")}
@@ -130,6 +130,13 @@
   main.parentNode.insertBefore(app, main);
   if (bare) { app.classList.add("bare"); col.append(main); app.append(col); }
   else { col.append(bar, main); app.append(side, col); }
+
+  // Desktop collapse toggle: icon-only rail, remembered on this device
+  const tgl = side.querySelector(".side-toggle");
+  side.querySelectorAll(".side-nav a, .side-out, .ai-pill, .side-search").forEach(a => a.title = a.textContent.replace(/Ctrl K$/, "").trim());
+  const setRail = on => { app.classList.toggle("collapsed", on); tgl.setAttribute("aria-expanded", String(!on)); tgl.setAttribute("aria-label", on ? "Expand sidebar" : "Collapse sidebar"); try { localStorage.setItem("faheen-rail", on ? "1" : "0"); } catch (e) {} };
+  try { if (localStorage.getItem("faheen-rail") === "1") setRail(true); } catch (e) {}
+  tgl.onclick = () => setRail(!app.classList.contains("collapsed"));
 
   const btn = bar.querySelector(".menu-btn"); let scrim = null;
   const close = () => { side.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); if (scrim) { scrim.remove(); scrim = null; } };

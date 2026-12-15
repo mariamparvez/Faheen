@@ -46,7 +46,7 @@
   .panel-cta { display: flex; justify-content: flex-end; padding: 8px 16px 12px; border-top: 1px solid var(--border); margin-top: auto; }
   .buy { justify-content: space-between; } .buy .btn { align-self: flex-end; }
   .camp-name p b { color: var(--text); font-variant-numeric: tabular-nums; }
-  .camp-name p, .camp-name h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .camp-name h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kebab { z-index: 5; }
   .panel.camp:has(.kebab-btn[aria-expanded="true"]) { z-index: 10; }
   .new-camp { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: transparent; display: flex; align-items: center; justify-content: center; gap: var(--s-2); padding: var(--s-5); text-align: center; font: inherit; color: var(--text); cursor: pointer; min-height: 0; transition: border-color var(--fast), background var(--fast); }
@@ -93,9 +93,13 @@
   .legend button i { width: 10px; height: 10px; border-radius: 50%; }
   .legend button[aria-pressed="false"] { color: var(--text-placeholder); text-decoration: line-through; }
   .legend button[aria-pressed="false"] i { background: var(--border) !important; }
-  .chart { position: relative; height: 200px; padding: 0 12px 8px; flex: 1; min-height: 0; overflow: hidden; }
-  .grid2 .panel-head { flex-wrap: nowrap; align-items: center; }
-  .grid2 .panel-head h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chart { position: relative; height: 260px; padding: 0 12px 8px; overflow: hidden; }
+  .grid2 > .panel, .grid-bottom > .panel { display: flex; flex-direction: column; }
+  .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 16px; padding-bottom: 8px; }
+  .grid-bottom { align-items: stretch; }
+  @media (max-width: 1100px) { .grid-bottom { grid-template-columns: minmax(0, 1fr); } .buy .btn { margin-top: 8px; } }
+  .grid2 .panel-head { flex-wrap: nowrap; align-items: flex-start; }
+  .grid2 .panel-head h2 { text-wrap: balance; }
   .grid2 .panel-head > div { min-width: 0; }
   .grid2 .range { flex: none; }
   .chart svg { display: block; overflow: visible; }
@@ -108,31 +112,6 @@
   .tip[hidden] { display: none; }
   .tip span { display: flex; align-items: center; gap: 6px; } .tip i { width: 8px; height: 8px; border-radius: 50%; } .tip em { margin-left: auto; font-style: normal; font-weight: 600; }
   .sample-note { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s-4); font-size: var(--t-sm); color: var(--text-secondary); }
-  /* Fits one screen (100vh) on desktop: rows share the height, long lists scroll inside their panel */
-  @media (min-width: 901px) {
-    body[data-page="overview"] .page { height: 100vh; display: flex; flex-direction: column; padding-top: 24px; padding-bottom: 24px; overflow: hidden; }
-    .greet { margin-bottom: 16px; } .greet h1 { font-size: var(--t-2xl); }
-    .sample-note { margin-bottom: 16px; }
-    .grid3, .grid2 { margin-bottom: 16px; gap: 16px; }
-    .grid2 { flex: 2.3; min-height: 0; } .grid-bottom { flex: 1; min-height: 0; gap: 16px; }
-    .grid2 > .panel, .grid-bottom > .panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-    .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 16px; padding-bottom: 8px; }
-    .attn { flex: 1; overflow-y: auto; }
-    .buy { padding: 16px; gap: 8px; }
-    .chart { height: auto; }
-  }
-  @media (min-width: 901px) and (max-height: 640px) { .buy .chips { display: none; } }
-  /* Short screens: tighten so everything still fits without scrolling */
-  @media (min-width: 901px) and (max-height: 780px) {
-    body[data-page="overview"] .page { padding-top: 16px; padding-bottom: 16px; }
-    .greet { margin-bottom: 8px; } .greet h1 { font-size: var(--t-xl); } .greet p { margin-top: 2px; font-size: var(--t-sm); }
-    .sample-note { margin-bottom: 8px; font-size: var(--t-xs); }
-    .grid3, .grid2 { margin-bottom: 12px; gap: 12px; } .grid-bottom { gap: 12px; }
-    .camp { padding: 12px 16px; } .camp-ic { width: 32px; height: 32px; }
-    .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 10px; padding-bottom: 4px; }
-    .grid2 .panel-head p, .grid-bottom .panel-head p { display: none; }
-    .buy > p { display: none; } .buy .camp-top p { display: none; } .attn li a { padding-top: 8px; padding-bottom: 8px; }
-  }
   dialog form { display: grid; gap: var(--s-3); padding: var(--s-6); }
   dialog .field { margin: 0; }
 </style>
