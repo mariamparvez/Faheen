@@ -132,7 +132,7 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .builder-nav a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--text); }
 
 /* ---------- Buttons ---------- */
-.btn { font: 600 var(--t-md)/1 var(--font-ui); display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 42px; padding: 0 var(--s-4); border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background var(--fast), border-color var(--fast), transform var(--fast); }
+.btn { font: 600 var(--t-sm)/1 var(--font-ui); display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); height: 40px; min-height: 40px; width: auto; padding: 0 var(--s-4); border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background var(--fast), border-color var(--fast), transform var(--fast); }
 .btn:hover { border-color: var(--text); }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
@@ -146,7 +146,8 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .btn.wa { background: var(--whatsapp); border-color: var(--whatsapp); color: var(--on-whatsapp); }
 .btn.quiet { border-color: transparent; background: transparent; color: var(--text-secondary); }
 .btn.quiet:hover { background: var(--bg-sunken); color: var(--text); }
-.btn.sm { min-height: 34px; padding: 0 var(--s-3); font-size: var(--t-sm); }
+/* Every button is the same height and type size; only the width follows the label. */
+.btn.sm { height: 40px; min-height: 40px; padding: 0 var(--s-4); font-size: var(--t-sm); }
 .btn-row, .row { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
 .row { gap: var(--s-3); }
 .row > .field { flex: 1; min-width: 180px; }
