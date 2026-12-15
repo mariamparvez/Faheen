@@ -169,7 +169,6 @@
           <div class="menu-list" id="dlMenu" hidden><button type="button" data-dl="sel">Selected contacts (CSV)</button><button type="button" data-dl="all">All contacts (CSV)</button></div></div>
       </div>
     </div>
-    <p class="muted" id="audSample" style="font-size:var(--t-sm);margin:0 0 12px" hidden><span class="badge plain">Sample contacts</span> Import your own list to replace these.</p>
     <div class="aud-table">
       <table>
         <thead><tr><th style="width:48px"><input type="checkbox" id="allOnPage" aria-label="Select everyone on this page"></th><th>Name</th><th>Email</th><th>Phone number</th><th>Last active</th><th style="width:96px">Actions</th></tr></thead>
@@ -422,7 +421,7 @@
   const ago = t => { const d = Math.round((Date.now() - t) / 864e5); return d < 1 ? "Today" : d === 1 ? "Yesterday" : d < 30 ? d + " days ago" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
   function audience() {
     const all = contacts(), q = $("audSearch").value.trim();
-    $("audSample").hidden = !all[0] || !all[0].sample;
+    
     shown = onlySel ? all.filter(c => sel.has(c.id)) : all;
     if (q) { const idx = FaheenSearch.index(shown, { name: 5, phone: 4, email: 4 }); shown = idx.search(q).map(h => h.doc); }
     const pages = Math.max(1, Math.ceil(shown.length / PER)); page = Math.min(page, pages);

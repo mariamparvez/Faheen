@@ -143,8 +143,6 @@
       <div class="me-menu" id="meMenu" hidden><a href="settings.html">Settings</a><a href="onboarding.html">Workspace setup</a><a href="signed-out.html" id="meOut">Sign out</a></div></div>
   </header>
 
-  <p class="sample-note" id="sampleNote" hidden><span class="badge plain">Sample data</span>These numbers show how the dashboard reads. Your own appear once you save a flow.</p>
-
   <section aria-label="Campaigns" class="grid3" id="campaigns"></section>
 
   <div class="grid2" id="reach"></div>
@@ -236,7 +234,7 @@
 
   function render() {
     const list = C.all(), sample = C.isSample();
-    $("sampleNote").hidden = !sample;
+    
     $("campaigns").innerHTML = list.map(c => {
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
       return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>

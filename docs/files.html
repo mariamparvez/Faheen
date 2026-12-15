@@ -64,7 +64,6 @@
   </header>
   <div class="files">
     <h1>All files</h1>
-    <p class="note" id="sampleNote" hidden><span class="badge plain">Sample files</span>These show how the page reads. Your own files appear here as you save them.</p>
     <div class="tools">
       <div class="filters" role="group" aria-label="Filter by campaign" id="filters"></div>
       <input type="search" id="q" placeholder="Search files" aria-label="Search files">
@@ -96,7 +95,7 @@
 
   function render() {
     const list = C.all(), files = list.flatMap(c => c.flows.map(f => Object.assign({ campaign: c.name }, f)));
-    $("sampleNote").hidden = !C.isSample();
+    
     const camps = ["All", ...list.map(c => c.name)];
     if (!camps.includes(filter)) filter = "All";
     $("filters").innerHTML = camps.map(n => `<button type="button" aria-pressed="${n === filter}" data-f="${esc(n)}">${esc(n)}<span>${n === "All" ? files.length : files.filter(f => f.campaign === n).length}</span></button>`).join("");
