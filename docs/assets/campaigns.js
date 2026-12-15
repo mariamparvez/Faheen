@@ -15,13 +15,13 @@
   // Shown until the first real flow exists, always labelled "Sample" in the UI.
   const SAMPLE = [
     { name: "Marketing", sample: true, flows: [
-      { id: "s1", name: "Diwali offer reminders", channel: "whatsapp", status: "Live", metric: "read rate", rate: 42, goal: 70 },
-      { id: "s2", name: "Cart recovery texts", channel: "messaging", status: "Live", metric: "reply rate", rate: 18, goal: 30 },
-      { id: "s3", name: "New collection launch", channel: "email", status: "Live", metric: "open rate", rate: 61, goal: 50 },
+      { id: "s1", createdAt: Date.UTC(2026, 11, 2), name: "Diwali offer reminders", channel: "whatsapp", status: "Live", metric: "read rate", rate: 42, goal: 70 },
+      { id: "s2", createdAt: Date.UTC(2026, 11, 5), name: "Cart recovery texts", channel: "messaging", status: "Live", metric: "reply rate", rate: 18, goal: 30 },
+      { id: "s3", createdAt: Date.UTC(2026, 11, 9), name: "New collection launch", channel: "email", status: "Live", metric: "open rate", rate: 61, goal: 50 },
     ], reach: { call: 3100, whatsapp: 9800, email: 5200, messaging: 4400, ai: 5200, rcm: 2100 } },
     { name: "Customer support", sample: true, flows: [
-      { id: "s4", name: "After-hours callback line", channel: "call", status: "Live", metric: "answered", rate: 56, goal: 85 },
-      { id: "s5", name: "Order status on WhatsApp", channel: "whatsapp", status: "Live", metric: "resolved", rate: 88, goal: 80 },
+      { id: "s4", createdAt: Date.UTC(2026, 11, 1), name: "After-hours callback line", channel: "call", status: "Live", metric: "answered", rate: 56, goal: 85 },
+      { id: "s5", createdAt: Date.UTC(2026, 11, 7), name: "Order status on WhatsApp", channel: "whatsapp", status: "Live", metric: "resolved", rate: 88, goal: 80 },
     ], reach: { call: 6300, whatsapp: 5800, email: 3400, messaging: 2300, ai: 6000, rcm: 900 } },
   ];
 
@@ -35,6 +35,8 @@
     mine() { return real() || [{ name: "Marketing", flows: [], reach: {} }, { name: "Customer support", flows: [], reach: {} }]; },
     addCampaign(name) { const list = C.mine(); if (!list.some(c => c.name.toLowerCase() === name.toLowerCase())) list.push({ name, flows: [], reach: {} }); C.save(list); return list; },
     saveFlow(flow) {
+      if (!flow.createdAt) flow.createdAt = Date.now();
+      flow.updatedAt = Date.now();
       const list = C.mine();
       list.forEach(c => { c.flows = c.flows.filter(f => f.id !== flow.id); });
       let camp = list.find(c => c.name === flow.campaign);
@@ -42,6 +44,8 @@
       camp.flows.unshift(flow);
       C.save(list);
     },
+    // Deleting from sample data first keeps the other samples as the user's own, so nothing else disappears.
+    deleteFlow(id) { const list = real() || JSON.parse(JSON.stringify(SAMPLE)); list.forEach(c => { c.flows = c.flows.filter(f => f.id !== id); }); C.save(list); },
     flow(id) { for (const c of C.all()) { const f = c.flows.find(x => x.id === id); if (f) return Object.assign({ campaign: c.name }, f); } return null; },
   };
   window.FaheenCampaigns = C;

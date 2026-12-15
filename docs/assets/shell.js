@@ -77,11 +77,12 @@
   const newLeads = S.get("crm", []).filter(r => r.status === "New" && (r.type === "Lead" || r.type === "Order" || r.type === "Booking")).length;
   const key = S.get("key", "");
   const ai = guest ? "Gemini" : key ? (/^sk-ant-/.test(key) ? "Claude" : "Gemini") : "";
-  const mainPage = page === "install" || page === "builder" ? "chatbot" : page;
+  const mainPage = page === "install" || page === "builder" ? "chatbot" : page === "flow" ? "files" : page;
   const channel = new URLSearchParams(location.search).get("c");
   const link = (href, id, icon, label, extra = "") => `<a href="${href}"${mainPage === id ? ` aria-current="${page === id ? "page" : "true"}"` : ""}>${svg(I[icon])}<span>${label}</span>${extra}</a>`;
 
   const chan = (c, icon, label) => `<a href="channel.html?c=${c}"${page === "channel" && channel === c ? ' aria-current="page"' : ""}>${svg(I[icon])}<span>${label}</span></a>`;
+  const bare = document.body.dataset.shell === "bare"; // full-width pages with a breadcrumb instead of the sidebar
   const side = document.createElement("aside");
   side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
   side.innerHTML = `
@@ -89,7 +90,7 @@
     <button class="side-search" type="button" aria-keyshortcuts="Control+K Meta+K">Search<kbd>Ctrl K</kbd></button>
     <nav class="side-nav" aria-label="Main">
       ${link(overview, "overview", "home", "Dashboard")}
-      ${link("flow.html", "flow", "flow", "Campaigns")}
+      ${link("files.html", "files", "flow", "All files")}
     </nav>
     <p class="side-label">Channels</p>
     <nav class="side-nav" aria-label="Channels">
@@ -127,7 +128,8 @@
   const app = document.createElement("div"); app.className = "app";
   const col = document.createElement("div"); col.style.minWidth = "0";
   main.parentNode.insertBefore(app, main);
-  col.append(bar, main); app.append(side, col);
+  if (bare) { app.classList.add("bare"); col.append(main); app.append(col); }
+  else { col.append(bar, main); app.append(side, col); }
 
   const btn = bar.querySelector(".menu-btn"); let scrim = null;
   const close = () => { side.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); if (scrim) { scrim.remove(); scrim = null; } };
@@ -139,7 +141,7 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) { close(); btn.focus(); } });
 
   // Quick search (Ctrl+K or /): customers, orders and pages in one ranked list.
-  const PAGES = [["Dashboard", overview], ["Campaigns", "flow.html"], ["New flow", "flow.html?step=1"], ["AI chatbot", "chatbot.html"], ["Chatbot builder", "builder.html"],
+  const PAGES = [["Dashboard", overview], ["All files", "files.html"], ["New flow", "flow.html?step=1"], ["AI chatbot", "chatbot.html"], ["Chatbot builder", "builder.html"],
     ["Add chatbot to website", "install.html"], ["Call", "channel.html?c=call"], ["WhatsApp", "channel.html?c=whatsapp"], ["Email", "channel.html?c=email"],
     ["Messaging · SMS and RCS", "channel.html?c=messaging"], ["RCM integration", "channel.html?c=rcm"], ["Phone numbers", "channel.html?c=numbers"],
     ["Customers", "crm.html?view=table&type=All"], ["Settings", "settings.html"], ["Sign out", "signed-out.html"]]

@@ -81,7 +81,7 @@
 <body data-page="flow">
 <main class="page">
   <div class="flowbar">
-    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="dashboard.html">Dashboard</a></li><li id="crumbCamp">Marketing</li><li aria-current="page" id="crumbFlow">New flow</li></ol></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="dashboard.html">Dashboard</a></li><li><a href="files.html">All files</a></li><li id="crumbCamp">Marketing</li><li aria-current="page" id="crumbFlow">New flow</li></ol></nav>
     <nav class="steps-nav" aria-label="Flow steps"><ol id="stepNav"></ol></nav>
     <button class="btn sm" type="button" id="saveDraft">Save draft</button>
   </div>
@@ -166,9 +166,9 @@
   const FLOW_CHANNELS = C.CHANNELS.filter(c => c.id !== "ai");
 
   // Load: an existing flow (?id=), the saved draft, or a fresh one.
-  let flow = (url.get("id") && C.flow(url.get("id"))) || (!url.get("campaign") && S.get("flowDraft", null)) || null;
+  let flow = (url.get("id") && C.flow(url.get("id"))) || (!url.get("campaign") && !url.get("channel") && S.get("flowDraft", null)) || null;
   if (!flow || !flow.root) flow = Object.assign({ id: "F" + uid(), name: (flow && flow.name) || "", campaign: url.get("campaign") || "Marketing", metric: "read rate", goal: 60, audience: [], status: "Draft",
-    root: Object.assign(node(flow && flow.channel || "whatsapp", ""), { kids: [
+    root: Object.assign(node(url.get("channel") || (flow && flow.channel) || "whatsapp", ""), { kids: [
       { when: "Wants the offer", node: node("whatsapp", "Great! Here's your code: DIWALI20. Valid till Sunday.") },
       { when: "Has a question", node: node("call", "A teammate calls back within the hour.") },
       { when: "No reply in 24 h", node: node("email", "Still thinking? Your Diwali offer ends Sunday.") } ] }) }, flow && !flow.root ? { name: flow.name, campaign: flow.campaign, metric: flow.metric, goal: flow.goal, status: flow.status } : {});

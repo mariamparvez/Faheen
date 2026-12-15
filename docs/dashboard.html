@@ -90,7 +90,7 @@
       <a class="btn" href="channel.html?c=numbers">Browse numbers</a>
     </section>
     <section class="panel" aria-labelledby="attnTitle">
-      <div class="panel-head"><div><h2 id="attnTitle">Needs attention <span class="badge attn plain" id="attnCount"></span></h2><p>Flows running below their goal</p></div><a class="btn sm quiet" href="flow.html">All flows</a></div>
+      <div class="panel-head"><div><h2 id="attnTitle">Needs attention <span class="badge attn plain" id="attnCount"></span></h2><p>Flows running below their goal</p></div><a class="btn sm quiet" href="files.html">All files</a></div>
       <ul class="attn" id="attn"></ul>
       <div class="empty" id="attnEmpty" hidden><b>Everything is on track</b>Flows that fall below their goal show up here.</div>
     </section>
@@ -124,7 +124,7 @@
     $("campaigns").innerHTML = list.map(c => {
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
       return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
-        <div><h2>${esc(c.name)}</h2><p>${c.flows.length} ${c.flows.length === 1 ? "flow" : "flows"} · ${live} live</p></div></div>
+        <div><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}" style="color:inherit;text-decoration:none">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "flow" : "flows"} · ${live} live</p></div></div>
         <div class="camp-foot"><span><b>${k(reached)}</b> reached this month</span><a class="btn sm" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">New flow</a></div></article>`;
     }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b><span>Group flows for sales, OTP, alerts or any goal</span></button>`;
     $("addCamp").onclick = () => { $("campName").value = ""; $("newCamp").showModal(); };

@@ -9,6 +9,7 @@ Everything lives in `docs/` and is served by GitHub Pages. No build step.
 - `docs/index.html` · Sign up / sign in with Google
 - `docs/signed-out.html` · Shown after signing out
 - `docs/dashboard.html` · Campaigns, reach by channel, needs attention
+- `docs/files.html` · All files: every flow across campaigns, filters, new file by channel, edit and delete (no sidebar)
 - `docs/flow.html` · Flow builder: 1 Details · 2 Build flow · 3 Audience (import Excel/CSV or a Google Sheet link) · 4 Review
 - `docs/channel.html` · Call, WhatsApp, Email, Messaging, RCM and Phone numbers (`?c=`)
 - `docs/chatbot.html` · AI chatbot overview; `builder.html` builds it, `install.html` adds it to a website

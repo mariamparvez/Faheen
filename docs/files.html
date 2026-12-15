@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All files · Faheen</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/faheen.css">
+<style>
+  /* All files: no sidebar. Everything on the 8 px grid, 8 px corners, no pill shapes. */
+  .files-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 40px; border-bottom: 1px solid var(--border); background: var(--bg-surface); position: sticky; top: 0; z-index: 10; }
+  .crumbs ol { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; font-weight: 600; }
+  .crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--text-placeholder); font-weight: 400; }
+  .crumbs a { color: var(--text-secondary); text-decoration: none; }
+  .crumbs a:hover { color: var(--text); text-decoration: underline; }
+  .new-in { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .new-in > span { font-size: var(--t-sm); color: var(--text-secondary); margin-right: 8px; }
+  .chan-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1.5px solid var(--border-strong); border-radius: 8px; background: var(--bg-surface); color: var(--text); font: 600 var(--t-sm)/1 var(--font-ui); text-decoration: none; }
+  .chan-btn:hover { border-color: var(--text); background: var(--bg-hover); }
+  .chan-btn svg { width: 16px; height: 16px; }
+  .files { max-width: 1440px; margin: 0 auto; padding: 40px; }
+  @media (max-width: 700px) { .files, .files-top { padding-left: 16px; padding-right: 16px; } }
+  .files h1 { font-size: var(--t-3xl); line-height: 1; margin-bottom: 24px; }
+  .tools { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters button { height: 40px; padding: 0 16px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: var(--bg-surface); font: 600 var(--t-sm)/1 var(--font-ui); color: var(--text); cursor: pointer; }
+  .filters button span { color: var(--text-secondary); font-weight: 500; margin-left: 8px; }
+  .filters button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--text-inverse); }
+  .filters button[aria-pressed="true"] span { color: var(--text-inverse-secondary); }
+  .tools input[type=search] { width: 280px; max-width: 100%; height: 40px; border-radius: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); gap: 24px; list-style: none; margin: 0; padding: 0; }
+  .file { background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; transition: border-color var(--fast); }
+  .file:hover { border-color: var(--border-strong); }
+  .file-body { padding: 24px; display: grid; gap: 8px; flex: 1; }
+  .file-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .file-ic { width: 40px; height: 40px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; }
+  .file-ic svg { width: 20px; height: 20px; }
+  .file .status { font: 600 var(--t-xs)/1 var(--font-ui); padding: 4px 8px; border-radius: 8px; background: var(--bg-sunken); color: var(--text-secondary); }
+  .file .status.live { background: var(--accent-wash); color: var(--accent-text); }
+  .file h2 { font-size: var(--t-lg); line-height: 1.3; }
+  .file h2 a { color: inherit; text-decoration: none; }
+  .file h2 a:hover { text-decoration: underline; }
+  .file .where { color: var(--text-secondary); font-size: var(--t-sm); }
+  .file-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border); }
+  .file-foot time { color: var(--text-secondary); font-size: var(--t-xs); white-space: nowrap; }
+  .file-foot .acts { display: flex; gap: 8px; }
+  .act { height: 32px; padding: 0 16px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: var(--bg-surface); font: 600 var(--t-xs)/1 var(--font-ui); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .act:hover { border-color: var(--text); }
+  .act.del { color: var(--danger-text); border-color: var(--danger-wash); }
+  .act.del:hover { border-color: var(--danger); }
+  .new-file { border: 1.5px dashed var(--border-strong); border-radius: 8px; min-height: 208px; display: grid; place-content: center; justify-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 600; }
+  .new-file:hover { border-color: var(--text); background: var(--bg-surface); }
+  .new-file small { color: var(--text-secondary); font-weight: 400; font-size: var(--t-sm); }
+  .note { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: var(--t-sm); color: var(--text-secondary); margin: -8px 0 24px; }
+  .none { padding: 48px 0; color: var(--text-secondary); }
+  dialog .dlg { padding: 24px; display: grid; gap: 16px; }
+</style>
+</head>
+<body data-page="files" data-shell="bare">
+<main>
+  <header class="files-top">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="dashboard.html">Dashboard</a></li><li aria-current="page">All files</li></ol></nav>
+    <div class="new-in" id="newIn" role="group" aria-label="Start a new file"><span>New file in</span></div>
+  </header>
+  <div class="files">
+    <h1>All files</h1>
+    <p class="note" id="sampleNote" hidden><span class="badge plain">Sample files</span>These show how the page reads. Your own files appear here as you save them.</p>
+    <div class="tools">
+      <div class="filters" role="group" aria-label="Filter by campaign" id="filters"></div>
+      <input type="search" id="q" placeholder="Search files" aria-label="Search files">
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <p class="none" id="none" hidden></p>
+  </div>
+</main>
+
+<dialog id="delDlg" aria-labelledby="delT">
+  <form method="dialog" class="dlg">
+    <h2 id="delT">Delete this file?</h2>
+    <p class="muted" id="delMsg"></p>
+    <div class="btn-row" style="justify-content:flex-end"><button class="btn quiet" value="cancel">Cancel</button><button class="btn danger" value="ok">Delete file</button></div>
+  </form>
+</dialog>
+
+<script src="assets/shell.js"></script>
+<script src="assets/search.js"></script>
+<script src="assets/campaigns.js"></script>
+<script>
+(() => {
+  const C = window.FaheenCampaigns, $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const NEW = [["whatsapp", "WhatsApp"], ["call", "Call"], ["messaging", "SMS"], ["email", "Email"]];
+  let filter = new URLSearchParams(location.search).get("campaign") || "All", pending = null;
+  const date = t => t ? new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  const chName = id => (C.CHANNELS.find(c => c.id === id) || { name: id }).name;
+
+  function render() {
+    const list = C.all(), files = list.flatMap(c => c.flows.map(f => Object.assign({ campaign: c.name }, f)));
+    $("sampleNote").hidden = !C.isSample();
+    const camps = ["All", ...list.map(c => c.name)];
+    if (!camps.includes(filter)) filter = "All";
+    $("filters").innerHTML = camps.map(n => `<button type="button" aria-pressed="${n === filter}" data-f="${esc(n)}">${esc(n)}<span>${n === "All" ? files.length : files.filter(f => f.campaign === n).length}</span></button>`).join("");
+    const camp = filter === "All" ? "" : `&campaign=${encodeURIComponent(filter)}`;
+    $("newIn").innerHTML = `<span>New file in</span>` + NEW.map(([id, n]) => `<a class="chan-btn" href="flow.html?step=1&channel=${id}${camp}">${C.icon(id)}${n}</a>`).join("");
+    let shown = files.filter(f => filter === "All" || f.campaign === filter);
+    const q = $("q").value.trim();
+    if (q) { const idx = FaheenSearch.index(shown.map(f => Object.assign({ ch: chName(f.channel) }, f)), { name: 5, campaign: 2, ch: 2 }); const ids = idx.search(q).map(h => h.id); shown = ids.map(id => shown.find(f => f.id === id)); }
+    else shown.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $("grid").innerHTML = shown.map(f => `<li class="file">
+      <div class="file-body"><div class="file-top"><span class="file-ic" title="${chName(f.channel)}">${C.icon(f.channel)}</span><span class="status${f.status === "Live" ? " live" : ""}">${esc(f.status || "Draft")}</span></div>
+        <h2><a href="flow.html?id=${encodeURIComponent(f.id)}&step=2">${q ? FaheenSearch.highlight(f.name || "Untitled", q) : esc(f.name || "Untitled")}</a></h2>
+        <p class="where">${esc(f.campaign)} · ${chName(f.channel)}</p></div>
+      <div class="file-foot"><time datetime="${f.createdAt ? new Date(f.createdAt).toISOString() : ""}">Created ${date(f.createdAt)}</time>
+        <div class="acts"><a class="act" href="flow.html?id=${encodeURIComponent(f.id)}&step=2" aria-label="Edit ${esc(f.name)}">Edit</a><button class="act del" type="button" data-del="${esc(f.id)}" aria-label="Delete ${esc(f.name)}">Delete</button></div></div></li>`).join("")
+      + (q ? "" : `<li><a class="new-file" href="flow.html?step=1${camp}"><span aria-hidden="true" style="font-size:24px;line-height:1">+</span>New file<small>${filter === "All" ? "Choose its channels as you build" : "In " + esc(filter)}</small></a></li>`);
+    $("none").hidden = !(q && !shown.length); $("none").textContent = `No files match “${q}”.`;
+  }
+  $("filters").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; history.replaceState(null, "", filter === "All" ? "files.html" : `?campaign=${encodeURIComponent(filter)}`); render(); };
+  $("q").oninput = render;
+  $("grid").onclick = e => { const b = e.target.closest("[data-del]"); if (!b) return; pending = b.dataset.del; const f = C.flow(pending); $("delMsg").textContent = `“${f ? f.name : "This file"}” and its paths will be removed. This can't be undone.`; $("delDlg").showModal(); };
+  $("delDlg").addEventListener("close", () => { if ($("delDlg").returnValue === "ok" && pending) { C.deleteFlow(pending); render(); } pending = null; });
+  render();
+})();
+</script>
+</body>
+</html>
