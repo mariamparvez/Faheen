@@ -33,15 +33,6 @@
   .new-camp span { color: var(--text-secondary); font-size: var(--t-sm); max-width: 26ch; }
   .new-camp i { font-style: normal; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--text); display: grid; place-items: center; font-size: 20px; line-height: 1; }
 
-  /* Reach by channel: one ink colour, labels carry identity — no rainbow */
-  .bars { list-style: none; margin: 0; padding: var(--s-2) var(--s-5) var(--s-5); display: grid; gap: var(--s-3); }
-  .bars li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 56px; align-items: center; gap: var(--s-3); font-size: var(--t-sm); }
-  .bars .lab { display: flex; align-items: center; gap: var(--s-2); color: var(--text-secondary); }
-  .bars .lab svg { width: 16px; height: 16px; flex: none; }
-  .bars .track { height: 10px; background: var(--bg-sunken); border-radius: var(--r-full); overflow: hidden; }
-  .bars .track i { display: block; height: 100%; background: var(--neutral-700); border-radius: var(--r-full); }
-  .bars li.top .track i { background: var(--text); }
-  .bars .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 
   .buy { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
   .buy p { color: var(--text-secondary); font-size: var(--t-sm); }
@@ -64,6 +55,32 @@
   .attn .rate small { display: block; font-weight: 400; }
   .attn .chev { width: 16px; height: 16px; color: var(--text-secondary); }
   @media (max-width: 700px) { .attn li a { grid-template-columns: 32px minmax(0, 1fr) 80px; } .attn .meter, .attn .chev { display: none; } }
+  :root { --ch-call: #3a63d8; --ch-whatsapp: #1f8a5b; --ch-email: #c7791a; --ch-messaging: #b04a9b; --ch-ai: #262c34; --ch-rcm: #8e97a3; }
+  .me { position: relative; }
+  .me-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 4px; border: 1.5px solid var(--border); border-radius: 999px; background: var(--bg-surface); font: 600 var(--t-sm)/1 var(--font-ui); color: var(--text); cursor: pointer; }
+  .me-av { width: 32px; height: 32px; border-radius: 50%; background: var(--bg-sunken); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .me-menu { position: absolute; right: 0; top: calc(100% + 4px); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; min-width: 180px; box-shadow: var(--shadow-float); z-index: 20; display: grid; }
+  .me-menu[hidden] { display: none; }
+  .me-menu a { padding: 8px 12px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: var(--t-sm); }
+  .me-menu a:hover { background: var(--bg-hover); }
+  .count-dot { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text); font-size: 12px; font-weight: 700; vertical-align: 2px; margin-left: 4px; }
+  .count-dot:empty { display: none; }
+  .range { width: auto; height: 40px; padding: 0 32px 0 12px; font-size: var(--t-sm); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0 20px 4px; }
+  .legend button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; font: 500 var(--t-xs)/1.4 var(--font-ui); color: var(--text); cursor: pointer; }
+  .legend button i { width: 10px; height: 10px; border-radius: 50%; }
+  .legend button[aria-pressed="false"] { color: var(--text-placeholder); text-decoration: line-through; }
+  .legend button[aria-pressed="false"] i { background: var(--border) !important; }
+  .chart { position: relative; height: 200px; padding: 0 12px 8px; flex: 1; min-height: 120px; }
+  .chart svg { display: block; overflow: visible; }
+  .chart text { font: 11px var(--font-ui); fill: var(--text-secondary); }
+  .chart .gl { stroke: var(--border); }
+  .chart polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .chart circle { fill: var(--bg-surface); stroke-width: 2; }
+  .chart .hover { stroke: var(--text-secondary); stroke-dasharray: 3 3; }
+  .tip { position: absolute; top: 8px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; box-shadow: var(--shadow-float); font-size: var(--t-xs); display: grid; gap: 2px; min-width: 150px; pointer-events: none; z-index: 5; }
+  .tip[hidden] { display: none; }
+  .tip span { display: flex; align-items: center; gap: 6px; } .tip i { width: 8px; height: 8px; border-radius: 50%; } .tip em { margin-left: auto; font-style: normal; font-weight: 600; }
   .sample-note { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s-4); font-size: var(--t-sm); color: var(--text-secondary); }
   /* Fits one screen (100vh) on desktop: rows share the height, long lists scroll inside their panel */
   @media (min-width: 1100px) and (min-height: 700px) {
@@ -75,7 +92,6 @@
     .grid2 { flex: 1.15; min-height: 0; } .grid-bottom { flex: 1; min-height: 0; gap: 16px; }
     .grid2 > .panel, .grid-bottom > .panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
     .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 16px; padding-bottom: 8px; }
-    .bars { flex: 1; align-content: space-evenly; gap: 8px; padding-top: 0; padding-bottom: 16px; }
     .attn { flex: 1; overflow-y: auto; }
     .buy { padding: 16px; gap: 8px; }
   }
@@ -87,7 +103,8 @@
 <main class="page">
   <header class="greet">
     <div><h1 id="hello">Hello</h1><p>Here's how your campaigns are reaching customers.</p></div>
-    <a class="btn primary" href="flow.html?step=1">New flow</a>
+    <div class="me"><button class="me-btn" type="button" id="meBtn" aria-haspopup="true" aria-expanded="false" aria-controls="meMenu"><span class="me-av" id="meAv" aria-hidden="true"></span><span id="meName">You</span> ▾</button>
+      <div class="me-menu" id="meMenu" hidden><a href="settings.html">Settings</a><a href="onboarding.html">Workspace setup</a><a href="signed-out.html" id="meOut">Sign out</a></div></div>
   </header>
 
   <p class="sample-note" id="sampleNote" hidden><span class="badge plain">Sample data</span>These numbers show how the dashboard reads. Your own appear once you save a flow.</p>
@@ -105,7 +122,7 @@
       <a class="btn" href="channel.html?c=numbers">Browse numbers</a>
     </section>
     <section class="panel" aria-labelledby="attnTitle">
-      <div class="panel-head"><div><h2 id="attnTitle">Needs attention <span class="badge attn plain" id="attnCount"></span></h2><p>Flows running below their goal</p></div><a class="btn sm quiet" href="files.html">All files</a></div>
+      <div class="panel-head"><div><h2 id="attnTitle">Needs attention <span class="count-dot" id="attnCount"></span></h2><p>Flows running below their goal</p></div><a class="btn sm quiet" href="files.html">View all ›</a></div>
       <ul class="attn" id="attn"></ul>
       <div class="empty" id="attnEmpty" hidden><b>Everything is on track</b>Flows that fall below their goal show up here.</div>
     </section>
@@ -133,23 +150,54 @@
   const ICONS = { "Marketing": '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1ZM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>', "Customer support": '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/>' };
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
+  // Reach by channel as lines, one per channel (the wireframe). Click a legend item to hide or show a line.
+  const hidden = new Set(), MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const series = (c, ch) => { const end = (c.reach || {})[ch] || 0, seed = ch.length * 7 + c.name.length; return MONTHS.map((_, m) => m === 5 ? end : Math.round(end * (0.5 + m * 0.09 + Math.sin(seed + m * 1.7) * 0.06))); };
+  function drawLines(box, c, n) {
+    const W = Math.max(320, box.clientWidth - 24 || 520), H = Math.max(120, box.clientHeight - 8 || 200), L = 40, B = 24, T = 8, R = 12;
+    const months = MONTHS.slice(6 - n), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
+    const data = chans.map(ch => ({ ch, v: series(c, ch.id).slice(6 - n) }));
+    const max = Math.max(1, ...data.flatMap(d => d.v)), mag = Math.pow(10, Math.floor(Math.log10(max))), step = mag * (max / mag > 5 ? 2 : max / mag > 2 ? 1 : .5), top = Math.ceil(max / step) * step;
+    const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - v / top);
+    let g = "";
+    for (let t = 0; t <= top + 1e-9; t += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="gl"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${k(Math.round(t))}</text>`;
+    months.forEach((m, i) => g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${m}</text>`);
+    data.forEach(d => { g += `<polyline points="${d.v.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" style="stroke:var(--ch-${d.ch.id})"/><circle cx="${x(n - 1)}" cy="${y(d.v[n - 1])}" r="4" style="stroke:var(--ch-${d.ch.id})"/>`; });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} reach by channel, ${months[0]} to ${months[n - 1]}">${g}<line class="hover" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/></svg><div class="tip" hidden></div>`;
+    const svgEl = box.querySelector("svg"), tip = box.querySelector(".tip"), hl = box.querySelector(".hover");
+    svgEl.onpointermove = e => { const r = svgEl.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width, i = Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, n - 1)))));
+      hl.setAttribute("x1", x(i)); hl.setAttribute("x2", x(i)); hl.style.display = "";
+      tip.hidden = false; tip.innerHTML = `<b>${months[i]}</b>` + data.slice().sort((a, b) => b.v[i] - a.v[i]).map(d => `<span><i style="background:var(--ch-${d.ch.id})"></i>${d.ch.name}<em>${d.v[i].toLocaleString("en-IN")}</em></span>`).join("");
+      tip.style.left = Math.min(r.width - 170, (x(i) * r.width / W) + 12) + "px"; };
+    svgEl.onpointerleave = () => { tip.hidden = true; hl.style.display = "none"; };
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".legend [data-ch]"); if (b) { const id = b.dataset.ch; hidden.has(id) ? hidden.delete(id) : hidden.add(id); if (hidden.size === C.CHANNELS.length) hidden.delete(id); render(); }
+  });
+  document.addEventListener("change", e => { const sel = e.target.closest("[data-range]"); if (sel) drawLines($("reach").querySelector(`[data-chart="${sel.dataset.range}"]`), C.all()[+sel.dataset.range], +sel.value); });
+  const prof = S.get("profile", {});
+  $("meName").textContent = prof.name || (S.guest ? "Mariam Parvez" : "You");
+  $("meAv").textContent = ($("meName").textContent.split(" ").map(w => w[0]).slice(0, 2).join("") || "Y").toUpperCase();
+  $("meBtn").onclick = () => { const open = $("meMenu").hidden; $("meMenu").hidden = !open; $("meBtn").setAttribute("aria-expanded", String(open)); };
+  document.addEventListener("click", e => { if (!e.target.closest(".me")) { $("meMenu").hidden = true; $("meBtn").setAttribute("aria-expanded", "false"); } });
+  $("meOut").onclick = e => { e.preventDefault(); const b = document.getElementById("signOut"); if (b) b.click(); else location.assign("signed-out.html"); };
+
   function render() {
     const list = C.all(), sample = C.isSample();
     $("sampleNote").hidden = !sample;
     $("campaigns").innerHTML = list.map(c => {
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
       return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
-        <div><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}" style="color:inherit;text-decoration:none">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "flow" : "flows"} · ${live} live</p></div></div>
-        <div class="camp-foot"><span><b>${k(reached)}</b> reached this month</span><a class="btn sm" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">New flow</a></div></article>`;
+        <div><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}" style="color:inherit;text-decoration:none">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"} · ${live} live</p></div></div>
+        <div class="camp-foot"><span><b>${k(reached)}</b> reached this month</span><a class="btn sm" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a></div></article>`;
     }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b><span>Group flows for sales, OTP, alerts or any goal</span></button>`;
     $("addCamp").onclick = () => { $("campName").value = ""; $("newCamp").showModal(); };
 
-    $("reach").innerHTML = list.slice(0, 2).map((c, i) => {
-      const rows = C.CHANNELS.map(ch => ({ ch, v: (c.reach || {})[ch.id] || 0 })), max = Math.max(1, ...rows.map(r => r.v)), top = Math.max(...rows.map(r => r.v));
-      return `<section class="panel" aria-labelledby="reach${i}"><div class="panel-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>People reached this month</p></div></div>
-        <ul class="bars">${rows.map(r => `<li class="${r.v && r.v === top ? "top" : ""}"><span class="lab">${C.icon(r.ch.id)}${r.ch.name}</span><span class="track" role="img" aria-label="${r.ch.name}: ${r.v.toLocaleString("en-IN")} people"><i style="width:${r.v / max * 100}%"></i></span><span class="val">${k(r.v)}</span></li>`).join("")}</ul></section>`;
-    }).join("");
-
+    $("reach").innerHTML = list.slice(0, 2).map((c, i) => `<section class="panel" aria-labelledby="reach${i}"><div class="panel-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>Unique people reached each month</p></div>
+      <select class="range" data-range="${i}" aria-label="Time range"><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>
+      <div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.name}</button>`).join("")}</div>
+      <div class="chart" data-chart="${i}"></div></section>`).join("");
+    requestAnimationFrame(() => list.slice(0, 2).forEach((c, i) => drawLines($("reach").querySelector(`[data-chart="${i}"]`), c, 6)));
     const behind = list.flatMap(c => c.flows.filter(f => f.status === "Live" && f.goal && f.rate < f.goal).map(f => Object.assign({ campaign: c.name }, f)));
     $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length;
     $("attn").innerHTML = behind.map(f => {
