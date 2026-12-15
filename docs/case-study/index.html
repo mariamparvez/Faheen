@@ -3,383 +3,285 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Faheen case study · Mariam Parvez</title>
-<meta name="description" content="How Faheen, a CPaaS workspace for calls, WhatsApp, email, SMS and an AI chatbot, went from pencil sketches to a working product. A case study by Mariam Parvez.">
+<title>Faheen · a case study by Mariam Parvez</title>
+<meta name="description" content="How Faheen, a workspace for calls, WhatsApp, email, SMS and an AI chatbot, went from a FigJam board and three notebook sketches to a working product.">
 <meta name="author" content="Mariam Parvez">
-<meta property="og:title" content="Faheen: one place for every customer conversation">
-<meta property="og:description" content="From a FigJam brainstorm and three notebook sketches to a working CPaaS product.">
-<meta property="og:image" content="img/dashboard.webp">
+<meta property="og:title" content="Faheen · a case study by Mariam Parvez">
+<meta property="og:description" content="From a FigJam board and three notebook sketches to a working CPaaS product.">
+<meta property="og:image" content="img/board-functionality.webp">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200&family=Caveat:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;600&display=swap">
 <style>
-/* Faheen Paper — the case study's design system (Be Vietnam Pro 100–900 + Caveat, paper and ink) */
+/* A notebook page. Body text sits on the ruled lines: every line is 32 px. */
 :root {
-  --paper: #f6f5f1; --paper-raised: #ffffff; --paper-sunken: #eceae3; --ink: #1c1b19; --ink-soft: #57544d; --pencil: #8e8b83; --rule: #dce3ea;
-  --highlighter: #ffe94a; --sticky: #fff3b0; --teal: #2f7566; --teal-deep: #061d18; --teal-wash: #e2f0eb; --marigold: #dc932e; --red-pen: #b83227;
+  --paper: #f4f4f2; --sheet: #ffffff; --ink: #1f1f1f; --soft: #5d5d58; --pencil: #8a8a86; --rule: #e6ebef; --margin: #d9534f; --marker: #ffe63b;
+  --line: 32px; --gutter: 168px;
   --sans: "Be Vietnam Pro", system-ui, sans-serif; --hand: "Caveat", "Segoe Print", cursive;
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 160px;
-  --r-sm: 4px; --r-md: 10px; --r-lg: 18px;
-  --lift: 0 1px 0 rgba(28,27,25,.06), 0 12px 24px -14px rgba(28,27,25,.35);
-  --tilt-l: -1.6deg; --tilt-r: 1.1deg;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-img { max-width: 100%; display: block; }
-a { color: var(--teal); text-underline-offset: .2em; }
-:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3, p, figure, blockquote, dl, dd { margin: 0; }
-.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 12px; z-index: 99; }
-.skip:focus { left: 8px; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/var(--line) var(--sans); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+h1, h2, h3, p, figure, ul, ol, dl, dd, blockquote { margin: 0; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 16px; background: var(--ink); color: #fff; padding: 8px 16px; z-index: 9; }
 
-/* Top bar with section progress */
-.topbar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
-.topbar-in { max-width: 1240px; margin: 0 auto; padding: 0 var(--s6); height: 60px; display: flex; align-items: center; gap: var(--s5); }
-.brand { font-weight: 800; letter-spacing: -.02em; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.brand span { font-weight: 300; color: var(--ink-soft); }
-.toc { margin-left: auto; overflow-x: auto; scrollbar-width: none; }
-.toc ol { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.toc a { display: block; padding: 6px 10px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: none; white-space: nowrap; }
-.toc a:hover { color: var(--ink); }
-.toc a[aria-current="true"] { background: var(--ink); color: var(--paper); }
-@media (max-width: 860px) { .toc { display: none; } }
+/* The sheet: ruled lines and a red margin rule, the whole way down */
+.sheet { max-width: 1240px; margin: 40px auto 0; background-color: var(--sheet); background-image: linear-gradient(to right, transparent calc(var(--gutter) - 1px), var(--margin) calc(var(--gutter) - 1px), var(--margin) var(--gutter), transparent var(--gutter)), linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px)); background-size: 100% 100%, 100% var(--line); background-position: 0 0, 0 19px; padding: 88px 64px 96px 0; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+@media (max-width: 900px) { :root { --gutter: 24px; } .sheet { margin-top: 0; padding: 48px 20px 64px 0; } }
 
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--s6); }
-@media (max-width: 640px) { .wrap, .topbar-in { padding: 0 var(--s4); } }
-.measure { max-width: 66ch; }
+.entry { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); margin-bottom: calc(var(--line) * 3); }
+.entry > .tag { padding: 0 24px 0 16px; text-align: right; font: 600 24px/var(--line) var(--hand); color: var(--soft); }
+.entry > .body { padding-left: 40px; min-width: 0; }
+@media (max-width: 900px) { .entry { grid-template-columns: minmax(0, 1fr); } .entry > .tag { text-align: left; padding: 0 0 0 40px; } }
+.text { max-width: 640px; }
+.text + .text { margin-top: var(--line); }
 
-/* Hero */
-.hero { padding: var(--s9) 0 var(--s8); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s8); align-items: end; }
-@media (max-width: 960px) { .hero { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } }
-.hero h1 { font-size: clamp(52px, 8vw, 112px); line-height: .92; font-weight: 900; letter-spacing: -.045em; }
-.hero .lead { margin-top: var(--s5); }
-.lead { font-size: 21px; line-height: 1.55; font-weight: 300; color: var(--ink-soft); }
-.meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2) var(--s5); padding: var(--s5); background: var(--paper-raised); border-radius: var(--r-lg); font-size: 15px; }
-.meta dt { color: var(--ink-soft); }
-.meta dd { font-weight: 500; }
-.cta { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s6); }
-.btn { display: inline-flex; align-items: center; gap: var(--s2); padding: 10px 18px; border-radius: 999px; font: 600 15px/1.2 var(--sans); text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); background: transparent; cursor: pointer; }
-.btn:hover { background: var(--paper-sunken); }
-.btn.go { background: var(--teal); border-color: var(--teal); color: #fff; }
-.btn.go:hover { background: #255f53; }
-.hero-shot { margin-top: var(--s2); border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 30px 60px -30px rgba(28,27,25,.45); border: 1px solid var(--rule); }
+h1 { font-size: 56px; line-height: 64px; font-weight: 700; letter-spacing: -.025em; max-width: 900px; }
+h1 .marker { background: linear-gradient(100deg, transparent 2px, var(--marker) 6px, var(--marker) calc(100% - 8px), transparent calc(100% - 2px)) 0 70% / 100% 60% no-repeat; padding: 0 4px; }
+@media (max-width: 700px) { h1 { font-size: 40px; line-height: 48px; } }
+h2 { font-size: 28px; line-height: var(--line); font-weight: 600; letter-spacing: -.01em; margin-bottom: var(--line); }
+h3 { font-size: 18px; line-height: var(--line); font-weight: 600; }
+.lede { font-size: 22px; line-height: var(--line); font-weight: 300; color: var(--soft); margin-top: var(--line); max-width: 640px; }
+.byline { margin-top: var(--line); color: var(--soft); font-size: 16px; }
+.byline b { color: var(--ink); font-weight: 600; }
 
-/* Sections */
-section.chapter { padding: var(--s9) 0; border-top: 1px solid var(--rule); }
-.head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s5); align-items: end; margin-bottom: var(--s7); }
-.head .num { font-size: clamp(88px, 12vw, 144px); line-height: .8; font-weight: 100; letter-spacing: -.05em; color: var(--teal); }
-.kicker { font-size: 15px; font-weight: 500; color: var(--teal); margin-bottom: var(--s2); }
-.head h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.02; font-weight: 800; letter-spacing: -.03em; }
-.head .aside { grid-column: 2; margin-top: var(--s3); font-family: var(--hand); font-size: 24px; line-height: 1.2; color: var(--ink-soft); }
-h3 { font-size: 22px; line-height: 1.3; font-weight: 650; margin-bottom: var(--s2); }
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s6); }
-mark { color: var(--ink); background: linear-gradient(100deg, transparent .15em, var(--highlighter) .3em, var(--highlighter) calc(100% - .35em), transparent calc(100% - .1em)) 0 62% / 100% .78em no-repeat; padding: 0 .12em; }
+.index { margin-top: calc(var(--line) * 2); max-width: 520px; list-style: none; padding: 0; }
+.index a { display: flex; gap: 8px; text-decoration: none; }
+.index a::after { content: ""; flex: 1; order: 1; border-bottom: 1.5px dotted var(--pencil); transform: translateY(-9px); }
+.index span:last-child { order: 2; color: var(--soft); }
+.index a:hover span:first-child { text-decoration: underline; text-underline-offset: 5px; }
 
-.stats { display: flex; flex-wrap: wrap; gap: var(--s7); margin-top: var(--s7); }
-.stat b { display: block; font-size: 96px; line-height: .9; font-weight: 100; letter-spacing: -.05em; }
-.stat span { display: block; margin-top: var(--s2); font-size: 14px; color: var(--ink-soft); max-width: 22ch; }
+/* Images: her own artifacts get the room */
+.wide { margin-top: var(--line); }
+.board { background: #f5f5f5; border: 1px solid #e4e4e0; }
+figcaption { margin-top: 8px; font: 500 22px/var(--line) var(--hand); color: var(--soft); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: var(--line); align-items: start; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: var(--line); }
+@media (max-width: 760px) { .pair, .three { grid-template-columns: 1fr; } }
+.photo img { border: 6px solid #fff; outline: 1px solid #e4e4e0; box-shadow: 0 8px 16px -12px rgba(0,0,0,.4); }
+.shot { border: 1px solid #e4e4e0; border-radius: 8px; background: #fff; }
+[data-zoom] { cursor: zoom-in; }
 
-/* Brainstorm */
-.ruled { padding: var(--s5) var(--s6); background-color: var(--paper-raised); background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px); border-left: 2px solid var(--red-pen); font: 500 24px/32px var(--hand); }
-.stickies { display: flex; flex-wrap: wrap; gap: var(--s5); margin-top: var(--s6); }
-.sticky { width: 230px; min-height: 150px; padding: var(--s4); background: var(--sticky); box-shadow: var(--lift); transform: rotate(var(--tilt-l)); font: 500 26px/1.15 var(--hand); }
-.sticky:nth-child(even) { transform: rotate(var(--tilt-r)); }
-.sticky small { display: block; margin-top: var(--s3); font-size: 20px; font-weight: 400; color: var(--ink-soft); }
+/* Switchers: plain underlined words, not pills */
+.switch { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-top: var(--line); }
+.switch button { font: 500 18px/var(--line) var(--sans); background: none; border: 0; padding: 0; color: var(--soft); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.switch button:hover { color: var(--ink); }
+.switch button[aria-selected="true"] { color: var(--ink); text-decoration-color: var(--ink); }
 
-/* IA explorer */
-.ia { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); align-items: start; }
-@media (max-width: 960px) { .ia { grid-template-columns: minmax(0, 1fr); } }
-.ia-root { display: inline-block; font-weight: 800; padding: 8px 18px; border: 2px solid var(--ink); border-radius: var(--r-md); background: var(--highlighter); margin-bottom: var(--s4); }
-.ia-tree { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s4); }
-.ia-branch > button { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: var(--s2); font: 700 16px/1.2 var(--sans); background: var(--ink); color: var(--paper); border: 0; border-radius: var(--r-md); padding: 12px 14px; cursor: pointer; }
-.ia-branch > button::after { content: "+"; font-weight: 300; font-size: 22px; line-height: 1; }
-.ia-branch > button[aria-expanded="true"]::after { content: "–"; }
-.ia-branch ul { list-style: none; margin: var(--s2) 0 0 var(--s3); padding: 0 0 0 var(--s3); border-left: 1.5px solid var(--pencil); display: grid; gap: 6px; }
-.ia-branch li button { width: 100%; text-align: left; font: 500 14px/1.35 var(--sans); background: var(--paper-raised); border: 1.5px solid var(--rule); border-radius: var(--r-sm); padding: 8px 10px; cursor: pointer; color: var(--ink); }
-.ia-branch li button:hover { border-color: var(--ink); }
-.ia-branch li button[aria-pressed="true"] { border-color: var(--ink); background: var(--sticky); }
-.ia-branch li button.flow { border-color: var(--teal); }
-.ia-detail { position: sticky; top: 84px; background: var(--paper-raised); border-radius: var(--r-lg); padding: var(--s5); box-shadow: var(--lift); }
-.ia-detail .path { font-size: 13px; color: var(--ink-soft); }
-.ia-detail h3 { margin-top: var(--s2); }
-.ia-detail p { font-size: 15px; color: var(--ink-soft); }
-.ia-detail .note { font: 500 22px/1.2 var(--hand); color: var(--ink); margin-top: var(--s3); }
-.ia-detail img { margin-top: var(--s4); border-radius: var(--r-md); border: 1px solid var(--rule); cursor: zoom-in; }
-.ia-detail .btn { margin-top: var(--s4); }
-
-/* Taped sketches */
-.taped-row { display: flex; flex-wrap: wrap; gap: var(--s6); justify-content: center; }
-.taped { position: relative; width: min(340px, 100%); padding: var(--s2) var(--s2) var(--s3); background: var(--paper-raised); border-radius: var(--r-sm); box-shadow: var(--lift); transform: rotate(var(--tilt-l)); }
-.taped:nth-child(even) { transform: rotate(var(--tilt-r)); }
-.taped::before { content: ""; position: absolute; top: -10px; left: 50%; width: 84px; height: 22px; margin-left: -42px; background: var(--marigold); opacity: .55; border-radius: var(--r-sm); transform: rotate(-3deg); }
-.taped img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; cursor: zoom-in; }
-figcaption { margin-top: var(--s2); font-size: 13px; line-height: 1.45; font-weight: 500; color: var(--ink-soft); }
-
-/* Tabs */
-.tabs { display: flex; gap: 2px; background: var(--paper-sunken); padding: 4px; border-radius: 999px; width: max-content; max-width: 100%; overflow-x: auto; margin-bottom: var(--s5); }
-.tabs button { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font: 500 15px/1.2 var(--sans); color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
-.tabs button[aria-selected="true"] { background: var(--paper-raised); color: var(--ink); font-weight: 650; box-shadow: var(--lift); }
-.panel-frame { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: var(--r-lg); overflow: hidden; }
-.panel-frame img { cursor: zoom-in; }
-.panel-cap { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; align-items: baseline; padding: var(--s4) var(--s5); border-top: 1px solid var(--rule); }
-.panel-cap p { font-size: 15px; color: var(--ink-soft); max-width: 70ch; }
-
-/* Design system */
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s4); margin: var(--s5) 0 var(--s7); }
-.sw { border-radius: var(--r-md); overflow: hidden; background: var(--paper-raised); border: 1px solid var(--rule); }
-.sw i { display: block; height: 72px; }
-.sw b { display: block; padding: var(--s3) var(--s3) 0; font-size: 14px; }
-.sw span { display: block; padding: 0 var(--s3) var(--s3); font-size: 13px; color: var(--ink-soft); }
-.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s5); }
-.rule-card { background: var(--paper-raised); border-radius: var(--r-lg); padding: var(--s5); }
-.rule-card p { font-size: 15px; color: var(--ink-soft); }
-.demo-btns { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; margin-top: var(--s4); }
-.demo-btns .no { width: 100%; justify-content: center; text-decoration: line-through; text-decoration-color: var(--red-pen); opacity: .7; }
-.type-scale { display: grid; gap: var(--s3); margin-top: var(--s4); }
-.type-scale span { display: block; line-height: 1; letter-spacing: -.03em; }
+/* The tree, as plain lists you can open */
+.tree { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 40px; margin-top: var(--line); max-width: 960px; }
+.tree details { border-top: 1px solid var(--ink); }
+.tree summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree summary::after { content: "+"; font-weight: 300; }
+.tree details[open] summary::after { content: "–"; }
+.tree ul { list-style: none; padding: 0 0 var(--line); }
+.tree li { font-size: 16px; }
+.tree li::before { content: "— "; color: var(--pencil); }
 
 /* Before / after */
-.compare { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--rule); background: var(--paper-raised); }
+.compare { position: relative; aspect-ratio: 16 / 10; border: 1px solid #e4e4e0; border-radius: 8px; overflow: hidden; margin-top: var(--line); touch-action: none; cursor: ew-resize; }
 .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 .compare .after { clip-path: inset(0 0 0 var(--split, 50%)); }
-.compare .bar { position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 3px; margin-left: -1.5px; background: var(--ink); pointer-events: none; }
-.compare .tag { position: absolute; top: var(--s4); font: 700 13px/1 var(--sans); background: var(--ink); color: var(--paper); padding: 6px 10px; border-radius: 999px; }
-.compare .tag.l { left: var(--s4); } .compare .tag.r { right: var(--s4); }
-.compare-ctl { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
+.compare .bar { position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 2px; margin-left: -1px; background: var(--ink); }
+.compare .bar::after { content: ""; position: absolute; top: 50%; left: -11px; width: 24px; height: 40px; margin-top: -20px; background: #fff; border: 2px solid var(--ink); border-radius: 8px; }
+.compare-ctl { display: flex; gap: 16px; align-items: center; margin-top: 8px; font: 500 22px/var(--line) var(--hand); color: var(--soft); }
 .compare-ctl input { flex: 1; accent-color: var(--ink); }
-.anno { display: inline-flex; align-items: flex-end; gap: var(--s1); font: 500 26px/1.15 var(--hand); }
-.anno svg { width: 64px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.anno.red { color: var(--red-pen); }
-.annos { display: flex; flex-wrap: wrap; gap: var(--s5) var(--s7); margin-top: var(--s5); }
 
-blockquote { font-size: 28px; line-height: 1.35; font-weight: 200; font-style: italic; max-width: 34ch; }
-blockquote footer { margin-top: var(--s3); font-size: 14px; font-style: normal; font-weight: 500; color: var(--ink-soft); }
-.next-list { list-style: none; margin: var(--s5) 0 0; padding: 0; display: grid; gap: var(--s3); }
-.next-list li { display: flex; gap: var(--s3); align-items: baseline; }
-.tag-o { display: inline-flex; padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: var(--r-sm); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.tag-o.red { border-color: var(--red-pen); color: var(--red-pen); }
-.thanks { padding: var(--s10) 0 var(--s9); text-align: left; border-top: 1px solid var(--rule); }
-.thanks h2 { font-size: clamp(64px, 12vw, 160px); line-height: .9; font-weight: 900; letter-spacing: -.05em; }
-.thanks .hand { font: 500 30px/1.2 var(--hand); color: var(--ink-soft); margin-top: var(--s4); }
+.margin-note { font: 600 26px/var(--line) var(--hand); color: var(--margin); max-width: 520px; margin-top: var(--line); }
+blockquote { border-left: 2px solid var(--ink); padding-left: 24px; font-style: italic; max-width: 600px; }
+blockquote footer { font-style: normal; color: var(--soft); font-size: 16px; }
+.plain { padding-left: 24px; max-width: 640px; margin-top: var(--line); }
+.plain li::marker { color: var(--pencil); }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: var(--line); font-size: 15px; color: var(--soft); }
+.swatches span { display: flex; align-items: center; gap: 8px; }
+.swatches i { width: 24px; height: 24px; border-radius: 8px; border: 1px solid rgba(0,0,0,.1); }
+.btn { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 8px; font: 600 16px/1 var(--sans); text-decoration: none; color: var(--ink); background: #fff; }
+.btn:hover { background: var(--paper); }
+.btn.fill { background: var(--ink); color: #fff; }
+.btns { display: flex; gap: 16px; flex-wrap: wrap; margin-top: var(--line); }
 
-dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: min(1400px, 96vw); max-height: 94vh; }
-dialog.lightbox::backdrop { background: rgba(28,27,25,.82); }
-dialog.lightbox img { max-height: 86vh; width: auto; border-radius: var(--r-md); }
-dialog.lightbox form { text-align: right; margin-bottom: var(--s2); }
-dialog.lightbox button { font: 600 15px/1 var(--sans); background: var(--paper); border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
+dialog.lightbox::backdrop { background: rgba(20,20,20,.85); }
+dialog.lightbox img { max-height: 88vh; width: auto; }
+dialog.lightbox form { text-align: right; margin-bottom: 8px; }
+dialog.lightbox button { font: 600 15px/1 var(--sans); background: #fff; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: var(--soft); font-size: 15px; }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the case study</a>
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand" href="#top">Faheen <span>· case study</span></a>
-    <nav class="toc" aria-label="Case study sections"><ol>
-      <li><a href="#overview">Overview</a></li><li><a href="#brainstorm">Brainstorm</a></li><li><a href="#ia">Architecture</a></li><li><a href="#sketches">Sketches</a></li>
-      <li><a href="#wireframes">Wireframes</a></li><li><a href="#system">Design system</a></li><li><a href="#screens">Final screens</a></li><li><a href="#next">What's next</a></li>
-    </ol></nav>
-  </div>
-</header>
-
-<main id="main">
+<a class="skip" href="#start">Skip to the case study</a>
+<main class="sheet" id="start">
 <article aria-labelledby="title">
-  <header class="wrap hero" id="top">
-    <div>
-      <h1 id="title">Every customer conversation, one place.</h1>
-      <p class="lead measure">Faheen is a CPaaS workspace where a business builds one flow and reaches each customer on the right channel: call, WhatsApp, email, SMS or an AI chatbot. I designed and built it, from a FigJam brainstorm and three notebook sketches to a product that runs in the browser.</p>
-      <div class="cta"><a class="btn go" href="../index.html">Open the live product</a><a class="btn" href="#ia">Explore the architecture</a></div>
+
+  <header class="entry">
+    <p class="tag" aria-hidden="true">case study</p>
+    <div class="body">
+      <h1 id="title"><span class="marker">Faheen</span>: one place for every customer conversation</h1>
+      <p class="lede">A business builds one flow, and Faheen reaches each customer on the right channel: a call, WhatsApp, email, SMS or an AI chatbot. I designed it and built it, starting on a FigJam board and three pages of a spiral notebook.</p>
+      <p class="byline"><b>Mariam Parvez</b> · product design and front-end · November–December 2026 · <a href="../index.html">open the live product</a></p>
+      <ol class="index" aria-label="Contents">
+        <li><a href="#board"><span>The board</span><span>where it started</span></a></li>
+        <li><a href="#tree"><span>The tree</span><span>every screen</span></a></li>
+        <li><a href="#paper"><span>Paper</span><span>three sketches</span></a></li>
+        <li><a href="#wires"><span>Wireframes</span><span>structure</span></a></li>
+        <li><a href="#look"><span>Colour and type</span><span>restraint</span></a></li>
+        <li><a href="#shipped"><span>Shipped</span><span>what you can click</span></a></li>
+        <li><a href="#open"><span>Still open</span><span>an honest list</span></a></li>
+      </ol>
     </div>
-    <dl class="meta">
-      <dt>Role</dt><dd>Product designer and front-end developer, solo</dd>
-      <dt>Timeline</dt><dd>Nov – Dec 2026</dd>
-      <dt>Tools</dt><dd>FigJam, Figma, paper, HTML/CSS/JS, Firebase, Gemini</dd>
-      <dt>Scope</dt><dd>Research, information architecture, wireframes, design system, UI, build</dd>
-    </dl>
   </header>
-  <div class="wrap"><figure class="hero-shot"><img src="img/dashboard.webp" alt="The Faheen dashboard: two campaign cards, reach by channel for each, a phone number card and flows that need attention" width="1600" height="1000" data-zoom></figure></div>
 
-  <section class="chapter" id="overview" aria-labelledby="h-overview"><div class="wrap">
-    <header class="head"><span class="num" aria-hidden="true">1</span><div><p class="kicker">Overview</p><h2 id="h-overview">The problem</h2></div></header>
-    <div class="cols">
-      <div><h3>Businesses talk to customers in six places at once</h3><p>A shop sends offers on WhatsApp, OTPs by SMS, receipts by email and callbacks by phone, each in a different tool. Nobody sees what happened to one customer across all of them, and when someone doesn't reply, nothing happens next.</p></div>
-      <div><h3>What I set out to build</h3><p>One workspace where a business <mark>builds a flow once</mark> and plans for every answer: wants the offer, has a question, doesn't reply, cuts the call. Contacts come in from Excel or a Google Sheet link, and the dashboard shows only what needs attention.</p></div>
+  <section class="entry" id="board" aria-labelledby="h-board">
+    <p class="tag" aria-hidden="true">the board</p>
+    <div class="body">
+      <h2 id="h-board">It started as a list of channels</h2>
+      <p class="text">The first thing on the FigJam board was a list: WhatsApp, calling, messaging, email, and every combination of them. The question underneath it was the real brief. How does one business manage all of this for one customer, and what happens when that customer doesn't answer?</p>
+      <figure class="wide"><img class="board" src="img/board-channels.webp" alt="Handwritten FigJam notes: a list of channels, then 'how to manage?' with Marketing, OTP and verification, Support centre, and functionalities added by the client" width="1900" height="650" data-zoom><figcaption>my board, unedited</figcaption></figure>
+      <p class="text" style="margin-top:var(--line)">Writing it out answered it. Every client need fell into three kinds of work: marketing, OTP and verification, and support. A channel isn't a product of its own. It's one step inside a flow.</p>
+      <figure class="wide"><img class="board" src="img/board-functionality.webp" alt="Handwritten steps: name the functionality, a canvas with call, WhatsApp, email and SMS, then step 1 to step 5 from client input to live" width="1590" height="700" loading="lazy" data-zoom><figcaption>how a client adds a workflow, in five steps</figcaption></figure>
+      <div class="pair">
+        <figure><img class="board" src="img/board-otp.webp" alt="Handwritten diagram: OTP and verification branching to SMS, call, email and WhatsApp" width="710" height="260" loading="lazy" data-zoom><figcaption>one need, four ways to deliver it</figcaption></figure>
+        <figure><img class="board" src="img/board-prompt.webp" alt="Handwritten note: what can a prompt have? Call answered, no reply, not answered, each a different node" width="910" height="170" loading="lazy" data-zoom><figcaption>answered, no reply, not answered</figcaption></figure>
+      </div>
+      <p class="margin-note">that last note became the flow builder.</p>
     </div>
-    <div class="stats">
-      <p class="stat"><b>3</b><span>notebook sketches set the whole structure</span></p>
-      <p class="stat"><b>7</b><span>branches in the information architecture</span></p>
-      <p class="stat"><b>4</b><span>steps to build any flow: details, flow, audience, review</span></p>
-      <p class="stat"><b>1</b><span>line of code puts the AI chatbot on a website</span></p>
-    </div>
-  </div></section>
+  </section>
 
-  <section class="chapter" id="brainstorm" aria-labelledby="h-brainstorm"><div class="wrap">
-    <header class="head"><span class="num" aria-hidden="true">2</span><div><p class="kicker">Brainstorm</p><h2 id="h-brainstorm">It started on a whiteboard</h2></div><p class="aside">FigJam, black pen, one yellow highlighter</p></header>
-    <div class="cols">
-      <div class="ruled" aria-label="Brainstorm notes, transcribed">How a functionality can be added by a client<br>step 1: client names the workflow<br>step 2: marketing / support / custom<br>step 3: Faheen generates the API<br>step 4: demo live → step 5: live</div>
-      <div><h3>What the board decided</h3><p>Every client need fits one of three campaign types: marketing, OTP and verification, support. Each workflow can use any channel, and a channel is a step in a flow rather than a separate product. That single decision shaped the sidebar, the flow builder and the dashboard.</p>
-        <div class="stickies" aria-label="Open questions from the brainstorm">
-          <p class="sticky">what if they don't reply?<small>→ reminder after 24 h</small></p>
-          <p class="sticky">what if they cut the call?<small>→ retry, then WhatsApp</small></p>
-          <p class="sticky">numbers from a Google Sheet link</p>
-        </div></div>
+  <section class="entry" id="tree" aria-labelledby="h-tree">
+    <p class="tag" aria-hidden="true">the tree</p>
+    <div class="body">
+      <h2 id="h-tree">Every screen, and where it lives</h2>
+      <p class="text">Before drawing a single screen I named them all. Seven branches. "All files" sits right after the dashboard, as page two, because that's where people actually work. Open a branch below to visit its screens.</p>
+      <figure class="wide"><img class="board" src="img/ia-tree.webp" alt="Information architecture tree: Faheen at the top, then Get in, Dashboard, Campaigns, Channels, Audience, Phone numbers and Account, each with its screens" width="2000" height="1133" loading="lazy" data-zoom><figcaption>the same tree on the FigJam board</figcaption></figure>
+      <div class="tree" id="treeList"></div>
     </div>
-  </div></section>
+  </section>
 
-  <section class="chapter" id="ia" aria-labelledby="h-ia"><div class="wrap">
-    <header class="head"><span class="num" aria-hidden="true">3</span><div><p class="kicker">Information architecture</p><h2 id="h-ia">Every screen and where it lives</h2></div><p class="aside">click a branch, then a screen</p></header>
-    <div class="ia">
-      <div><span class="ia-root">Faheen</span><ul class="ia-tree" id="iaTree"></ul></div>
-      <aside class="ia-detail" aria-live="polite" id="iaDetail"></aside>
+  <section class="entry" id="paper" aria-labelledby="h-paper">
+    <p class="tag" aria-hidden="true">paper</p>
+    <div class="body">
+      <h2 id="h-paper">Three pages of a notebook</h2>
+      <p class="text">Pencil first, so nothing looked finished too early. One page each for the screens that carry the product: the dashboard, the flow builder and choosing who receives a flow.</p>
+      <div class="three">
+        <figure class="photo"><img src="img/sketch-dashboard.webp" alt="Pencil sketch of the dashboard: channel list, campaign cards and charts" loading="lazy" data-zoom><figcaption>dashboard</figcaption></figure>
+        <figure class="photo"><img src="img/sketch-flow-builder.webp" alt="Pencil sketch of the flow builder: a question node branching into three" loading="lazy" data-zoom><figcaption>flow builder</figcaption></figure>
+        <figure class="photo"><img src="img/sketch-audience.webp" alt="Pencil sketch of the audience table with checkboxes" loading="lazy" data-zoom><figcaption>audience</figcaption></figure>
+      </div>
     </div>
-  </div></section>
+  </section>
 
-  <section class="chapter" id="sketches" aria-labelledby="h-sketches"><div class="wrap">
-    <header class="head"><span class="num" aria-hidden="true">4</span><div><p class="kicker">Sketches</p><h2 id="h-sketches">Paper before pixels</h2></div><p class="aside">what sits where, and what connects</p></header>
-    <div class="taped-row">
-      <figure class="taped"><img src="img/sketch-dashboard.webp" alt="Pencil sketch of the dashboard: sidebar of channels, campaign cards, charts" loading="lazy" data-zoom><figcaption>Dashboard</figcaption></figure>
-      <figure class="taped"><img src="img/sketch-flow-builder.webp" alt="Pencil sketch of the flow builder: a question node branching into three connected nodes" loading="lazy" data-zoom><figcaption>Flow builder</figcaption></figure>
-      <figure class="taped"><img src="img/sketch-audience.webp" alt="Pencil sketch of the audience table with checkboxes and a selected count" loading="lazy" data-zoom><figcaption>Audience selection</figcaption></figure>
+  <section class="entry" id="wires" aria-labelledby="h-wires">
+    <p class="tag" aria-hidden="true">wireframes</p>
+    <div class="body">
+      <h2 id="h-wires">Structure before style</h2>
+      <p class="text">Grey boxes, no colour. The only question at this stage was whether things sat in the right place. The later ones were drawn straight on the FigJam board, next to the brainstorm. <a href="https://www.figma.com/board/Rz0BpliUsFU3hyTR427W4m/Faheen">See the whole board</a>.</p>
+      <div class="switch" role="tablist" aria-label="Wireframes" data-tabs>
+        <button role="tab" id="w1" aria-controls="wp1" aria-selected="true">Dashboard</button><button role="tab" id="w2" aria-controls="wp2" aria-selected="false" tabindex="-1">Flow builder</button><button role="tab" id="w3" aria-controls="wp3" aria-selected="false" tabindex="-1">Audience</button><button role="tab" id="w4" aria-controls="wp4" aria-selected="false" tabindex="-1">All files</button><button role="tab" id="w5" aria-controls="wp5" aria-selected="false" tabindex="-1">Sign up and signed out</button>
+      </div>
+      <figure class="wide" role="tabpanel" id="wp1" aria-labelledby="w1"><img class="shot" src="img/wire-dashboard.webp" alt="Dashboard wireframe" loading="lazy" data-zoom><figcaption>campaigns first, then reach, then what needs attention</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="wp2" aria-labelledby="w2" hidden><img class="shot" src="img/wire-flow-builder.webp" alt="Flow builder wireframe" loading="lazy" data-zoom><figcaption>one question, three answer paths</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="wp3" aria-labelledby="w3" hidden><img class="shot" src="img/wire-audience.webp" alt="Audience selection wireframe" loading="lazy" data-zoom><figcaption>the running selection always in view</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="wp4" aria-labelledby="w4" hidden><img class="board" src="img/wire-files.webp" alt="FigJam wireframe of All files with red notes: no sidebar, new file per channel, filters are campaigns" loading="lazy" data-zoom><figcaption>drawn on the FigJam board, notes in red</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="wp5" aria-labelledby="w5" hidden><img class="board" src="img/wire-signup.webp" alt="FigJam wireframes of sign up and signed out with red notes" loading="lazy" data-zoom><figcaption>also on the board: the way in and the way out</figcaption></figure>
     </div>
-  </div></section>
+  </section>
 
-  <section class="chapter" id="wireframes" aria-labelledby="h-wire"><div class="wrap">
-    <header class="head"><span class="num" aria-hidden="true">5</span><div><p class="kicker">Wireframes</p><h2 id="h-wire">Structure before style</h2></div></header>
-    <div class="tabs" role="tablist" aria-label="Wireframes" data-tabs="wire">
-      <button role="tab" id="t-w1" aria-controls="p-w1" aria-selected="true">Dashboard</button><button role="tab" id="t-w2" aria-controls="p-w2" aria-selected="false" tabindex="-1">Flow builder</button><button role="tab" id="t-w3" aria-controls="p-w3" aria-selected="false" tabindex="-1">Audience</button>
+  <section class="entry" id="look" aria-labelledby="h-look">
+    <p class="tag" aria-hidden="true">colour + type</p>
+    <div class="body">
+      <h2 id="h-look">Green only where it means something</h2>
+      <p class="text">The first high-fidelity pass had a dark green sidebar and wide green buttons. On screen it read as one big green block, and nothing stood out. I looked at how Zomato and Swiggy use their red and orange: on the one action you came to take, and almost nowhere else.</p>
+      <p class="text">So the sidebar became white, the current page is marked in black, and teal is left for the main action and "connected". Buttons are as wide as their words. Everything sits on an 8 px grid with 8 px corners.</p>
+      <div class="swatches" aria-label="Product colours">
+        <span><i style="background:#14191e"></i>ink</span><span><i style="background:#fff"></i>surface</span><span><i style="background:#f6f7f8"></i>page</span><span><i style="background:#327a6c"></i>teal, the one action</span><span><i style="background:#dc932e"></i>marigold, needs you</span><span><i style="background:#bd312d"></i>red, failing</span>
+      </div>
     </div>
-    <figure class="panel-frame" role="tabpanel" id="p-w1" aria-labelledby="t-w1"><img src="img/wire-dashboard.webp" alt="Wireframe of the dashboard" loading="lazy" data-zoom><figcaption class="panel-cap"><p>Campaigns first, then reach by channel, then what needs attention.</p></figcaption></figure>
-    <figure class="panel-frame" role="tabpanel" id="p-w2" aria-labelledby="t-w2" hidden><img src="img/wire-flow-builder.webp" alt="Wireframe of the flow builder with a four-step header and branching nodes" loading="lazy" data-zoom><figcaption class="panel-cap"><p>One question branches into answer paths; every path can link further.</p></figcaption></figure>
-    <figure class="panel-frame" role="tabpanel" id="p-w3" aria-labelledby="t-w3" hidden><img src="img/wire-audience.webp" alt="Wireframe of the audience table with search, selection and pagination" loading="lazy" data-zoom><figcaption class="panel-cap"><p>Search, select and download contacts, with the running selection always in view.</p></figcaption></figure>
-  </div></section>
+  </section>
 
-  <section class="chapter" id="system" aria-labelledby="h-system"><div class="wrap">
-    <header class="head"><span class="num" aria-hidden="true">6</span><div><p class="kicker">Design system</p><h2 id="h-system">Calm by default</h2></div><p class="aside">green has to earn its place</p></header>
-    <p class="lead measure">Neutrals carry the product. Teal means <mark>do this</mark>. Marigold appears only when something waits on you, and red only when something is failing.</p>
-    <div class="swatches">
-      <div class="sw"><i style="background:#14191e"></i><b>Ink</b><span>#14191E · text</span></div>
-      <div class="sw"><i style="background:#f6f7f8;border-bottom:1px solid var(--rule)"></i><b>Page</b><span>#F6F7F8 · background</span></div>
-      <div class="sw"><i style="background:#ffffff;border-bottom:1px solid var(--rule)"></i><b>Surface</b><span>#FFFFFF · cards, sidebar</span></div>
-      <div class="sw"><i style="background:#327a6c"></i><b>Teal 600</b><span>#327A6C · the one action</span></div>
-      <div class="sw"><i style="background:#dc932e"></i><b>Marigold 400</b><span>#DC932E · needs you</span></div>
-      <div class="sw"><i style="background:#bd312d"></i><b>Red 600</b><span>#BD312D · failing</span></div>
-    </div>
-    <div class="rules">
-      <div class="rule-card"><h3>Colour like a food-delivery app</h3><p>Zomato and Swiggy spend their brand colour on the action you came to take and keep everything else neutral. Faheen does the same: the old dark-green sidebar became white, and the active page is marked in ink. Teal is left for "New flow", connected states and the logo.</p></div>
-      <div class="rule-card"><h3>Buttons hug their label</h3><p>Width comes from the words, never from the container, so a button reads as an action, not a banner.</p>
-        <div class="demo-btns" aria-hidden="true"><span class="btn go">Browse numbers</span><span class="btn">Save draft</span><span class="btn no">Browse numbers</span></div></div>
-      <div class="rule-card"><h3>Two type families, clear jobs</h3><p>Bricolage Grotesque for headings, Hanken Grotesk for the interface. This case study uses Be Vietnam Pro from weight 100 to 900, with Caveat for notes.</p>
-        <div class="type-scale" aria-hidden="true"><span style="font-weight:900;font-size:40px">Aa 900</span><span style="font-weight:500;font-size:28px">Aa 500</span><span style="font-weight:100;font-size:40px">Aa 100</span></div></div>
-    </div>
-  </div></section>
-
-  <section class="chapter" id="screens" aria-labelledby="h-screens"><div class="wrap">
-    <header class="head"><span class="num" aria-hidden="true">7</span><div><p class="kicker">Final screens</p><h2 id="h-screens">From first pass to shipped</h2></div><p class="aside">drag the handle</p></header>
-    <figure>
+  <section class="entry" id="shipped" aria-labelledby="h-shipped">
+    <p class="tag" aria-hidden="true">shipped</p>
+    <div class="body">
+      <h2 id="h-shipped">Before and after</h2>
+      <p class="text">Drag across the dashboard to compare the first pass with what shipped.</p>
       <div class="compare" id="compare" style="--split:50%">
-        <img src="img/before-dashboard.webp" alt="First high-fidelity dashboard with a dark green sidebar and a stretched green button" loading="lazy">
-        <img class="after" src="img/dashboard.webp" alt="Shipped dashboard with a light sidebar, green only on the New flow button" loading="lazy">
-        <span class="bar" aria-hidden="true"></span><span class="tag l">Before</span><span class="tag r">After</span>
+        <img src="img/before-dashboard.webp" alt="First pass: dark green sidebar, wide green button" loading="lazy">
+        <img class="after" src="img/dashboard.webp" alt="Shipped: white sidebar, green only on New flow" loading="lazy">
+        <span class="bar" aria-hidden="true"></span>
       </div>
-      <div class="compare-ctl"><label for="split" class="kicker" style="margin:0">Compare</label><input type="range" id="split" min="0" max="100" value="50" aria-valuetext="50% before, 50% after"></div>
-      <div class="annos">
-        <p class="anno red">dark sidebar + stretched buttons read as one big green block<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 8c14 2 26 6 34 14s14 16 18 20"/><path d="M44 38l12 4 1-12"/></svg></p>
-        <p class="anno">after: one green action per screen<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 8c14 2 26 6 34 14s14 16 18 20"/><path d="M44 38l12 4 1-12"/></svg></p>
+      <div class="compare-ctl"><span>before</span><input type="range" id="split" min="0" max="100" value="50" aria-label="Compare before and after" aria-valuetext="half before, half after"><span>after</span></div>
+
+      <h3 style="margin-top:calc(var(--line) * 2)">From the dashboard to a flow</h3>
+      <p class="text">Each of these is a real page. Pick one, then open it and click around.</p>
+      <div class="switch" role="tablist" aria-label="Shipped screens" data-tabs>
+        <button role="tab" id="s1" aria-controls="sp1" aria-selected="true">All files</button><button role="tab" id="s2" aria-controls="sp2" aria-selected="false" tabindex="-1">Build a flow</button><button role="tab" id="s3" aria-controls="sp3" aria-selected="false" tabindex="-1">Audience</button><button role="tab" id="s4" aria-controls="sp4" aria-selected="false" tabindex="-1">Review</button><button role="tab" id="s5" aria-controls="sp5" aria-selected="false" tabindex="-1">Sign up</button><button role="tab" id="s6" aria-controls="sp6" aria-selected="false" tabindex="-1">Onboarding</button><button role="tab" id="s7" aria-controls="sp7" aria-selected="false" tabindex="-1">Signed out</button>
       </div>
-    </figure>
-
-    <h3 style="margin-top:var(--s8)">Building a flow, step by step</h3>
-    <div class="tabs" role="tablist" aria-label="Flow builder steps" data-tabs="flow">
-      <button role="tab" id="t-f1" aria-controls="p-f1" aria-selected="true">2 · Build flow</button><button role="tab" id="t-f2" aria-controls="p-f2" aria-selected="false" tabindex="-1">3 · Audience</button><button role="tab" id="t-f3" aria-controls="p-f3" aria-selected="false" tabindex="-1">4 · Review</button>
+      <figure class="wide" role="tabpanel" id="sp1" aria-labelledby="s1"><img class="shot" src="img/files.webp" alt="All files: breadcrumb, new file buttons for WhatsApp, Call, SMS and Email, campaign filters and file cards" loading="lazy" data-zoom><figcaption>page two: no sidebar, just a way back. <a href="../files.html?view=interview">open it</a></figcaption></figure>
+      <figure class="wide" role="tabpanel" id="sp2" aria-labelledby="s2" hidden><img class="shot" src="img/flow-build.webp" alt="Flow builder canvas with three answer paths" loading="lazy" data-zoom><figcaption>the "what can a prompt have?" note, built. <a href="../flow.html?step=2&amp;view=interview">open it</a></figcaption></figure>
+      <figure class="wide" role="tabpanel" id="sp3" aria-labelledby="s3" hidden><img class="shot" src="img/flow-audience.webp" alt="Audience table with search and selection" loading="lazy" data-zoom><figcaption>import from Excel or a Google Sheet link. <a href="../flow.html?step=3&amp;view=interview">open it</a></figcaption></figure>
+      <figure class="wide" role="tabpanel" id="sp4" aria-labelledby="s4" hidden><img class="shot" src="img/flow-review.webp" alt="Review step listing paths and audience" loading="lazy" data-zoom><figcaption>won't save until every step has a message. <a href="../flow.html?step=4&amp;view=interview">open it</a></figcaption></figure>
+      <figure class="wide" role="tabpanel" id="sp5" aria-labelledby="s5" hidden><img class="shot" src="img/signup.webp" alt="Sign-up page with a Google button and a small flow drawing" loading="lazy" data-zoom><figcaption>shows a real flow, not a stock photo. <a href="../index.html">open it</a></figcaption></figure>
+      <figure class="wide" role="tabpanel" id="sp6" aria-labelledby="s6" hidden><img class="shot" src="img/onboarding.webp" alt="Onboarding step two: pick a goal" loading="lazy" data-zoom><figcaption>three steps; each goal becomes a campaign. <a href="../onboarding.html?view=interview">open it</a></figcaption></figure>
+      <figure class="wide" role="tabpanel" id="sp7" aria-labelledby="s7" hidden><img class="shot" src="img/signed-out.webp" alt="Signed-out page" loading="lazy" data-zoom><figcaption>says what stays saved. <a href="../signed-out.html">open it</a></figcaption></figure>
     </div>
-    <figure class="panel-frame" role="tabpanel" id="p-f1" aria-labelledby="t-f1"><img src="img/flow-build.webp" alt="Flow builder canvas: a first WhatsApp message branching to WhatsApp, Call and Email paths, with an edit panel" loading="lazy" data-zoom><figcaption class="panel-cap"><p>The first message branches by what the customer does. Each step is a channel; "+ Add a path" handles the next what-if.</p><a class="btn" href="../flow.html?step=2&view=interview">Try it</a></figcaption></figure>
-    <figure class="panel-frame" role="tabpanel" id="p-f2" aria-labelledby="t-f2" hidden><img src="img/flow-audience.webp" alt="Audience table with search, checkboxes, selection count and pagination" loading="lazy" data-zoom><figcaption class="panel-cap"><p>Import a CSV from Excel or paste a Google Sheet link. Search forgives typos, and phone numbers match with or without +91.</p><a class="btn" href="../flow.html?step=3&view=interview">Try it</a></figcaption></figure>
-    <figure class="panel-frame" role="tabpanel" id="p-f3" aria-labelledby="t-f3" hidden><img src="img/flow-review.webp" alt="Review step summarising the flow, its paths and the audience" loading="lazy" data-zoom><figcaption class="panel-cap"><p>Review lists every path and blocks saving until each step has a message and someone to send to.</p><a class="btn" href="../flow.html?step=4&view=interview">Try it</a></figcaption></figure>
+  </section>
 
-    <h3 style="margin-top:var(--s8)">Getting in and out</h3>
-    <div class="cols">
-      <figure class="panel-frame"><img src="img/signup.webp" alt="Sign-up page: headline, Sign up with Google button sized to its label, and a small flow drawing" loading="lazy" data-zoom><figcaption class="panel-cap"><p>Sign up shows the product instead of a stock photo: one flow, three answers.</p></figcaption></figure>
-      <figure class="panel-frame"><img src="img/signed-out.webp" alt="Signed-out page confirming you're signed out with a Sign in again button" loading="lazy" data-zoom><figcaption class="panel-cap"><p>Signing out says what stays saved and who can no longer open it.</p></figcaption></figure>
-    </div>
-  </div></section>
-
-  <section class="chapter" id="next" aria-labelledby="h-next"><div class="wrap">
-    <header class="head"><span class="num" aria-hidden="true">8</span><div><p class="kicker">What's next</p><h2 id="h-next">Honest status</h2></div></header>
-    <div class="cols">
-      <blockquote>“Say I'm sending one SMS and they don't reply. I want to attach nodes for that.”<footer>The brief that started the flow builder</footer></blockquote>
-      <ul class="next-list">
-        <li><span class="tag-o">Done</span>Sign up, dashboard, 4-step flow builder, audience import, AI chatbot on three live websites</li>
-        <li><span class="tag-o">Next</span>A server, so flows send real SMS, calls and email through Indian providers (DLT, 140/160-series)</li>
-        <li><span class="tag-o">Done</span>Onboarding: name the workspace, pick a goal, connect the first channel</li>
-        <li><span class="tag-o red">Dropped</span>A rainbow line chart with six channels: replaced by labelled bars in one ink colour, easier to read and colour-blind safe</li>
+  <section class="entry" id="open" aria-labelledby="h-open">
+    <p class="tag" aria-hidden="true">still open</p>
+    <div class="body">
+      <h2 id="h-open">What isn't done</h2>
+      <blockquote><p>“Say I'm sending one SMS to someone and they don't reply. I want to attach nodes for that.”</p><footer>the brief, in my own words</footer></blockquote>
+      <ul class="plain">
+        <li>Flows save, but nothing is sent yet. Real SMS, calls and email need an Indian provider, DLT registration and a small server.</li>
+        <li>Reports show sample numbers until real sends exist.</li>
+        <li>I dropped a six-colour line chart from the wireframe. One-colour bars with labels read faster and work for colour-blind people.</li>
       </ul>
+      <div class="btns"><a class="btn fill" href="../index.html">Open Faheen</a><a class="btn" href="https://mariamparvez.in/">mariamparvez.in</a><a class="btn" href="mailto:designwithmariam@gmail.com">Email me</a></div>
     </div>
-  </div></section>
+  </section>
 
-  <footer class="wrap thanks">
-    <h2>Thank you.</h2>
-    <p class="hand">designed, sketched and built by Mariam Parvez</p>
-    <div class="cta"><a class="btn go" href="../index.html">Open Faheen</a><a class="btn" href="https://mariamparvez.in/">mariamparvez.in</a><a class="btn" href="mailto:designwithmariam@gmail.com">designwithmariam@gmail.com</a></div>
-  </footer>
 </article>
 </main>
+<footer class="end">Mariam Parvez · Chennai · designwithmariam@gmail.com</footer>
 
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged image"><form method="dialog"><button>Close</button></form><img id="lbImg" alt=""></dialog>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  // Information architecture — the same tree as the FigJam board.
-  const IA = [
-    ["Get in", [["Sign up", "Google only. The page shows a real flow instead of a stock photo.", "../index.html", "img/signup.webp"], ["Sign in", "Same page, same Google button; the link underneath switches the words.", "../index.html?mode=signin", "img/signup.webp"], ["Name your workspace", "Onboarding step 1: workspace and your name.", "../onboarding.html?view=interview"], ["Pick a goal", "Onboarding step 2: each goal becomes a campaign.", "../onboarding.html?view=interview"], ["Connect first channel", "Onboarding step 3: WhatsApp, SMS, call or email.", "../onboarding.html?view=interview"], ["Signed out page", "Says what stays saved and who can't open it now.", "../signed-out.html", "img/signed-out.webp"]]],
-    ["Dashboard", [["Greeting + campaigns", "Campaign cards with flows, live count and reach.", "../dashboard.html?view=interview", "img/dashboard.webp"], ["Reach by channel", "Labelled bars in one ink colour.", "../dashboard.html?view=interview", "img/dashboard.webp"], ["Needs attention", "Flows below their goal, with the goal marked on each bar.", "../dashboard.html?view=interview", "img/dashboard.webp"], ["Buy a number shortcut", "Leads to Phone numbers.", "../channel.html?c=numbers&view=interview"]]],
-    ["Campaigns", [["All files", "Page 2, straight after the dashboard. No sidebar: a breadcrumb back to Dashboard, buttons to start a file in WhatsApp, Call, SMS or Email, campaign filters, and cards with title, created date, edit and delete.", "../files.html?view=interview"], ["Marketing", "A campaign groups flows with one goal."], ["Customer support", "Callbacks, order status, resolution."], ["Create a campaign", "Dashed card on the dashboard opens a dialog."], ["1 Details", "Name, campaign and goal.", "../flow.html?step=1&view=interview", null, true], ["2 Build flow", "Branches by what the customer does.", "../flow.html?step=2&view=interview", "img/flow-build.webp", true], ["3 Audience", "Import, search, select, download.", "../flow.html?step=3&view=interview", "img/flow-audience.webp", true], ["4 Review → Live", "Saving is blocked until every step is ready.", "../flow.html?step=4&view=interview", "img/flow-review.webp", true]]],
-    ["Channels", [["Call", "140/160-series numbers through an Indian provider.", "../channel.html?c=call&view=interview"], ["WhatsApp", "Business Platform with approved templates.", "../channel.html?c=whatsapp&view=interview"], ["Email", "Your domain with SPF, DKIM and DMARC.", "../channel.html?c=email&view=interview"], ["Messaging · SMS & RCS", "DLT registration built in.", "../channel.html?c=messaging&view=interview"], ["AI chatbot · builder", "Reads the business website and answers by chat or voice.", "../builder.html?view=interview"], ["AI chatbot · add to website", "One line of code.", "../install.html?view=interview"], ["RCM integration", "Flows start from billing events.", "../channel.html?c=rcm&view=interview"]]],
-    ["Audience", [["Contacts", "Everyone you can reach."], ["Lists", "Saved selections from the audience step."], ["Import · Excel / CSV", "Columns matched by their header.", "../flow.html?step=3&view=interview"], ["Import · Google Sheet link", "Shared as 'anyone with the link'.", "../flow.html?step=3&view=interview"], ["Customers · leads & orders", "What the AI chatbot captured.", "../crm.html?view=interview"]]],
-    ["Phone numbers", [["Browse & buy", "Local, toll-free and mobile.", "../channel.html?c=numbers&view=interview"], ["My numbers", "One number per campaign keeps reports separate."]]],
-    ["Account", [["Profile", "From your Google account."], ["Team", "Coming next."], ["AI key & credits", "You pay Google directly; no markup.", "../settings.html?view=interview"], ["Backups", "Download and restore everything.", "../settings.html?view=interview"], ["Sign out", "Ends the session and shows the signed-out page.", "../signed-out.html", "img/signed-out.webp"]]],
+  const TREE = [
+    ["Get in", [["Sign up", "../index.html"], ["Sign in", "../index.html?mode=signin"], ["Name your workspace", "../onboarding.html?view=interview"], ["Pick a goal", "../onboarding.html?view=interview"], ["Connect first channel", "../onboarding.html?view=interview"], ["Signed out", "../signed-out.html"]]],
+    ["Dashboard", [["Campaigns", "../dashboard.html?view=interview"], ["Reach by channel", "../dashboard.html?view=interview"], ["Needs attention", "../dashboard.html?view=interview"], ["All files · page 2", "../files.html?view=interview"]]],
+    ["Campaigns", [["Marketing", "../files.html?campaign=Marketing&view=interview"], ["Customer support", "../files.html?campaign=Customer%20support&view=interview"], ["1 Details", "../flow.html?step=1&view=interview"], ["2 Build flow", "../flow.html?step=2&view=interview"], ["3 Audience", "../flow.html?step=3&view=interview"], ["4 Review", "../flow.html?step=4&view=interview"]]],
+    ["Channels", [["Call", "../channel.html?c=call&view=interview"], ["WhatsApp", "../channel.html?c=whatsapp&view=interview"], ["Email", "../channel.html?c=email&view=interview"], ["Messaging · SMS and RCS", "../channel.html?c=messaging&view=interview"], ["AI chatbot", "../chatbot.html?view=interview"], ["RCM integration", "../channel.html?c=rcm&view=interview"]]],
+    ["Audience", [["Customers", "../crm.html?view=interview"], ["Import from Excel or a Sheet", "../flow.html?step=3&view=interview"]]],
+    ["Phone numbers", [["Browse numbers", "../channel.html?c=numbers&view=interview"]]],
+    ["Account", [["Settings, AI key, backups", "../settings.html?view=interview"], ["Sign out", "../signed-out.html"]]],
   ];
-  const tree = $("iaTree"), detail = $("iaDetail");
-  tree.innerHTML = IA.map(([b, kids], i) => `<li class="ia-branch"><button type="button" aria-expanded="${i === 2}" aria-controls="br${i}">${esc(b)}</button>
-    <ul id="br${i}"${i === 2 ? "" : " hidden"}>${kids.map((k, j) => `<li><button type="button" class="${k[4] ? "flow" : ""}" data-b="${i}" data-k="${j}" aria-pressed="false">${esc(k[0])}</button></li>`).join("")}</ul></li>`).join("");
-  function show(i, j) {
-    const [b, kids] = IA[i], [name, desc, href, img] = kids[j];
-    tree.querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.b === i && +x.dataset.k === j)));
-    detail.innerHTML = `<p class="path">Faheen › ${esc(b)}</p><h3>${esc(name)}</h3><p>${esc(desc)}</p>${img ? `<img src="${img}" alt="${esc(name)} screen" loading="lazy" data-zoom>` : `<p class="note">not designed yet — on the list</p>`}${href ? `<a class="btn" href="${href}">Open this screen</a>` : ""}`;
-  }
-  tree.addEventListener("click", e => {
-    const br = e.target.closest(".ia-branch > button"), leaf = e.target.closest("[data-k]");
-    if (br) { const open = br.getAttribute("aria-expanded") === "true"; br.setAttribute("aria-expanded", String(!open)); $(br.getAttribute("aria-controls")).hidden = open; }
-    if (leaf) show(+leaf.dataset.b, +leaf.dataset.k);
-  });
-  show(2, 4);
+  $("treeList").innerHTML = TREE.map(([b, kids], i) => `<details${i < 3 ? " open" : ""}><summary>${b}</summary><ul>${kids.map(([n, h]) => `<li><a href="${h}">${n}</a></li>`).join("")}</ul></details>`).join("");
 
-  // Tabs (arrow keys move between tabs)
   document.querySelectorAll("[data-tabs]").forEach(list => {
     const tabs = [...list.querySelectorAll('[role="tab"]')];
     const pick = t => tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; });
     tabs.forEach((t, i) => { t.onclick = () => pick(t); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus(); } }; });
   });
 
-  // Before / after
-  $("split").oninput = e => { $("compare").style.setProperty("--split", e.target.value + "%"); e.target.setAttribute("aria-valuetext", `${e.target.value}% before, ${100 - e.target.value}% after`); };
-  let drag = false; const cmp = $("compare");
-  const at = e => { const r = cmp.getBoundingClientRect(), v = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100))); $("split").value = v; $("split").oninput({ target: $("split") }); };
+  const cmp = $("compare"), range = $("split");
+  const set = v => { cmp.style.setProperty("--split", v + "%"); range.value = v; range.setAttribute("aria-valuetext", v < 34 ? "mostly after" : v > 66 ? "mostly before" : "half before, half after"); };
+  range.oninput = () => set(+range.value);
+  let drag = false;
+  const at = e => { const r = cmp.getBoundingClientRect(); set(Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)))); };
   cmp.addEventListener("pointerdown", e => { drag = true; cmp.setPointerCapture(e.pointerId); at(e); });
   cmp.addEventListener("pointermove", e => drag && at(e));
   cmp.addEventListener("pointerup", () => { drag = false; });
 
-  // Lightbox
   document.addEventListener("click", e => { const img = e.target.closest("img[data-zoom]"); if (!img) return; $("lbImg").src = img.currentSrc || img.src; $("lbImg").alt = img.alt; $("lightbox").showModal(); });
   $("lightbox").addEventListener("click", e => { if (e.target === $("lightbox")) $("lightbox").close(); });
-
-  // Section progress in the top bar
-  const links = [...document.querySelectorAll(".toc a")];
-  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(a => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + en.target.id))); }), { rootMargin: "-40% 0px -55% 0px" });
-  document.querySelectorAll("section.chapter").forEach(s => io.observe(s));
 })();
 </script>
 </body>
