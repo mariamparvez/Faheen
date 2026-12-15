@@ -71,7 +71,7 @@
   .legend button i { width: 10px; height: 10px; border-radius: 50%; }
   .legend button[aria-pressed="false"] { color: var(--text-placeholder); text-decoration: line-through; }
   .legend button[aria-pressed="false"] i { background: var(--border) !important; }
-  .chart { position: relative; height: 200px; padding: 0 12px 8px; flex: 1; min-height: 120px; }
+  .chart { position: relative; height: 200px; padding: 0 12px 8px; flex: 1; min-height: 0; }
   .chart svg { display: block; overflow: visible; }
   .chart text { font: 11px var(--font-ui); fill: var(--text-secondary); }
   .chart .gl { stroke: var(--border); }
@@ -83,7 +83,7 @@
   .tip span { display: flex; align-items: center; gap: 6px; } .tip i { width: 8px; height: 8px; border-radius: 50%; } .tip em { margin-left: auto; font-style: normal; font-weight: 600; }
   .sample-note { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s-4); font-size: var(--t-sm); color: var(--text-secondary); }
   /* Fits one screen (100vh) on desktop: rows share the height, long lists scroll inside their panel */
-  @media (min-width: 1100px) and (min-height: 700px) {
+  @media (min-width: 901px) {
     body[data-page="overview"] .page { height: 100vh; display: flex; flex-direction: column; padding-top: 24px; padding-bottom: 24px; overflow: hidden; }
     .greet { margin-bottom: 16px; } .greet h1 { font-size: var(--t-2xl); }
     .sample-note { margin-bottom: 16px; }
@@ -94,6 +94,19 @@
     .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 16px; padding-bottom: 8px; }
     .attn { flex: 1; overflow-y: auto; }
     .buy { padding: 16px; gap: 8px; }
+    .chart { height: auto; }
+  }
+  /* Short screens: tighten so everything still fits without scrolling */
+  @media (min-width: 901px) and (max-height: 780px) {
+    body[data-page="overview"] .page { padding-top: 16px; padding-bottom: 16px; }
+    .greet { margin-bottom: 8px; } .greet h1 { font-size: var(--t-xl); } .greet p { margin-top: 2px; font-size: var(--t-sm); }
+    .sample-note { margin-bottom: 8px; font-size: var(--t-xs); }
+    .grid3, .grid2 { margin-bottom: 12px; gap: 12px; } .grid-bottom { gap: 12px; }
+    .camp { padding: 12px 16px; gap: 8px; } .camp-foot { padding-top: 8px; } .camp-ic { width: 32px; height: 32px; }
+    .new-camp { padding: 8px; gap: 4px; } .new-camp span { display: none; }
+    .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 10px; padding-bottom: 4px; }
+    .grid2 .panel-head p, .grid-bottom .panel-head p { display: none; }
+    .buy > p { display: none; } .attn li a { padding-top: 8px; padding-bottom: 8px; }
   }
   dialog form { display: grid; gap: var(--s-3); padding: var(--s-6); }
   dialog .field { margin: 0; }
@@ -154,13 +167,13 @@
   const hidden = new Set(), MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const series = (c, ch) => { const end = (c.reach || {})[ch] || 0, seed = ch.length * 7 + c.name.length; return MONTHS.map((_, m) => m === 5 ? end : Math.round(end * (0.5 + m * 0.09 + Math.sin(seed + m * 1.7) * 0.06))); };
   function drawLines(box, c, n) {
-    const W = Math.max(320, box.clientWidth - 24 || 520), H = Math.max(120, box.clientHeight - 8 || 200), L = 40, B = 24, T = 8, R = 12;
+    const W = Math.max(320, box.clientWidth - 24 || 520), H = Math.max(72, (box.clientHeight || 200) - 8), L = 40, B = 24, T = 8, R = 12;
     const months = MONTHS.slice(6 - n), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
     const data = chans.map(ch => ({ ch, v: series(c, ch.id).slice(6 - n) }));
-    const max = Math.max(1, ...data.flatMap(d => d.v)), mag = Math.pow(10, Math.floor(Math.log10(max))), step = mag * (max / mag > 5 ? 2 : max / mag > 2 ? 1 : .5), top = Math.ceil(max / step) * step;
+    const max = Math.max(1, ...data.flatMap(d => d.v)), mag = Math.pow(10, Math.floor(Math.log10(max))), step = mag * (max / mag > 5 ? 2 : max / mag > 2 ? 1 : .5), top0 = Math.ceil(max / step) * step, step2 = (top0 / step) > (H - 32) / 28 ? step * 2 : step, top = Math.ceil(max / step2) * step2;
     const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - v / top);
     let g = "";
-    for (let t = 0; t <= top + 1e-9; t += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="gl"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${k(Math.round(t))}</text>`;
+    for (let t = 0; t <= top + 1e-9; t += step2) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="gl"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${k(Math.round(t))}</text>`;
     months.forEach((m, i) => g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${m}</text>`);
     data.forEach(d => { g += `<polyline points="${d.v.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" style="stroke:var(--ch-${d.ch.id})"/><circle cx="${x(n - 1)}" cy="${y(d.v[n - 1])}" r="4" style="stroke:var(--ch-${d.ch.id})"/>`; });
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} reach by channel, ${months[0]} to ${months[n - 1]}">${g}<line class="hover" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/></svg><div class="tip" hidden></div>`;
@@ -182,6 +195,7 @@
   document.addEventListener("click", e => { if (!e.target.closest(".me")) { $("meMenu").hidden = true; $("meBtn").setAttribute("aria-expanded", "false"); } });
   $("meOut").onclick = e => { e.preventDefault(); const b = document.getElementById("signOut"); if (b) b.click(); else location.assign("signed-out.html"); };
 
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
   function render() {
     const list = C.all(), sample = C.isSample();
     $("sampleNote").hidden = !sample;
