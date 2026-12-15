@@ -115,6 +115,15 @@
 
   /* Review */
   .review { max-width: 760px; }
+  .saved { max-width: 480px; margin: 48px auto; padding: 40px 32px 32px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-surface); text-align: center; }
+  .saved h1 { font-size: var(--t-2xl); margin: 24px 0 8px; outline: none; }
+  .saved p { margin: 0 0 8px; }
+  .saved-cta { display: flex; justify-content: flex-end; gap: 8px; margin-top: 32px; }
+  .tick { width: 96px; height: 96px; display: block; margin: 0 auto; }
+  .tick circle { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 4; stroke-dasharray: 277; stroke-dashoffset: 277; animation: tk .5s ease-out forwards; }
+  .tick path { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 64; stroke-dashoffset: 64; animation: tk .35s .45s ease-out forwards; }
+  @keyframes tk { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tick circle, .tick path { animation: none; stroke-dashoffset: 0; } }
   .review dl { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px 16px; margin: 0 0 24px; }
   .review dt { color: var(--text-secondary); }
   .review dd { margin: 0; font-weight: 500; }
@@ -187,7 +196,13 @@
       <dl id="summary"></dl>
       <p class="problems" id="problems" role="alert"></p>
       <div class="btn-row"><button class="btn" type="button" data-goto="3">Back</button><button class="btn primary" type="button" id="saveFlow">Save flow</button></div>
-      <p class="muted" id="savedNote" role="status" style="margin-top:16px"></p>
+    </div>
+    <div class="saved" id="done" role="status" hidden>
+      <svg class="tick" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44"/><path d="M28 50l14 14 26-30"/></svg>
+      <h1 tabindex="-1" id="doneTitle">Flow saved</h1>
+      <p id="doneText"></p>
+      <p class="muted" id="doneChans"></p>
+      <div class="saved-cta"><a class="btn" id="doneEdit" href="#">Edit flow</a><a class="btn primary" id="doneFiles" href="files.html">Go to all files</a></div>
     </div>
   </section>
 </main>
@@ -492,6 +507,7 @@
 
   /* ---------- 4 review ---------- */
   function review() {
+    document.querySelector("#step4 .review").hidden = false; $("done").hidden = true;
     const chans = new Set(), lines = []; let empty = 0;
     walk(flow.root, (n, d, w) => { chans.add(chName(n.channel)); if (!n.text) empty++; if (d) lines.push(`${"— ".repeat(d - 1)}${w} → ${chName(n.channel)}`); });
     $("summary").innerHTML = `<dt>Flow</dt><dd>${esc(flow.name || "Untitled")}</dd><dt>Campaign</dt><dd>${esc(flow.campaign)}</dd><dt>Goal</dt><dd>${flow.goal}% ${esc(flow.metric)}</dd>
@@ -505,7 +521,11 @@
     flow.status = "Ready"; flow.channel = flow.root.channel; flow.rate = 0;
     C.saveFlow(flow); S.set("flowDraft", null);
     const used = []; walk(flow.root, n => used.push(n.channel));
-    $("savedNote").innerHTML = `Saved to ${esc(flow.campaign)}. Faheen sends it once these channels are connected: ${[...new Set(used)].map(c => `<a href="channel.html?c=${c}">${chName(c)}</a>`).join(", ")}. <a href="files.html">Back to all files</a>`;
+    document.querySelector("#step4 .review").hidden = true;
+    $("doneText").innerHTML = `<b>${esc(flow.name || "Untitled")}</b> is saved to ${esc(flow.campaign)}.`;
+    $("doneChans").innerHTML = `Faheen sends it once these are connected: ${[...new Set(used)].map(c => `<a href="channel.html?c=${c}">${chName(c)}</a>`).join(", ")}.`;
+    $("doneEdit").href = `flow.html?id=${encodeURIComponent(flow.id)}&step=2`;
+    $("done").hidden = false; $("doneTitle").focus();
   };
 
   go(step);
