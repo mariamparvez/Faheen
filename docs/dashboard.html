@@ -41,7 +41,6 @@
   .camp-name a:focus-visible { outline: none; } .panel.camp:has(.camp-name a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .camp .new-file { position: relative; z-index: 2; flex: none; }
   .camp { justify-content: space-between; gap: 8px; }
-  .camp-cta { display: flex; justify-content: flex-end; }
   /* Calls to action sit at the bottom of their card, right-aligned, everywhere */
   .panel-cta { display: flex; justify-content: flex-end; padding: 8px 16px 12px; border-top: 1px solid var(--border); margin-top: auto; }
   .buy { justify-content: space-between; } .buy .btn { align-self: flex-end; }
@@ -88,12 +87,29 @@
   .count-dot { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text); font-size: 12px; font-weight: 700; vertical-align: 2px; margin-left: 4px; }
   .count-dot:empty { display: none; }
   .range { width: auto; height: 40px; padding: 0 32px 0 12px; font-size: var(--t-sm); }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0 20px 4px; }
+  .chart-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .camp-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
+  .camp-foot span { color: var(--text-secondary); font-size: var(--t-sm); } .camp-foot b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .camp-foot .btn { position: relative; z-index: 2; }
+  .bars { list-style: none; margin: 0; padding: 12px 20px 20px; display: grid; gap: 12px; align-content: space-evenly; flex: 1; min-height: 316px; }
+  .bars li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 48px; align-items: center; gap: 12px; font-size: var(--t-sm); }
+  .bars .lab { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+  .bars .lab svg { width: 16px; height: 16px; flex: none; }
+  .bars .track { height: 8px; background: var(--bg-sunken); border-radius: 8px; overflow: hidden; }
+  .bars .track i { display: block; height: 100%; background: var(--neutral-700, #4a525c); border-radius: 8px; }
+  .bars li.top .track i { background: var(--text); } .bars li.top .lab { color: var(--text); font-weight: 600; }
+  .bars .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .head-ctl { display: flex; gap: 8px; align-items: center; flex: none; }
+  .seg { display: inline-flex; height: 40px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 3px; background: var(--bg-surface); }
+  .seg button { border: 0; background: none; padding: 0 12px; border-radius: 5px; font: 600 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); cursor: pointer; }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent-text); }
   .legend button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; font: 500 var(--t-xs)/1.4 var(--font-ui); color: var(--text); cursor: pointer; }
   .legend button i { width: 10px; height: 10px; border-radius: 50%; }
   .legend button[aria-pressed="false"] { color: var(--text-placeholder); text-decoration: line-through; }
   .legend button[aria-pressed="false"] i { background: var(--border) !important; }
-  .chart { position: relative; height: 260px; padding: 0 12px 8px; overflow: hidden; }
+  .chart { position: relative; height: 236px; margin-top: 12px; padding: 0 12px 8px; overflow: hidden; }
   .grid2 > .panel, .grid-bottom > .panel { display: flex; flex-direction: column; }
   .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 16px; padding-bottom: 8px; }
   .grid-bottom { align-items: stretch; }
@@ -214,25 +230,33 @@
   document.addEventListener("click", e => { if (!e.target.closest(".me")) { $("meMenu").hidden = true; $("meBtn").setAttribute("aria-expanded", "false"); } });
   $("meOut").onclick = e => { e.preventDefault(); const b = document.getElementById("signOut"); if (b) b.click(); else location.assign("signed-out.html"); };
 
+  const modes = (() => { try { return JSON.parse(localStorage.getItem("faheen-reach-mode") || "{}"); } catch (e) { return {}; } })();
+  const mode = i => modes[i] || "bars";
+  document.addEventListener("click", e => { const b = e.target.closest("[data-mode-set]"); if (!b) return; const [i, m] = b.dataset.modeSet.split(":"); modes[i] = m;
+    try { localStorage.setItem("faheen-reach-mode", JSON.stringify(modes)); } catch (er) {} render(); const nb = document.querySelector(`[data-mode-set="${i}:${m}"]`); if (nb) nb.focus(); });
+
   function render() {
     const list = C.all(), sample = C.isSample();
     
     $("campaigns").innerHTML = list.map(c => {
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
       return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
-        <div class="camp-name"><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"}${live ? ` · ${live} live` : ""} · <b>${k(reached)}</b> reached</p></div>
+        <div class="camp-name"><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"}${live ? ` · ${live} live` : ""}</p></div>
         <div class="kebab"><button type="button" class="kebab-btn" aria-label="More for ${esc(c.name)}" aria-haspopup="true" aria-expanded="false" data-kebab="${esc(c.name)}">⋯</button>
           <div class="kebab-menu" hidden><a href="files.html?campaign=${encodeURIComponent(c.name)}">Open files</a><button type="button" data-rename="${esc(c.name)}">Rename</button><button type="button" data-delcamp="${esc(c.name)}" class="danger-txt">Delete campaign</button></div></div></div>
-        <div class="camp-cta"><a class="btn sm new-file" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a></div></article>`;
+        <div class="camp-foot"><span title="People reached this month"><b>${k(reached)}</b> reached</span><a class="btn sm new-file" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a></div></article>`;
     }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b></button>`;
     $("addCamp").onclick = () => { pendingCamp = null; $("campName").value = ""; $("newCampTitle").textContent = "Create a campaign"; $("campOk").textContent = "Create campaign"; $("newCamp").showModal(); };
 
-    $("reach").innerHTML = list.slice(0, 2).map((c, i) => `<section class="panel" aria-labelledby="reach${i}"><div class="panel-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>Unique people reached each month</p></div>
-      <select class="range" data-range="${i}" aria-label="Time range"><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>
-      <div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.name}</button>`).join("")}</div>
-      <div class="chart" data-chart="${i}"></div></section>`).join("");
-    // Redraw each chart whenever its box changes size, so it always fits its panel exactly.
-    list.slice(0, 2).forEach((c, i) => { const box = $("reach").querySelector(`[data-chart="${i}"]`); let last = "";
+    $("reach").innerHTML = list.slice(0, 2).map((c, i) => {
+      const rows = C.CHANNELS.map(ch => ({ ch, v: (c.reach || {})[ch.id] || 0 })), max = Math.max(1, ...rows.map(r => r.v)), top = Math.max(...rows.map(r => r.v)), m = mode(i);
+      return `<section class="panel" aria-labelledby="reach${i}" data-mode="${m}"><div class="panel-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>${m === "bars" ? "People reached this month" : "Unique people reached each month"}</p></div>
+        <div class="head-ctl"><div class="seg" role="group" aria-label="Chart type"><button type="button" data-mode-set="${i}:bars" aria-pressed="${m === "bars"}">Bars</button><button type="button" data-mode-set="${i}:lines" aria-pressed="${m === "lines"}">Lines</button></div></div></div>
+        ${m === "bars" ? `<ul class="bars">${rows.map(r => `<li class="${r.v && r.v === top ? "top" : ""}"><span class="lab">${C.icon(r.ch.id)}${r.ch.name}</span><span class="track" role="img" aria-label="${r.ch.name}: ${r.v.toLocaleString("en-IN")} people"><i style="width:${r.v / max * 100}%"></i></span><span class="val">${k(r.v)}</span></li>`).join("")}</ul>`
+        : `<div class="chart" data-chart="${i}"></div><div class="chart-foot"><div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.name}</button>`).join("")}</div><select class="range" data-range="${i}" aria-label="Time range"><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>`}</section>`;
+    }).join("");
+    // Redraw each line chart whenever its box changes size, so it always fits its panel exactly.
+    list.slice(0, 2).forEach((c, i) => { const box = $("reach").querySelector(`[data-chart="${i}"]`); if (!box) return; let last = "";
       new ResizeObserver(() => { const k2 = box.clientWidth + "x" + box.clientHeight; if (k2 === last) return; last = k2; const rs = $("reach").querySelector(`[data-range="${i}"]`); drawLines(box, c, rs ? +rs.value : 6); }).observe(box); });
     const behind = list.flatMap(c => c.flows.filter(f => f.status === "Live" && f.goal && f.rate < f.goal).map(f => Object.assign({ campaign: c.name }, f)));
     $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length;
