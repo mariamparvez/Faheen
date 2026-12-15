@@ -75,6 +75,8 @@
   .zoom button { border: 0; background: none; height: 32px; min-width: 32px; padding: 0 8px; font: 600 var(--t-sm)/1 var(--font-ui); cursor: pointer; color: var(--text); }
   .zoom button + button { border-left: 1.5px solid var(--border); }
   .zoom button:hover { background: var(--bg-hover); }
+  .canvas-next { position: absolute; right: 16px; top: 16px; z-index: 6; }
+  .step-next { display: flex; justify-content: space-between; margin-top: 24px; }
   .hint { position: absolute; left: 16px; bottom: 16px; z-index: 5; font-size: var(--t-xs); color: var(--text-secondary); background: var(--bg-surface); padding: 2px 4px; }
 
   /* Audience — matches the wireframe */
@@ -137,6 +139,7 @@
         <div class="field"><label for="fMetric">Goal</label><select id="fMetric"><option>read rate</option><option>reply rate</option><option>open rate</option><option>answered</option><option>resolved</option></select></div>
         <div class="field"><label for="fGoal">Target (%)</label><input id="fGoal" type="number" min="1" max="100" value="60"></div>
       </div>
+      <button class="btn primary" type="button" data-goto="2">Continue to build flow</button>
     </div>
   </section>
 
@@ -147,6 +150,7 @@
       <p class="canvas-title" id="canvasTitle"></p>
       <div class="world" id="world"><svg class="wires" id="wires" width="1" height="1" aria-hidden="true"></svg></div>
       <p class="hint" id="hint">Click a dot under a step to add the next one · drag a step by its name · drag the background to move around</p>
+      <button class="btn primary canvas-next" type="button" data-goto="3">Continue to audience</button>
       <div class="zoom" aria-label="Zoom"><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zFit" aria-label="Fit to screen">Fit</button><button type="button" id="zIn" aria-label="Zoom in">+</button></div>
     </div>
   </section>
@@ -170,6 +174,7 @@
       </table>
       <div class="aud-foot"><div class="row"><b id="selCount">0 selected</b><button class="btn sm" type="button" id="viewList" aria-pressed="false">View list ›</button></div><nav class="pager" aria-label="Pages" id="pager"></nav></div>
     </div>
+    <div class="step-next"><button class="btn" type="button" data-goto="2">Back</button><button class="btn primary" type="button" data-goto="4">Continue to review</button></div>
   </section>
 
   <!-- 4 Review -->
@@ -178,7 +183,7 @@
       <h1 id="s4t" style="font-size:var(--t-2xl);margin-bottom:24px">Review</h1>
       <dl id="summary"></dl>
       <p class="problems" id="problems" role="alert"></p>
-      <div class="btn-row"><button class="btn primary" type="button" id="saveFlow">Save flow</button></div>
+      <div class="btn-row"><button class="btn" type="button" data-goto="3">Back</button><button class="btn primary" type="button" id="saveFlow">Save flow</button></div>
       <p class="muted" id="savedNote" role="status" style="margin-top:16px"></p>
     </div>
   </section>
@@ -240,6 +245,7 @@
     ({ 1: details, 2: canvas, 3: audience, 4: review })[n]();
     crumbs();
   }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if (b) go(+b.dataset.goto); });
   $("stepNav").onclick = e => { const a = e.target.closest("a[data-step]"); if (a) { e.preventDefault(); go(+a.dataset.step); } };
   const crumbs = () => { $("crumbCamp").textContent = flow.campaign; $("crumbCamp").href = "files.html?campaign=" + encodeURIComponent(flow.campaign); $("crumbFlow").textContent = flow.name || "New flow"; document.title = (flow.name || "New flow") + " · Faheen"; };
   $("shareBtn").onclick = async () => {
