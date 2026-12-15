@@ -3,207 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Overview · Faheen</title>
-<meta name="description" content="Faheen builds AI chatbots for businesses: answers questions, takes orders, books appointments and talks by voice.">
+<title>Dashboard · Faheen</title>
+<meta name="description" content="Faheen: calls, WhatsApp, email, SMS, an AI chatbot and RCM in one workspace.">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/faheen.css">
 <style>
-  .ov { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
-  @media (max-width: 1080px) { .ov { grid-template-columns: minmax(0, 1fr); } }
-  .stack { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
   .greet { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-6); }
   .greet h1 { font-size: var(--t-3xl); line-height: 1.05; }
-  @media (max-width: 700px) { .greet h1 { font-size: var(--t-2xl); } }
   .greet p { color: var(--text-secondary); margin-top: var(--s-2); }
-  .feed { list-style: none; margin: 0; padding: 0; }
-  .feed li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); }
-  .feed li:first-child { border-top: 0; }
-  .feed a { color: inherit; text-decoration: none; min-width: 0; }
-  .feed .who b { display: block; font-size: var(--t-sm); }
-  .feed .who span { color: var(--text-secondary); font-size: var(--t-xs); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .feed time { color: var(--text-secondary); font-size: var(--t-xs); white-space: nowrap; text-align: right; }
-  .feed .amt { font-weight: 600; font-size: var(--t-sm); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
-  .checklist { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-  .checklist li { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); counter-increment: step; }
-  .checklist li:first-child { border-top: 0; }
-  .checklist .tick { width: 24px; height: 24px; border-radius: 50%; background: var(--bg-sunken); flex: none; display: grid; place-items: center; font: 700 var(--t-xs)/1 var(--font-ui); margin-top: 1px; }
-  .checklist .tick::after { content: counter(step); }
-  .checklist li.done .tick { background: var(--accent); color: var(--on-accent); }
-  .checklist li.done .tick::after { content: "\2713"; }
-  .checklist li.done strong { color: var(--text-secondary); }
-  .checklist p { color: var(--text-secondary); font-size: var(--t-sm); }
-  .checklist a { font-weight: 600; font-size: var(--t-sm); }
-  .progress { height: 6px; background: var(--bg-sunken); border-radius: 3px; overflow: hidden; margin: var(--s-4) var(--s-5) var(--s-2); }
-  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-  .bot-card { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-4) var(--s-5); }
-  .bot-av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--c); color: var(--on); overflow: hidden; }
-  .bot-av svg { width: 30px; height: 30px; }
-  .caps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
-  .caps li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); font-size: var(--t-sm); }
-  .caps li:first-child { border-top: 0; }
-  .caps a.badge { text-decoration: none; }
-  .dashboard-nav { display:flex; gap:8px; margin:0 0 18px; }
-  .dashboard-nav [aria-selected="true"] { background:var(--c); color:var(--on); }
-  #useCases { scroll-margin-top:16px; }
-  .range { width: auto; padding: 6px 30px 6px 10px; font-size: var(--t-sm); }
+  @media (max-width: 700px) { .greet h1 { font-size: var(--t-2xl); } }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
+  .grid-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--s-4); }
+  @media (max-width: 1100px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .grid3, .grid2, .grid-bottom { grid-template-columns: minmax(0, 1fr); } }
+
+  .camp { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-4); }
+  .camp-top { display: flex; gap: var(--s-3); align-items: center; }
+  .camp-ic { width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--bg-sunken); display: grid; place-items: center; flex: none; }
+  .camp-ic svg { width: 20px; height: 20px; }
+  .camp h2 { font-size: var(--t-lg); }
+  .camp-top p { color: var(--text-secondary); font-size: var(--t-sm); }
+  .camp-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--border); }
+  .camp-foot b { font-variant-numeric: tabular-nums; }
+  .camp-foot span { color: var(--text-secondary); font-size: var(--t-sm); }
+  .new-camp { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: transparent; display: grid; place-content: center; justify-items: center; gap: var(--s-2); padding: var(--s-5); text-align: center; font: inherit; color: var(--text); cursor: pointer; min-height: 150px; transition: border-color var(--fast), background var(--fast); }
+  .new-camp:hover { border-color: var(--text); background: var(--bg-surface); }
+  .new-camp b { font-size: var(--t-md); }
+  .new-camp span { color: var(--text-secondary); font-size: var(--t-sm); max-width: 26ch; }
+  .new-camp i { font-style: normal; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--text); display: grid; place-items: center; font-size: 20px; line-height: 1; }
+
+  /* Reach by channel: one ink colour, labels carry identity — no rainbow */
+  .bars { list-style: none; margin: 0; padding: var(--s-2) var(--s-5) var(--s-5); display: grid; gap: var(--s-3); }
+  .bars li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 56px; align-items: center; gap: var(--s-3); font-size: var(--t-sm); }
+  .bars .lab { display: flex; align-items: center; gap: var(--s-2); color: var(--text-secondary); }
+  .bars .lab svg { width: 16px; height: 16px; flex: none; }
+  .bars .track { height: 10px; background: var(--bg-sunken); border-radius: var(--r-full); overflow: hidden; }
+  .bars .track i { display: block; height: 100%; background: var(--neutral-700); border-radius: var(--r-full); }
+  .bars li.top .track i { background: var(--text); }
+  .bars .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .buy { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
+  .buy p { color: var(--text-secondary); font-size: var(--t-sm); }
+  .chips { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+  .chips span { font-size: var(--t-sm); padding: 4px 10px; border-radius: var(--r-full); background: var(--bg-sunken); }
+
+  .attn { list-style: none; margin: 0; padding: 0; }
+  .attn li a { display: grid; grid-template-columns: 36px minmax(0, 1.2fr) minmax(0, 1fr) 128px 16px; gap: var(--s-3); align-items: center; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); color: inherit; text-decoration: none; }
+  .attn li a:hover { background: var(--bg-hover); }
+  .attn .ic { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--bg-sunken); display: grid; place-items: center; }
+  .attn .ic svg { width: 16px; height: 16px; }
+  .attn b { display: block; font-size: var(--t-sm); }
+  .attn small { color: var(--text-secondary); font-size: var(--t-xs); }
+  .meter { position: relative; height: 8px; background: var(--bg-sunken); border-radius: var(--r-full); }
+  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-full); background: var(--attention); }
+  .meter.low i { background: var(--danger); }
+  .meter u { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--text); border-radius: 1px; }
+  .attn .rate { font-size: var(--t-sm); font-weight: 600; }
+  .attn .rate small { display: block; font-weight: 400; }
+  .attn .chev { width: 16px; height: 16px; color: var(--text-secondary); }
+  @media (max-width: 700px) { .attn li a { grid-template-columns: 32px minmax(0, 1fr) 80px; } .attn .meter, .attn .chev { display: none; } }
+  .sample-note { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s-4); font-size: var(--t-sm); color: var(--text-secondary); }
+  dialog form { display: grid; gap: var(--s-3); padding: var(--s-6); }
+  dialog .field { margin: 0; }
 </style>
 </head>
 <body data-page="overview">
 <main class="page">
-  <div class="greet">
-    <div><h1 id="hello">Good day</h1><p id="sub">Here's what your chatbots did.</p></div>
-    <a class="btn primary" href="builder.html">Open the builder</a>
-  </div>
+  <header class="greet">
+    <div><h1 id="hello">Hello</h1><p>Here's how your campaigns are reaching customers.</p></div>
+    <a class="btn primary" href="flow.html?step=1">New flow</a>
+  </header>
 
-  <div id="guestNavigation" hidden>
-    <nav class="dashboard-nav" aria-label="Dashboard views" role="tablist">
-      <button class="btn sm" type="button" role="tab" id="overviewTab" aria-controls="overviewPanel" aria-selected="true">Overview</button>
-      <button class="btn sm" type="button" role="tab" id="useCasesTab" aria-controls="useCases" aria-selected="false" tabindex="-1">Use cases</button>
-    </nav>
-  </div>
-  <div id="overviewPanel">
-  <section class="kpis" aria-label="Last 14 days">
-    <div class="kpi attn"><span class="kpi-label">New leads waiting</span><span class="kpi-value" id="kNew">0</span><div class="kpi-foot"><a href="crm.html?view=pipeline&type=Lead">Follow up</a><svg class="spark" id="sLead"></svg></div></div>
-    <div class="kpi"><span class="kpi-label">Orders, 14 days</span><span class="kpi-value" id="kOrders">0</span><div class="kpi-foot"><span id="kOrdersFoot"></span><svg class="spark" id="sOrder"></svg></div></div>
-    <div class="kpi"><span class="kpi-label">Order value, 14 days</span><span class="kpi-value" id="kValue">₹0</span><div class="kpi-foot"><span id="kValueFoot"></span><svg class="spark" id="sValue"></svg></div></div>
-    <div class="kpi"><span class="kpi-label">Bookings, 14 days</span><span class="kpi-value" id="kBook">0</span><div class="kpi-foot"><span id="kBookFoot"></span><svg class="spark" id="sBook"></svg></div></div>
-  </section>
+  <p class="sample-note" id="sampleNote" hidden><span class="badge plain">Sample data</span>These numbers show how the dashboard reads. Your own appear once you save a flow.</p>
 
-  <div class="ov">
-    <div class="stack">
-      <section class="panel" aria-labelledby="actTitle">
-        <div class="panel-head"><div><h2 id="actTitle">Chatbot activity</h2><p>Leads, orders, bookings and handoffs captured each day</p></div>
-          <div class="row"><div class="legend" id="legend"></div><select class="range" id="range" aria-label="Time range"><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option></select></div></div>
-        <div class="panel-pad" style="padding:16px 20px"><div id="chart"></div></div>
-      </section>
-      <section class="panel" aria-labelledby="feedTitle">
-        <div class="panel-head"><h2 id="feedTitle">Latest from your chatbots</h2><a class="btn sm" href="crm.html?view=table&type=All">All customers</a></div>
-        <ul class="feed" id="feed"></ul>
-        <div class="empty" id="feedEmpty" hidden><b>Nothing yet</b>When a chatbot saves a lead, takes an order or books an appointment, it shows up here.<br><a class="btn primary" href="builder.html">Test the chatbot</a></div>
-      </section>
-    </div>
+  <section aria-label="Campaigns" class="grid3" id="campaigns"></section>
 
-    <div class="stack">
-      <section class="panel" aria-labelledby="botTitle">
-        <div class="panel-head"><h2 id="botTitle">Your chatbot</h2><a class="btn sm" href="builder.html">Edit</a></div>
-        <div class="bot-card"><span class="bot-av" id="botAv"></span><div style="min-width:0"><b id="botName" style="display:block"></b><span id="botBiz" class="muted" style="font-size:var(--t-sm)"></span></div></div>
-        <ul class="caps" id="caps"></ul>
-      </section>
-      <section class="panel" aria-labelledby="setupTitle">
-        <div class="panel-head"><h2 id="setupTitle">Go-live checklist</h2><span class="badge plain" id="setupCount"></span></div>
-        <div class="progress"><i id="setupBar"></i></div>
-        <ol class="checklist" id="checklist"></ol>
-      </section>
-    </div>
+  <div class="grid2" id="reach"></div>
+
+  <div class="grid-bottom">
+    <section class="panel buy" aria-labelledby="buyTitle">
+      <div class="camp-top"><span class="camp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+        <div><h2 id="buyTitle" style="font-size:var(--t-lg)">Get a phone number</h2><p>Local, toll-free and mobile</p></div></div>
+      <p>Pick a number and connect it to any campaign for calls and messages.</p>
+      <div class="chips"><span>+91 India</span><span>+1 US</span><span>+44 UK</span></div>
+      <a class="btn" href="channel.html?c=numbers">Browse numbers</a>
+    </section>
+    <section class="panel" aria-labelledby="attnTitle">
+      <div class="panel-head"><div><h2 id="attnTitle">Needs attention <span class="badge attn plain" id="attnCount"></span></h2><p>Flows running below their goal</p></div><a class="btn sm quiet" href="flow.html">All flows</a></div>
+      <ul class="attn" id="attn"></ul>
+      <div class="empty" id="attnEmpty" hidden><b>Everything is on track</b>Flows that fall below their goal show up here.</div>
+    </section>
   </div>
-  </div>
-  <section class="panel" id="useCases" role="tabpanel" aria-labelledby="useCasesTab" hidden>
-    <div class="panel-head"><h2 id="useCasesTitle">Chatbot use cases</h2></div>
-    <nav id="siteDemos" class="panel-pad btn-row" aria-label="Live chatbot websites">
-      <a class="btn" href="https://www.muxion.in/" target="_blank" rel="noopener">MUXION ↗</a>
-      <a class="btn" href="https://www.desniosense.com/" target="_blank" rel="noopener">Desnio Sense ↗</a>
-      <a class="btn" href="https://mariamparvez.in/" target="_blank" rel="noopener">Mariam Parvez ↗</a>
-    </nav>
-  </section>
 </main>
-<script src="widget.js"></script>
-<script src="assets/shell.js?v=website-tabs"></script>
-<script src="assets/charts.js"></script>
+
+<dialog id="newCamp" aria-labelledby="newCampTitle">
+  <form method="dialog">
+    <h2 id="newCampTitle">Create a campaign</h2>
+    <p class="muted">A campaign groups flows with one goal: sales, OTP, alerts, support.</p>
+    <div class="field"><label for="campName">Campaign name</label><input id="campName" required maxlength="40" placeholder="OTP and verification"></div>
+    <div class="btn-row" style="justify-content:flex-end"><button class="btn quiet" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Create campaign</button></div>
+  </form>
+</dialog>
+
+<script src="assets/shell.js"></script>
+<script src="assets/campaigns.js"></script>
 <script>
 (() => {
-  const S = window.FaheenStore, C = window.FaheenCharts, $ = id => document.getElementById(id);
-  const crm = S.get("crm", []), bot = S.bot(), key = S.get("key", ""), points = S.get("points", []);
-  const money = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
+  const S = window.FaheenStore, C = window.FaheenCampaigns, $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const h = new Date().getHours();
-  $("hello").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const newLeads = crm.filter(r => r.type === "Lead" && r.status === "New").length;
-  $("sub").textContent = crm.length ? (newLeads ? `${newLeads} new ${newLeads === 1 ? "lead is" : "leads are"} waiting for you.` : "You're all caught up.") : "Set up a chatbot to start capturing customers.";
+  const k = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(n);
+  const hr = new Date().getHours(), first = (S.get("profile", {}).name || "").split(" ")[0];
+  $("hello").textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? `, ${first}` : "");
+  const ICONS = { "Marketing": '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1ZM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>', "Customer support": '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/>' };
+  const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
-  // KPIs
-  const since = Date.now() - 14 * C.DAY, recent = crm.filter(r => r.createdAt >= since);
-  const orders = recent.filter(r => r.type === "Order" && r.status !== "Cancelled"), value = orders.reduce((t, r) => t + (Number(r.total) || 0), 0);
-  const days = C.byDay(crm, 14);
-  $("kNew").textContent = newLeads;
-  $("kOrders").textContent = orders.length; $("kOrdersFoot").textContent = `${crm.filter(r => r.type === "Order" && r.status === "New").length} to confirm`;
-  $("kValue").textContent = money(value); $("kValueFoot").textContent = orders.length ? `Avg ${money(value / orders.length)}` : "No orders yet";
-  const books = recent.filter(r => r.type === "Booking");
-  $("kBook").textContent = books.length; $("kBookFoot").textContent = `${books.filter(r => r.status === "New").length} to confirm`;
-  C.sparkline($("sLead"), days.map(d => d.Lead), "--series-lead");
-  C.sparkline($("sOrder"), days.map(d => d.Order), "--series-order");
-  C.sparkline($("sValue"), C.byDay(crm.filter(r => r.type === "Order" && r.status !== "Cancelled"), 14, r => Number(r.total) || 0).map(d => d.Order), "--series-order");
-  C.sparkline($("sBook"), days.map(d => d.Booking), "--series-booking");
+  function render() {
+    const list = C.all(), sample = C.isSample();
+    $("sampleNote").hidden = !sample;
+    $("campaigns").innerHTML = list.map(c => {
+      const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
+      return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
+        <div><h2>${esc(c.name)}</h2><p>${c.flows.length} ${c.flows.length === 1 ? "flow" : "flows"} · ${live} live</p></div></div>
+        <div class="camp-foot"><span><b>${k(reached)}</b> reached this month</span><a class="btn sm" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">New flow</a></div></article>`;
+    }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b><span>Group flows for sales, OTP, alerts or any goal</span></button>`;
+    $("addCamp").onclick = () => { $("campName").value = ""; $("newCamp").showModal(); };
 
-  // Activity chart
-  const draw = () => C.stackedBars($("chart"), C.byDay(crm, Number($("range").value)), { legend: $("legend"), label: "Chatbot activity per day" });
-  $("range").onchange = draw; draw();
-  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
+    $("reach").innerHTML = list.slice(0, 2).map((c, i) => {
+      const rows = C.CHANNELS.map(ch => ({ ch, v: (c.reach || {})[ch.id] || 0 })), max = Math.max(1, ...rows.map(r => r.v)), top = Math.max(...rows.map(r => r.v));
+      return `<section class="panel" aria-labelledby="reach${i}"><div class="panel-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>People reached this month</p></div></div>
+        <ul class="bars">${rows.map(r => `<li class="${r.v && r.v === top ? "top" : ""}"><span class="lab">${C.icon(r.ch.id)}${r.ch.name}</span><span class="track" role="img" aria-label="${r.ch.name}: ${r.v.toLocaleString("en-IN")} people"><i style="width:${r.v / max * 100}%"></i></span><span class="val">${k(r.v)}</span></li>`).join("")}</ul></section>`;
+    }).join("");
 
-  // Feed
-  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
-  const what = r => r.type === "Order" ? (r.items || []).map(i => (i.quantity || 1) + " × " + i.product).join(", ") : r.type === "Booking" ? `${r.when || ""} · ${r.interest || ""}` : (r.interest || "");
-  crm.slice(0, 8).forEach(r => {
-    const li = document.createElement("li");
-    li.innerHTML = `<span><span class="badge ${r.type}">${r.type}</span></span><a class="who" href="crm.html?view=table&type=${r.type}"><b>${esc(r.name || "Visitor")}</b><span>${esc(what(r))}</span></a>${r.type === "Order" ? `<span class="amt">${money(r.total)}</span>` : `<time datetime="${new Date(r.createdAt).toISOString()}">${ago(r.createdAt)}</time>`}`;
-    $("feed").append(li);
-  });
-  $("feedEmpty").hidden = crm.length > 0; $("feed").hidden = !crm.length;
-
-  // Bot card
-  document.documentElement.style.setProperty("--c", bot.color);
-  $("botAv").innerHTML = bot.logo ? `<img src="${esc(bot.logo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : window.Faheen.icon;
-  $("botName").textContent = bot.info ? bot.name : "Not set up yet";
-  $("botBiz").textContent = bot.business || "Open the builder to create one";
-  if (S.guest) document.querySelectorAll('main a[href^="builder.html"]').forEach(link => link.addEventListener("click", event => {
-    event.preventDefault();
-    $("useCasesTab").click();
-    $("siteDemos").querySelector("a").focus({ preventScroll: true });
-  }));
-  const cap = (label, on, href) => `<li><span>${label}</span>${on ? '<span class="badge on">On</span>' : `<a href="${href}" class="badge plain">Off</a>`}</li>`;
-  $("caps").innerHTML = cap("AI chat", S.guest || !!key, "builder.html#step1") + cap("Voice conversation", bot.fVoice, "builder.html#step4") + cap("Smart actions", bot.fActions, "builder.html#step4")
-    + `<li><span>Chat button</span><a class="muted" href="install.html">${bot.launcher === "none" ? "Hidden, opens from your link" : `${bot.launcher === "custom" ? "Your logo" : "Faheen icon"}, bottom ${bot.position === "left" ? "left" : "right"}`}</a></li>`;
-
-  // Go-live checklist (a real sequence, so it's numbered)
-  const steps = [
-    { done: !!key, t: "Connect the AI", d: "Paste a free Gemini key.", href: "builder.html#step1" },
-    { done: points.some(p => p.on), t: "Read the business website", d: "Let the AI find their products and services.", href: "builder.html#step2" },
-    { done: !!(bot.info && bot.info.trim()), t: "Shape the chatbot", d: "Name, colour and what it knows.", href: "builder.html#step3" },
-    { done: crm.some(r => !r.sample), t: "Test it like a customer", d: "Ask a question or place an order in the preview.", href: "builder.html" },
-    { done: !!S.get("copiedCode", false), t: "Add it to a website", d: "Copy the one line of code into the site.", href: "install.html" },
-  ];
-  const done = steps.filter(s => s.done).length;
-  $("setupCount").textContent = `${done} of ${steps.length} done`; $("setupBar").style.width = done / steps.length * 100 + "%";
-  steps.forEach(s => {
-    const li = document.createElement("li"); if (s.done) li.className = "done";
-    li.innerHTML = `<span class="tick" aria-hidden="true"></span><div><strong>${s.t}</strong><p>${s.d}</p>${s.done ? "" : `<a href="${s.href}">Do this now</a>`}</div>`;
-    $("checklist").append(li);
-  });
-  if (S.guest) {
-    $("sub").textContent = "Interviewer view · Demo workspace";
-    $("guestNavigation").hidden = false;
-    $("overviewPanel").setAttribute("role", "tabpanel");
-    $("overviewPanel").setAttribute("aria-labelledby", "overviewTab");
-    const views = [$("overviewTab"), $("useCasesTab")];
-    function showView(index) {
-      views.forEach((tab, i) => {
-        tab.setAttribute("aria-selected", String(index === i));
-        tab.tabIndex = i === index ? 0 : -1;
-        $(tab.getAttribute("aria-controls")).hidden = i !== index;
-      });
-    }
-    views.forEach((tab, i) => {
-      tab.onclick = () => showView(i);
-      tab.onkeydown = event => {
-        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-        event.preventDefault();
-        const next = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - i;
-        showView(next);
-        views[next].focus();
-      };
-    });
-    $("botName").textContent = "Mariam";
-    $("botBiz").textContent = "Mariam Parvez";
+    const behind = list.flatMap(c => c.flows.filter(f => f.status === "Live" && f.goal && f.rate < f.goal).map(f => Object.assign({ campaign: c.name }, f)));
+    $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length;
+    $("attn").innerHTML = behind.map(f => {
+      const low = f.rate < f.goal * 0.7, ch = C.CHANNELS.find(x => x.id === f.channel) || C.CHANNELS[3];
+      return `<li><a href="flow.html?id=${encodeURIComponent(f.id)}"><span class="ic">${C.icon(f.channel)}</span><span><b>${esc(f.name)}</b><small>${ch.name} · ${esc(f.campaign)}</small></span>
+        <span class="meter${low ? " low" : ""}" role="img" aria-label="${f.rate}% ${f.metric}, goal ${f.goal}%"><i style="width:${f.rate}%"></i><u style="left:${f.goal}%"></u></span>
+        <span class="rate">${f.rate}% ${esc(f.metric)}<small class="muted">Goal ${f.goal}%</small></span>${svg('<path d="m9 6 6 6-6 6"/>').replace("<svg", '<svg class="chev"')}</a></li>`;
+    }).join("");
+    $("attnEmpty").hidden = behind.length > 0; $("attn").hidden = !behind.length;
   }
+  $("newCamp").addEventListener("close", () => {
+    const name = $("campName").value.trim();
+    if ($("newCamp").returnValue === "ok" && name) { C.addCampaign(name); render(); }
+  });
+  render();
 })();
 </script>
 </body>

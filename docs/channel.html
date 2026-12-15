@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Channel · Faheen</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/faheen.css">
+<style>
+  .ch-head { display: flex; gap: var(--s-4); align-items: center; margin-bottom: var(--s-6); flex-wrap: wrap; }
+  .ch-ic { width: 52px; height: 52px; border-radius: var(--r-md); background: var(--bg-surface); border: 1px solid var(--border); display: grid; place-items: center; flex: none; }
+  .ch-ic svg { width: 24px; height: 24px; }
+  .ch-head h1 { font-size: var(--t-2xl); }
+  .ch-head p { color: var(--text-secondary); }
+  .ch-head .btn-row { margin-left: auto; }
+  .ch-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+  @media (max-width: 900px) { .ch-grid { grid-template-columns: minmax(0, 1fr); } }
+  .need { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+  .need li { counter-increment: n; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4) var(--s-5); border-top: 1px solid var(--border); }
+  .need li:first-child { border-top: 0; }
+  .need li::before { content: counter(n); width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--text); display: grid; place-items: center; font: 700 var(--t-xs)/1 var(--font-ui); }
+  .need b { display: block; }
+  .need p { color: var(--text-secondary); font-size: var(--t-sm); }
+  .uses { list-style: none; margin: 0; padding: var(--s-2) var(--s-5) var(--s-5); display: grid; gap: var(--s-2); }
+  .uses li { font-size: var(--t-sm); padding-left: var(--s-4); position: relative; }
+  .uses li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--text-secondary); }
+  .nums { list-style: none; margin: 0; padding: 0; }
+  .nums li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); font-size: var(--t-sm); }
+  .nums b { font-variant-numeric: tabular-nums; font-size: var(--t-md); }
+  .country { display: flex; gap: var(--s-2); padding: 0 var(--s-5) var(--s-4); flex-wrap: wrap; }
+  .country button { border: 1.5px solid var(--border); background: var(--bg-surface); border-radius: var(--r-full); padding: 5px 12px; font: 500 var(--t-sm)/1.2 var(--font-ui); cursor: pointer; color: var(--text); }
+  .country button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--text-inverse); }
+</style>
+</head>
+<body data-page="channel">
+<main class="page">
+  <header class="ch-head">
+    <span class="ch-ic" id="icon"></span>
+    <div><h1 id="title">Channel</h1><p id="desc"></p></div>
+    <div class="btn-row"><span class="badge plain" id="status">Not connected</span><a class="btn" id="useIt" href="flow.html?step=1">Use in a flow</a></div>
+  </header>
+  <div class="ch-grid">
+    <section class="panel" aria-labelledby="needT"><div class="panel-head"><div><h2 id="needT">To connect</h2><p id="needSub">What Faheen needs before it can send</p></div></div><ol class="need" id="need"></ol></section>
+    <div class="stack" style="display:grid;gap:var(--s-4)">
+      <section class="panel" aria-labelledby="usesT"><div class="panel-head"><h2 id="usesT">Good for</h2></div><ul class="uses" id="uses"></ul></section>
+      <section class="panel" aria-labelledby="numT" id="numbers" hidden>
+        <div class="panel-head"><div><h2 id="numT">Available numbers</h2><p>Examples of what a provider offers. Buying opens once a provider is connected.</p></div></div>
+        <div class="country" role="group" aria-label="Country" id="country"></div>
+        <ul class="nums" id="nums"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="assets/shell.js"></script>
+<script src="assets/campaigns.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), C = window.FaheenCampaigns;
+  const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const DATA = {
+    call: { title: "Call", desc: "Automated and masked calls: reminders, OTP by voice, callbacks.", ch: "call",
+      need: [["A voice provider account", "Exotel, Plivo or Twilio. Indian business calls use 140-series (promotional) or 160-series (service) numbers."], ["A phone number", "Rent one from the provider, or use one you already have."], ["Your provider's API key", "Pasted in Settings. Faheen never sees your password."]],
+      uses: ["Payment and appointment reminders", "OTP by voice when SMS fails", "“Call me back” requests from a flow", "Masked calls between a customer and a delivery person"] },
+    whatsapp: { title: "WhatsApp", desc: "Template messages, replies and order updates through the WhatsApp Business Platform.", ch: "whatsapp",
+      need: [["A Meta Business account", "Verified with your business documents."], ["A WhatsApp Business number", "A number not already used on the WhatsApp app."], ["Approved message templates", "Meta approves each template before the first send."]],
+      uses: ["Offers and reminders people actually read", "Order and delivery updates", "Two-way support with your team"] },
+    email: { title: "Email", desc: "Transactional email (OTP, receipts) and campaign email from your own domain.", ch: "email",
+      need: [["Your own domain", "For example hello@yourbrand.com."], ["Sender verification", "Add the SPF, DKIM and DMARC records Faheen gives you to your domain's DNS, so mail doesn't land in spam."], ["An email provider key", "SendGrid, Mailgun, Amazon SES or Zoho."]],
+      uses: ["Receipts, OTP codes and password resets", "Fallback when a WhatsApp or SMS isn't delivered", "Newsletters and launches"] },
+    messaging: { title: "Messaging", desc: "SMS and RCS, with India's DLT rules built in.", ch: "messaging",
+      need: [["DLT registration", "Register your business, sender ID (header) and each message template on a DLT portal (Jio, Airtel, Vi or BSNL). TRAI requires it."], ["An SMS provider", "MSG91, Gupshup, Kaleyra or similar, linked to your DLT entity ID."], ["RCS (optional)", "Google's RCS Business Messaging for rich cards and buttons on Android."]],
+      uses: ["OTP and verification", "Delivery and appointment alerts", "Bulk offers to a list from Excel or Google Sheets"] },
+    rcm: { title: "RCM integration", desc: "Connect your revenue cycle system so flows start from real events, like a bill being due.", ch: "rcm",
+      need: [["Your RCM system's API address", "Ask your RCM vendor for it."], ["An API key with read access", "Faheen reads events; it doesn't change records."], ["Which events start a flow", "For example: bill generated, payment overdue, claim approved."]],
+      uses: ["Bill and payment reminders", "Claim status updates", "Collect payment links by WhatsApp or SMS"] },
+    numbers: { title: "Phone numbers", desc: "Local, toll-free and mobile numbers for calls and messages.", ch: null,
+      need: [["Connect a voice provider", "Under Channels › Call."], ["Pick a country and type", "Local, toll-free or mobile."], ["Assign it to a campaign", "Calls and replies to that number run that campaign's flows."]],
+      uses: ["One number per campaign, so reports stay separate", "A toll-free line for support", "A local number people trust"] },
+  };
+  const c = new URLSearchParams(location.search).get("c");
+  const d = DATA[c] || DATA.messaging;
+  document.title = d.title + " · Faheen";
+  $("icon").innerHTML = d.ch ? C.icon(d.ch) : svg('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>');
+  $("title").textContent = d.title; $("desc").textContent = d.desc;
+  $("need").innerHTML = d.need.map(([t, p]) => `<li><div><b>${t}</b><p>${p}</p></div></li>`).join("");
+  $("uses").innerHTML = d.uses.map(u => `<li>${u}</li>`).join("");
+  if (c === "numbers") {
+    $("useIt").textContent = "Connect a voice provider"; $("useIt").href = "channel.html?c=call";
+    $("numbers").hidden = false;
+    const SETS = { "+91 India": ["+91 80 4718 2290 · Local, Bengaluru", "+91 44 4012 7781 · Local, Chennai", "1800 309 4410 · Toll-free"], "+1 US": ["+1 415 555 0142 · Local, San Francisco", "+1 888 555 0199 · Toll-free"], "+44 UK": ["+44 20 7946 0811 · Local, London", "+44 7700 900461 · Mobile"] };
+    const paint = k => {
+      $("country").innerHTML = Object.keys(SETS).map(x => `<button type="button" aria-pressed="${x === k}">${x}</button>`).join("");
+      $("nums").innerHTML = SETS[k].map(n => { const [num, kind] = n.split(" · "); return `<li><span><b>${num}</b><br><span class="muted">${kind}</span></span><span class="badge plain">Example</span></li>`; }).join("");
+    };
+    $("country").onclick = e => { const b = e.target.closest("button"); if (b) paint(b.textContent); };
+    paint("+91 India");
+  }
+})();
+</script>
+</body>
+</html>

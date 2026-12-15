@@ -1,20 +1,50 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faheen</title><link rel="stylesheet" href="assets/faheen.css"><style>
-body{min-height:100svh;display:grid;place-items:center;margin:0;background:#eaf4f0}
-.entry{max-width:950px;width:calc(100% - 32px);display:grid;grid-template-columns:1fr 1fr;background:white;border-radius:28px;overflow:hidden;border:1px solid #cbdfd7}
-.identity{padding:clamp(28px,6vw,66px);background:#123c32;color:#fff;display:grid;align-content:center;gap:14px}
-.identity img{width:52px}.identity h1{font-size:clamp(38px,6vw,66px);letter-spacing:-.05em}.identity p{color:#d8eee6}
-.access{padding:clamp(24px,5vw,54px);display:grid;align-content:center;gap:18px}.access .btn{width:100%;min-height:48px}.account-actions{display:flex;gap:10px}.account-actions .btn{width:auto;flex:1;white-space:nowrap;padding-inline:10px}.entry-status{min-height:1.5em}
-@media(max-width:650px){.entry{grid-template-columns:1fr}.identity{padding:28px}.identity h1{font-size:44px}}
-</style></head>
-<body><main class="entry"><section class="identity"><img src="assets/logo.svg" alt=""><h1>Faheen</h1><p>AI chat and business communications</p></section>
-<section class="access" aria-labelledby="welcome"><h2 id="welcome">Open Faheen</h2>
-<button class="btn primary" id="google-sign-in" type="button" disabled>Sign in with Google</button>
-<div class="account-actions">
-<a class="btn primary" id="open-dashboard" href="dashboard.html" hidden>Open dashboard</a>
-<button class="btn" id="google-sign-out" type="button" hidden>Sign out</button>
-</div>
-<a class="btn" href="dashboard.html?view=interview&amp;release=website-tabs">If you’re an interviewer, click this</a>
-<p class="muted entry-status" id="account-status" role="status"></p>
-</section></main><script type="module" src="assets/account.js"></script>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign up · Faheen</title>
+<meta name="description" content="Faheen: calls, WhatsApp, email, SMS, an AI chatbot and RCM in one workspace.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/faheen.css">
+<link rel="stylesheet" href="assets/auth.css">
+</head>
+<body class="auth">
+<main class="auth-shell">
+  <section class="auth-form" aria-labelledby="authTitle">
+    <a class="auth-logo" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Faheen</span></a>
+    <div class="auth-body">
+      <h1 id="authTitle">Every customer conversation, one place.</h1>
+      <p class="auth-lede">Calls, WhatsApp, email, SMS and an AI chatbot in one workspace. Build a flow once, and Faheen picks the right channel for each customer.</p>
+      <div class="auth-actions">
+        <button class="btn google" type="button" id="google" disabled>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          <span id="googleLabel">Sign up with Google</span>
+        </button>
+        <a class="btn primary" id="continue" href="dashboard.html" hidden>Open your dashboard</a>
+      </div>
+      <p class="auth-switch" id="switchWrap">Already have an account? <button type="button" class="linkish" id="switch">Sign in</button></p>
+      <p class="auth-status" id="status" role="status"></p>
+      <ul class="auth-points">
+        <li>Free to start. Your AI runs on your own Google Gemini key, so you pay Google directly, with no markup.</li>
+        <li>Import contacts from Excel or a Google Sheet link.</li>
+        <li>India-ready: DLT templates, 140/160-series calling and WhatsApp templates.</li>
+      </ul>
+    </div>
+    <p class="auth-foot">Interviewing Mariam? <a href="dashboard.html?view=interview">Open the demo workspace</a></p>
+  </section>
+
+  <aside class="auth-art" aria-label="What a Faheen flow looks like">
+    <div class="art-card art-root"><span class="art-ch">WhatsApp</span><b>Diwali offer</b><span class="art-msg">20% off till Sunday. Want the code?</span></div>
+    <div class="art-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="art-row">
+      <div class="art-card"><span class="art-when">Wants the offer</span><b>WhatsApp</b><span class="art-msg">Here's DIWALI20</span></div>
+      <div class="art-card"><span class="art-when">Has a question</span><b>Call</b><span class="art-msg">Callback in 1 hour</span></div>
+      <div class="art-card"><span class="art-when">No reply · 24 h</span><b>Email</b><span class="art-msg">Still thinking?</span></div>
+    </div>
+    <p class="art-cap">One flow. Three answers. Faheen sends each customer down the right path.</p>
+  </aside>
+</main>
+<script type="module" src="assets/account.js"></script>
+</body>
+</html>

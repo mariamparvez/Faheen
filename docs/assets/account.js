@@ -1,48 +1,39 @@
+// Sign up / sign in with Google. One account (the owner's) opens the workspace for now.
 import { connectAuth, isGoogle, isOwner } from "./portal-auth.js";
 
-const status = document.getElementById("account-status");
-const signInButton = document.getElementById("google-sign-in");
-const signOutButton = document.getElementById("google-sign-out");
+const $ = id => document.getElementById(id);
+const google = $("google"), status = $("status");
+let mode = new URLSearchParams(location.search).get("mode") === "signin" ? "signin" : "signup";
+const label = () => {
+  $("googleLabel").textContent = mode === "signin" ? "Sign in with Google" : "Sign up with Google";
+  $("switchWrap").firstChild.textContent = mode === "signin" ? "New to Faheen? " : "Already have an account? ";
+  $("switch").textContent = mode === "signin" ? "Create an account" : "Sign in";
+  document.title = (mode === "signin" ? "Sign in" : "Sign up") + " · Faheen";
+};
+$("switch").onclick = () => { mode = mode === "signin" ? "signup" : "signin"; label(); };
+label();
 
-connect().catch(() => { status.textContent = "Google sign-in could not load. Refresh and try again."; });
+const say = (text, err) => { status.textContent = text; status.classList.toggle("err", !!err); };
+const remember = user => { try { localStorage.setItem("faheen:profile", JSON.stringify({ name: user.displayName || "", email: user.email })); } catch {} };
 
-async function connect() {
-  const { auth, sdk } = await connectAuth();
-  const { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } = sdk;
-  const provider = new GoogleAuthProvider();
+connectAuth().then(({ auth, sdk }) => {
+  const provider = new sdk.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-
-  onAuthStateChanged(auth, user => {
-    const signedIn = isGoogle(user);
-    signInButton.disabled = false;
-    signInButton.hidden = signedIn;
-    signOutButton.hidden = !user;
-    document.getElementById("open-dashboard").hidden = !isOwner(user);
-    status.textContent = signedIn ? `Signed in as ${user.email}.` : "Choose the Google Account you want to use.";
+  sdk.onAuthStateChanged(auth, user => {
+    google.disabled = false;
+    const owner = isOwner(user);
+    $("continue").hidden = !owner;
+    if (owner) { remember(user); $("continue").textContent = `Continue as ${(user.displayName || user.email).split(" ")[0]}`; say(`Signed in as ${user.email}.`); }
+    else if (isGoogle(user)) say(`Signed in as ${user.email}. Faheen is invite-only for now — ask Mariam to add this account.`, true);
   });
-
-  signInButton.addEventListener("click", async () => {
-    signInButton.disabled = true;
+  google.onclick = async () => {
+    google.disabled = true; say("Opening Google…");
     try {
-      const result = await signInWithPopup(auth, provider);
-      if (isOwner(result.user)) location.assign("dashboard.html");
+      const { user } = await sdk.signInWithPopup(auth, provider);
+      if (isOwner(user)) { remember(user); location.assign("dashboard.html"); }
     } catch (error) {
-      status.textContent = error.code === "auth/popup-blocked"
-        ? "Allow the Google sign-in popup and try again."
-        : "Google sign-in did not complete. Try again.";
-    } finally {
-      signInButton.disabled = false;
-    }
-  });
-
-  signOutButton.addEventListener("click", async () => {
-    signOutButton.disabled = true;
-    try {
-      await signOut(auth);
-    } catch {
-      status.textContent = "Could not sign out. Try again.";
-    } finally {
-      signOutButton.disabled = false;
-    }
-  });
-}
+      say(error.code === "auth/popup-blocked" ? "Your browser blocked the Google window. Allow pop-ups for this site and try again."
+        : error.code === "auth/popup-closed-by-user" ? "The Google window was closed before signing in." : "Google sign-in didn't finish. Try again.", true);
+    } finally { google.disabled = false; }
+  };
+}).catch(() => say("Google sign-in couldn't load. Check your connection and refresh.", true));

@@ -1,8 +1,9 @@
 // Faheen app shell: sidebar navigation, mobile menu, AI status and shared storage helpers.
 (() => {
-  const guest = document.body.dataset.page === "overview" && new URLSearchParams(location.search).get("view") === "interview";
-  const guestDashboard = "dashboard.html?view=interview&release=website-tabs";
-  const overview = guest ? guestDashboard : "dashboard.html";
+  // Interviewer (guest) view: entered once with ?view=interview, kept for this browser tab, read-only demo data.
+  if (new URLSearchParams(location.search).get("view") === "interview") { try { sessionStorage.setItem("faheen-guest", "1"); } catch {} }
+  const guest = (() => { try { return sessionStorage.getItem("faheen-guest") === "1"; } catch { return false; } })();
+  const overview = "dashboard.html";
   const S = {
     guest,
     get(k, d) { if (guest) return d; try { const v = localStorage.getItem("faheen:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -61,6 +62,13 @@
     sms: '<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8m-8 3h5"/>',
     crm: '<path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
+    flow: '<rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3a3 3 0 0 0 3 3H14"/>',
+    call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+    wa: '<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3 3Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2Z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    plug: '<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v5"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
     ds: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   };
@@ -69,28 +77,35 @@
   const newLeads = S.get("crm", []).filter(r => r.status === "New" && (r.type === "Lead" || r.type === "Order" || r.type === "Booking")).length;
   const key = S.get("key", "");
   const ai = guest ? "Gemini" : key ? (/^sk-ant-/.test(key) ? "Claude" : "Gemini") : "";
-  const mainPage = page === "install" ? "builder" : page;
+  const mainPage = page === "install" || page === "builder" ? "chatbot" : page;
+  const channel = new URLSearchParams(location.search).get("c");
   const link = (href, id, icon, label, extra = "") => `<a href="${href}"${mainPage === id ? ` aria-current="${page === id ? "page" : "true"}"` : ""}>${svg(I[icon])}<span>${label}</span>${extra}</a>`;
 
+  const chan = (c, icon, label) => `<a href="channel.html?c=${c}"${page === "channel" && channel === c ? ' aria-current="page"' : ""}>${svg(I[icon])}<span>${label}</span></a>`;
   const side = document.createElement("aside");
   side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
   side.innerHTML = `
     <a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a>
     <button class="side-search" type="button" aria-keyshortcuts="Control+K Meta+K">Search<kbd>Ctrl K</kbd></button>
     <nav class="side-nav" aria-label="Main">
-      ${link(overview, "overview", "home", "Overview")}
-      ${link("builder.html", "builder", "bot", "Chatbot builder")}
-      ${link("sms.html", "sms", "sms", "SMS workflows")}
-      ${link("crm.html", "crm", "crm", "Customers", newLeads ? `<span class="count" aria-label="${newLeads} new">${newLeads}</span>` : "")}
+      ${link(overview, "overview", "home", "Dashboard")}
+      ${link("flow.html", "flow", "flow", "Campaigns")}
     </nav>
-    <p class="side-label">Workspace</p>
-    <nav class="side-nav" aria-label="Workspace">
-      ${link("settings.html", "settings", "settings", "Settings")}
-      ${link("account.html", "account", "settings", "Account")}
-      <a href="${guestDashboard}">Interviewer view</a>
+    <p class="side-label">Channels</p>
+    <nav class="side-nav" aria-label="Channels">
+      ${["call:call:Call", "whatsapp:wa:WhatsApp", "email:mail:Email", "messaging:sms:Messaging"].map(x => { const [c, icon, label] = x.split(":"); return chan(c, icon, label); }).join("")}
+      ${link("chatbot.html", "chatbot", "bot", "AI chatbot")}
+      ${chan("rcm", "plug", "RCM integration")}
+    </nav>
+    <p class="side-label">Audience</p>
+    <nav class="side-nav" aria-label="Audience">
+      ${link("crm.html", "crm", "crm", "Customers", newLeads ? `<span class="count" aria-label="${newLeads} new">${newLeads}</span>` : "")}
+      ${chan("numbers", "phone", "Phone numbers")}
     </nav>
     <div class="side-foot">
+      <nav class="side-nav" aria-label="Workspace">${link("settings.html", "settings", "settings", "Settings")}</nav>
       <a class="ai-pill${ai ? " on" : ""}" href="settings.html"><i></i>${ai ? `<span><b>${ai}</b> connected</span>` : "<span>AI not connected</span>"}</a>
+      <button class="side-out" type="button" id="signOut">${svg(I.out)}<span>${guest ? "Leave demo" : "Sign out"}</span></button>
     </div>`;
 
 
@@ -99,11 +114,12 @@
   bar.innerHTML = `<button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">${svg(I.menu)}</button><a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a>`;
 
   const main = document.querySelector("main");
-  if (mainPage === "builder") {
+  if (mainPage === "chatbot") {
     const builderNav = document.createElement("nav");
     builderNav.className = "builder-nav";
     builderNav.setAttribute("aria-label", "Chatbot builder");
     builderNav.innerHTML = `
+      <a href="chatbot.html"${page === "chatbot" ? ' aria-current="page"' : ""}>Overview</a>
       <a href="builder.html"${page === "builder" ? ' aria-current="page"' : ""}>Build chatbot</a>
       <a href="install.html"${page === "install" ? ' aria-current="page"' : ""}>Add to website</a>`;
     main.prepend(builderNav);
@@ -123,8 +139,10 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) { close(); btn.focus(); } });
 
   // Quick search (Ctrl+K or /): customers, orders and pages in one ranked list.
-  const PAGES = [["Overview", overview], ["Chatbot builder", "builder.html"], ["Add chatbot to website", "install.html"], ["SMS workflows", "sms.html"],
-    ["Customers", "crm.html?view=table&type=All"], ["Settings", "settings.html"], ["Account", "account.html"]]
+  const PAGES = [["Dashboard", overview], ["Campaigns", "flow.html"], ["New flow", "flow.html?step=1"], ["AI chatbot", "chatbot.html"], ["Chatbot builder", "builder.html"],
+    ["Add chatbot to website", "install.html"], ["Call", "channel.html?c=call"], ["WhatsApp", "channel.html?c=whatsapp"], ["Email", "channel.html?c=email"],
+    ["Messaging · SMS and RCS", "channel.html?c=messaging"], ["RCM integration", "channel.html?c=rcm"], ["Phone numbers", "channel.html?c=numbers"],
+    ["Customers", "crm.html?view=table&type=All"], ["Settings", "settings.html"], ["Sign out", "signed-out.html"]]
     .map(([name, href]) => ({ id: "P" + href, name, href, kind: "Page" }));
   let qs = null;
   const SHELL_SRC = document.currentScript && document.currentScript.src;
@@ -170,6 +188,12 @@
 
   // Cache: keeps the app shell fast and usable offline (see sw.js).
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(new URL("../sw.js", SHELL_SRC).href).catch(() => {});
+  // Sign out: Google sign-out (or leaving the demo), then the signed-out page.
+  side.querySelector("#signOut").onclick = async () => {
+    try { sessionStorage.removeItem("faheen-guest"); } catch {}
+    if (!guest) { try { const { connectAuth } = await import("./portal-auth.js"); const { auth, sdk } = await connectAuth(); await sdk.signOut(auth); } catch {} }
+    location.assign("signed-out.html");
+  };
   if (guest) return;
   app.hidden = true;
   const authStatus = document.createElement("p");
@@ -180,7 +204,7 @@
   import("./portal-auth.js").then(async ({ connectAuth, isOwner }) => {
     const { auth, sdk } = await connectAuth();
     sdk.onAuthStateChanged(auth, user => {
-      if (!isOwner(user)) return location.replace("account.html");
+      if (!isOwner(user)) return location.replace("index.html");
       app.hidden = false;
       authStatus.remove();
     }, () => { authStatus.textContent = "Google sign-in is unavailable. Refresh to try again."; });
