@@ -35,7 +35,8 @@
   .details { max-width: 640px; }
 
   /* Canvas */
-  .canvas { position: relative; flex: 1; min-height: 560px; height: calc(100vh - 62px); overflow: hidden; background-color: var(--bg-surface); background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 20px 20px; cursor: grab; touch-action: none; }
+  body[data-page="flow"] main:has(#step2:not([hidden])) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  .canvas { position: relative; flex: 1; min-height: 320px; height: auto; overflow: hidden; background-color: var(--bg-surface); background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 20px 20px; cursor: grab; touch-action: none; }
   .canvas.panning { cursor: grabbing; }
   .canvas.commenting, .canvas.commenting .fnode { cursor: crosshair; }
   .canvas-title { position: absolute; top: 16px; left: 16px; z-index: 5; font-size: var(--t-sm); font-weight: 600; background: var(--bg-surface); padding: 2px 4px; }
@@ -74,11 +75,11 @@
   .cmt b { font-size: var(--t-xs); display: block; margin-bottom: 6px; }
   .cmt textarea { min-height: 48px; background: var(--bg-surface); }
   .cmt .row { margin-top: 6px; justify-content: flex-end; }
-  .zoom { position: absolute; right: 232px; bottom: 16px; height: 40px; align-items: stretch; z-index: 5; display: flex; border: 1.5px solid var(--text); border-radius: 8px; background: var(--bg-surface); overflow: hidden; }
+  .zoom { position: absolute; right: 240px; bottom: 24px; height: 40px; align-items: stretch; z-index: 5; display: flex; border: 1.5px solid var(--text); border-radius: 8px; background: var(--bg-surface); overflow: hidden; }
   .zoom button { border: 0; background: none; height: 100%; min-width: 32px; padding: 0 8px; font: 600 var(--t-sm)/1 var(--font-ui); cursor: pointer; color: var(--text); }
   .zoom button + button { border-left: 1.5px solid var(--border); }
   .zoom button:hover { background: var(--bg-hover); }
-  .canvas-next { position: absolute; right: 16px; bottom: 16px; z-index: 6; }
+  .canvas-next { position: absolute; right: 24px; bottom: 24px; z-index: 6; }
   .step-next { display: flex; justify-content: space-between; margin-top: 24px; }
   .hint { position: absolute; left: 16px; bottom: 16px; z-index: 5; font-size: var(--t-xs); color: var(--text-secondary); background: var(--bg-surface); padding: 2px 4px; }
 
