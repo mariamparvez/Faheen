@@ -30,7 +30,7 @@ connectAuth().then(({ auth, sdk }) => {
     google.disabled = true; say("Opening Google…");
     try {
       const { user } = await sdk.signInWithPopup(auth, provider);
-      if (isOwner(user)) { remember(user); location.assign("dashboard.html"); }
+      if (isOwner(user)) { remember(user); location.assign(localStorage.getItem("faheen:workspace") ? "dashboard.html" : "onboarding.html"); }
     } catch (error) {
       say(error.code === "auth/popup-blocked" ? "Your browser blocked the Google window. Allow pop-ups for this site and try again."
         : error.code === "auth/popup-closed-by-user" ? "The Google window was closed before signing in." : "Google sign-in didn't finish. Try again.", true);

@@ -7,6 +7,7 @@ AI chatbots for businesses: reads the business website, answers customers, takes
 Everything lives in `docs/` and is served by GitHub Pages. No build step.
 
 - `docs/index.html` · Sign up / sign in with Google
+- `docs/onboarding.html` · First-time setup: workspace name, goals (become campaigns), first channel
 - `docs/signed-out.html` · Shown after signing out
 - `docs/dashboard.html` · Campaigns, reach by channel, needs attention
 - `docs/files.html` · All files: every flow across campaigns, filters, new file by channel, edit and delete (no sidebar)

@@ -33,7 +33,7 @@
     save(list) { S.set("campaigns", list.map(c => Object.assign({}, c, { sample: undefined }))); },
     // Turning sample data into the user's own the first time they change anything.
     mine() { return real() || [{ name: "Marketing", flows: [], reach: {} }, { name: "Customer support", flows: [], reach: {} }]; },
-    addCampaign(name) { const list = C.mine(); if (!list.some(c => c.name.toLowerCase() === name.toLowerCase())) list.push({ name, flows: [], reach: {} }); C.save(list); return list; },
+    addCampaign(name) { const list = real() || []; if (!list.some(c => c.name.toLowerCase() === name.toLowerCase())) list.push({ name, flows: [], reach: {} }); C.save(list); return list; },
     saveFlow(flow) {
       if (!flow.createdAt) flow.createdAt = Date.now();
       flow.updatedAt = Date.now();
