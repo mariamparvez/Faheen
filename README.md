@@ -13,6 +13,7 @@ Everything lives in `docs/` and is served by GitHub Pages. No build step.
 - `docs/channel.html` · Call, WhatsApp, Email, Messaging, RCM and Phone numbers (`?c=`)
 - `docs/chatbot.html` · AI chatbot overview; `builder.html` builds it, `install.html` adds it to a website
 - `docs/crm.html` · Customers
+- `docs/case-study/` · Interactive case study (Faheen Paper design system: Be Vietnam Pro + Caveat)
 - `docs/settings.html` · AI key, credits, backups
 - `docs/assets/faheen.css` · The design system (one stylesheet for every page)
 - `docs/assets/shell.js` · Sidebar and shared storage
