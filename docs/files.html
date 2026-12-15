@@ -48,6 +48,7 @@
   .act:hover { border-color: var(--text); }
   .act.del { color: var(--danger-text); border-color: var(--danger-wash); }
   .act.del:hover { border-color: var(--danger); }
+  .grid > li:has(> .new-file) { display: grid; align-self: stretch; }
   .new-file { border: 1.5px dashed var(--border-strong); border-radius: 8px; min-height: 208px; display: grid; place-content: center; justify-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 600; }
   .new-file:hover { border-color: var(--text); background: var(--bg-surface); }
   .new-file small { color: var(--text-secondary); font-weight: 400; font-size: var(--t-sm); }
