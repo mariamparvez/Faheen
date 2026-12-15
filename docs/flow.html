@@ -23,7 +23,10 @@
   .arrows a.done::before { background: var(--accent-wash); } .arrows a.done { color: var(--accent-text); background: var(--accent); }
   .arrows a[aria-current="step"] { color: var(--on-accent); font-weight: 650; background: var(--accent); }
   .arrows a[aria-current="step"]::before { background: var(--accent); }
-  .arrows a:hover::before { background: var(--bg-hover); } .arrows a[aria-current="step"]:hover::before { background: var(--accent); }
+  .arrows a.later { color: var(--text-placeholder); cursor: not-allowed; }
+  .arrows a.done { cursor: pointer; }
+  .arrows a.done:hover::before { background: var(--accent-wash-border); }
+  .arrows a.later:hover::before { background: var(--bg-surface); } .arrows a[aria-current="step"]:hover::before { background: var(--accent); }
   .top-acts { display: flex; gap: 8px; justify-content: flex-end; }
   .top-acts .btn i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-block; }
   .top-acts .btn[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent-text); }
@@ -240,13 +243,16 @@
   function go(n) {
     step = n;
     STEPS.forEach((_, i) => { $("step" + (i + 1)).hidden = i + 1 !== n; });
-    $("stepNav").innerHTML = STEPS.map((t, i) => `<li><a href="?step=${i + 1}" data-step="${i + 1}" class="${i + 1 < n ? "done" : ""}"${i + 1 === n ? ' aria-current="step"' : ""}>${i + 1} ${t}</a></li>`).join("");
+    // Going back to an earlier step is a click on the bar; going forward only happens through the Continue buttons.
+    $("stepNav").innerHTML = STEPS.map((t, i) => i + 1 < n ? `<li><a href="?step=${i + 1}" data-step="${i + 1}" class="done">${i + 1} ${t}</a></li>`
+      : `<li><a aria-disabled="true"${i + 1 === n ? ' aria-current="step"' : ' class="later"'}>${i + 1} ${t}</a></li>`).join("");
+    $("commentBtn").hidden = n !== 2;
     history.replaceState(null, "", `?step=${n}${flow.id ? "&id=" + flow.id : ""}`);
     ({ 1: details, 2: canvas, 3: audience, 4: review })[n]();
     crumbs();
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if (b) go(+b.dataset.goto); });
-  $("stepNav").onclick = e => { const a = e.target.closest("a[data-step]"); if (a) { e.preventDefault(); go(+a.dataset.step); } };
+  $("stepNav").onclick = e => { const a = e.target.closest("a[data-step]"); if (a && +a.dataset.step < step) { e.preventDefault(); go(+a.dataset.step); } };
   const crumbs = () => { $("crumbCamp").textContent = flow.campaign; $("crumbCamp").href = "files.html?campaign=" + encodeURIComponent(flow.campaign); $("crumbFlow").textContent = flow.name || "New flow"; document.title = (flow.name || "New flow") + " · Faheen"; };
   $("shareBtn").onclick = async () => {
     draft();
@@ -397,7 +403,7 @@
     if (e.target.matches("[data-cmttext]")) { n.comment.text = e.target.value; draft(); }
   });
   function toggleComment(on) { commenting = on; $("commentBtn").setAttribute("aria-pressed", String(on)); $("canvas").classList.toggle("commenting", on); $("hint").textContent = on ? "Click a step to leave a comment on it" : "Click a dot under a step to add the next one · drag a step by its name · drag the background to move around"; }
-  $("commentBtn").onclick = () => { if (step !== 2) go(2); toggleComment(!commenting); };
+  $("commentBtn").onclick = () => toggleComment(!commenting);
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && commenting) toggleComment(false);
     if (step === 2 && (e.key === "Delete" || e.key === "Backspace") && selected && !e.target.closest("input, textarea, select")) { const f = find(flow.root, selected); if (f && f.parent) { f.parent.kids = f.parent.kids.filter(k => k.node.id !== selected); selected = f.parent.id; draft(); canvas(); } }
