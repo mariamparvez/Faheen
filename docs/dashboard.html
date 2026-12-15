@@ -40,6 +40,11 @@
   .camp-name a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .camp-name a:focus-visible { outline: none; } .panel.camp:has(.camp-name a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .camp .new-file { position: relative; z-index: 2; flex: none; }
+  .camp { justify-content: space-between; gap: 8px; }
+  .camp-cta { display: flex; justify-content: flex-end; }
+  /* Calls to action sit at the bottom of their card, right-aligned, everywhere */
+  .panel-cta { display: flex; justify-content: flex-end; padding: 8px 16px 12px; border-top: 1px solid var(--border); margin-top: auto; }
+  .buy { justify-content: space-between; } .buy .btn { align-self: flex-end; }
   .camp-name p b { color: var(--text); font-variant-numeric: tabular-nums; }
   .camp-name p, .camp-name h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kebab { z-index: 5; }
@@ -153,8 +158,9 @@
       <a class="btn" href="channel.html?c=numbers">Browse numbers</a>
     </section>
     <section class="panel" aria-labelledby="attnTitle">
-      <div class="panel-head"><div><h2 id="attnTitle">Needs attention <span class="count-dot" id="attnCount"></span></h2><p>Flows running below their goal</p></div><a class="btn sm quiet" href="files.html">View all ›</a></div>
+      <div class="panel-head"><div><h2 id="attnTitle">Needs attention <span class="count-dot" id="attnCount"></span></h2><p>Flows running below their goal</p></div></div>
       <ul class="attn" id="attn"></ul>
+      <div class="panel-cta"><a class="btn sm" href="files.html">View all ›</a></div>
       <div class="empty" id="attnEmpty" hidden><b>Everything is on track</b>Flows that fall below their goal show up here.</div>
     </section>
   </div>
@@ -236,9 +242,9 @@
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
       return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
         <div class="camp-name"><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"}${live ? ` · ${live} live` : ""} · <b>${k(reached)}</b> reached</p></div>
-        <a class="btn sm new-file" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a>
         <div class="kebab"><button type="button" class="kebab-btn" aria-label="More for ${esc(c.name)}" aria-haspopup="true" aria-expanded="false" data-kebab="${esc(c.name)}">⋯</button>
-          <div class="kebab-menu" hidden><a href="files.html?campaign=${encodeURIComponent(c.name)}">Open files</a><button type="button" data-rename="${esc(c.name)}">Rename</button><button type="button" data-delcamp="${esc(c.name)}" class="danger-txt">Delete campaign</button></div></div></div></article>`;
+          <div class="kebab-menu" hidden><a href="files.html?campaign=${encodeURIComponent(c.name)}">Open files</a><button type="button" data-rename="${esc(c.name)}">Rename</button><button type="button" data-delcamp="${esc(c.name)}" class="danger-txt">Delete campaign</button></div></div></div>
+        <div class="camp-cta"><a class="btn sm new-file" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a></div></article>`;
     }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b></button>`;
     $("addCamp").onclick = () => { pendingCamp = null; $("campName").value = ""; $("newCampTitle").textContent = "Create a campaign"; $("campOk").textContent = "Create campaign"; $("newCamp").showModal(); };
 

@@ -13,6 +13,7 @@
   .ch-head h1 { font-size: var(--t-2xl); }
   .ch-head p { color: var(--text-secondary); }
   .ch-head .btn-row { margin-left: auto; }
+  .panel-cta { display: flex; justify-content: flex-end; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
   .ch-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
   @media (max-width: 900px) { .ch-grid { grid-template-columns: minmax(0, 1fr); } }
   .need { list-style: none; margin: 0; padding: 0; counter-reset: n; }
@@ -37,10 +38,10 @@
   <header class="ch-head">
     <span class="ch-ic" id="icon"></span>
     <div><h1 id="title">Channel</h1><p id="desc"></p></div>
-    <div class="btn-row"><span class="badge plain" id="status">Not connected</span><a class="btn" id="useIt" href="flow.html?step=1">Use in a flow</a></div>
+    <div class="btn-row"><span class="badge plain" id="status">Not connected</span></div>
   </header>
   <div class="ch-grid">
-    <section class="panel" aria-labelledby="needT"><div class="panel-head"><div><h2 id="needT">To connect</h2><p id="needSub">What Faheen needs before it can send</p></div></div><ol class="need" id="need"></ol></section>
+    <section class="panel" aria-labelledby="needT"><div class="panel-head"><div><h2 id="needT">To connect</h2><p id="needSub">What Faheen needs before it can send</p></div></div><ol class="need" id="need"></ol><div class="panel-cta"><a class="btn primary" id="useIt" href="flow.html?step=1">Use in a flow</a></div></section>
     <div class="stack" style="display:grid;gap:var(--s-4)">
       <section class="panel" aria-labelledby="usesT"><div class="panel-head"><h2 id="usesT">Good for</h2></div><ul class="uses" id="uses"></ul></section>
       <section class="panel" aria-labelledby="numT" id="numbers" hidden>
