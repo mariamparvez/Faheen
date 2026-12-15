@@ -139,8 +139,8 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn.strong { background: var(--text); border-color: var(--text); color: var(--text-inverse); }
-.btn.strong:hover { background: var(--neutral-800); border-color: var(--neutral-800); }
+.btn.strong { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.strong:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: var(--white); }
 .btn.danger:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
 .btn.wa { background: var(--whatsapp); border-color: var(--whatsapp); color: var(--on-whatsapp); }

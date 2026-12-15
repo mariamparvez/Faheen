@@ -16,8 +16,8 @@
   .ob-steps li + li::before { content: ""; width: 24px; height: 1.5px; background: var(--border-strong); }
   .ob-steps b { width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--border-strong); display: grid; place-items: center; font-size: var(--t-xs); }
   .ob-steps [aria-current] { color: var(--text); font-weight: 600; }
-  .ob-steps [aria-current] b { border-color: var(--text); background: var(--text); color: var(--text-inverse); }
-  .ob-steps .done b { border-color: var(--text); }
+  .ob-steps [aria-current] b { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .ob-steps .done b { border-color: var(--accent); color: var(--accent-text); }
   @media (max-width: 700px) { .ob-steps span { display: none; } .ob-top { padding: 16px; } }
   .ob { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
   .ob h1 { font-size: var(--t-3xl); line-height: 1.05; margin-bottom: 8px; }
@@ -25,8 +25,8 @@
   .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
   .choice { position: relative; text-align: left; border: 1.5px solid var(--border-strong); border-radius: 8px; background: var(--bg-surface); padding: 24px; cursor: pointer; font: inherit; color: inherit; display: grid; gap: 8px; }
   .choice:hover { border-color: var(--text); }
-  .choice[aria-pressed="true"], .choice[aria-checked="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
-  .choice[aria-pressed="true"]::after, .choice[aria-checked="true"]::after { content: "✓"; position: absolute; top: 16px; right: 16px; width: 24px; height: 24px; border-radius: 8px; background: var(--text); color: var(--text-inverse); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .choice[aria-pressed="true"], .choice[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-wash); }
+  .choice[aria-pressed="true"]::after, .choice[aria-checked="true"]::after { content: "✓"; position: absolute; top: 16px; right: 16px; width: 24px; height: 24px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
   .choice .ic { width: 40px; height: 40px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; }
   .choice .ic svg { width: 20px; height: 20px; }
   .choice b { font-size: var(--t-md); }
