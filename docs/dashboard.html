@@ -71,7 +71,11 @@
   .legend button i { width: 10px; height: 10px; border-radius: 50%; }
   .legend button[aria-pressed="false"] { color: var(--text-placeholder); text-decoration: line-through; }
   .legend button[aria-pressed="false"] i { background: var(--border) !important; }
-  .chart { position: relative; height: 200px; padding: 0 12px 8px; flex: 1; min-height: 0; }
+  .chart { position: relative; height: 200px; padding: 0 12px 8px; flex: 1; min-height: 0; overflow: hidden; }
+  .grid2 .panel-head { flex-wrap: nowrap; align-items: center; }
+  .grid2 .panel-head h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grid2 .panel-head > div { min-width: 0; }
+  .grid2 .range { flex: none; }
   .chart svg { display: block; overflow: visible; }
   .chart text { font: 11px var(--font-ui); fill: var(--text-secondary); }
   .chart .gl { stroke: var(--border); }
@@ -96,6 +100,7 @@
     .buy { padding: 16px; gap: 8px; }
     .chart { height: auto; }
   }
+  @media (min-width: 901px) and (max-height: 640px) { .buy .chips { display: none; } }
   /* Short screens: tighten so everything still fits without scrolling */
   @media (min-width: 901px) and (max-height: 780px) {
     body[data-page="overview"] .page { padding-top: 16px; padding-bottom: 16px; }
@@ -106,7 +111,7 @@
     .new-camp { padding: 8px; gap: 4px; } .new-camp span { display: none; }
     .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 10px; padding-bottom: 4px; }
     .grid2 .panel-head p, .grid-bottom .panel-head p { display: none; }
-    .buy > p { display: none; } .attn li a { padding-top: 8px; padding-bottom: 8px; }
+    .buy > p { display: none; } .buy .camp-top p { display: none; } .attn li a { padding-top: 8px; padding-bottom: 8px; }
   }
   dialog form { display: grid; gap: var(--s-3); padding: var(--s-6); }
   dialog .field { margin: 0; }
@@ -167,7 +172,7 @@
   const hidden = new Set(), MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const series = (c, ch) => { const end = (c.reach || {})[ch] || 0, seed = ch.length * 7 + c.name.length; return MONTHS.map((_, m) => m === 5 ? end : Math.round(end * (0.5 + m * 0.09 + Math.sin(seed + m * 1.7) * 0.06))); };
   function drawLines(box, c, n) {
-    const W = Math.max(320, box.clientWidth - 24 || 520), H = Math.max(72, (box.clientHeight || 200) - 8), L = 40, B = 24, T = 8, R = 12;
+    const W = Math.max(240, (box.clientWidth || 520) - 24), H = Math.max(64, (box.clientHeight || 200) - 8), L = 40, B = 24, T = 8, R = 12;
     const months = MONTHS.slice(6 - n), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
     const data = chans.map(ch => ({ ch, v: series(c, ch.id).slice(6 - n) }));
     const max = Math.max(1, ...data.flatMap(d => d.v)), mag = Math.pow(10, Math.floor(Math.log10(max))), step = mag * (max / mag > 5 ? 2 : max / mag > 2 ? 1 : .5), top0 = Math.ceil(max / step) * step, step2 = (top0 / step) > (H - 32) / 28 ? step * 2 : step, top = Math.ceil(max / step2) * step2;
@@ -195,7 +200,6 @@
   document.addEventListener("click", e => { if (!e.target.closest(".me")) { $("meMenu").hidden = true; $("meBtn").setAttribute("aria-expanded", "false"); } });
   $("meOut").onclick = e => { e.preventDefault(); const b = document.getElementById("signOut"); if (b) b.click(); else location.assign("signed-out.html"); };
 
-  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
   function render() {
     const list = C.all(), sample = C.isSample();
     $("sampleNote").hidden = !sample;
@@ -211,7 +215,9 @@
       <select class="range" data-range="${i}" aria-label="Time range"><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>
       <div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.name}</button>`).join("")}</div>
       <div class="chart" data-chart="${i}"></div></section>`).join("");
-    requestAnimationFrame(() => list.slice(0, 2).forEach((c, i) => drawLines($("reach").querySelector(`[data-chart="${i}"]`), c, 6)));
+    // Redraw each chart whenever its box changes size, so it always fits its panel exactly.
+    list.slice(0, 2).forEach((c, i) => { const box = $("reach").querySelector(`[data-chart="${i}"]`); let last = "";
+      new ResizeObserver(() => { const k2 = box.clientWidth + "x" + box.clientHeight; if (k2 === last) return; last = k2; const rs = $("reach").querySelector(`[data-range="${i}"]`); drawLines(box, c, rs ? +rs.value : 6); }).observe(box); });
     const behind = list.flatMap(c => c.flows.filter(f => f.status === "Live" && f.goal && f.rate < f.goal).map(f => Object.assign({ campaign: c.name }, f)));
     $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length;
     $("attn").innerHTML = behind.map(f => {
