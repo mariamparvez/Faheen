@@ -125,15 +125,21 @@
   @media (max-width: 1100px) { .tools { bottom: 88px; } }
   /* Audience — matches the Audience design */
   body[data-page="flow"] main:has(#step3:not([hidden])) { background: var(--bg-page); }
-  body[data-page="flow"] .step.aud { padding: 40px 40px 32px; background: var(--bg-page); }
-  .aud-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
-  .aud-head h1 { font: 800 var(--t-2xl)/1.15 var(--font-display); letter-spacing: -.01em; margin: 0 0 8px; }
+  body[data-page="flow"] .step.aud { padding: 24px 32px 20px; background: var(--bg-page); }
+  /* Audience fits one screen: the list scrolls inside the table, header row stays put */
+  body[data-page="flow"] main:has(#step3:not([hidden])) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  #step3 { min-height: 0; }
+  .aud-table { flex: 1; min-height: 160px; display: flex; flex-direction: column; }
+  .aud-scroll { flex: 1; min-height: 0; overflow: auto; }
+  .aud-table thead th { position: sticky; top: 0; z-index: 2; }
+  .aud-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .aud-head h1 { font: 800 var(--t-2xl)/1.15 var(--font-display); letter-spacing: -.01em; margin: 0 0 4px; }
   .aud-head p { margin: 0; color: var(--text-secondary); font-size: var(--t-md); }
   .aud-tools { display: flex; gap: 12px; align-items: center; }
   .aud-search { position: relative; }
   .aud-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-secondary); pointer-events: none; }
-  .aud-search input { width: 420px; max-width: 60vw; height: 52px; padding-left: 46px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: var(--t-md); background: var(--bg-surface); }
-  .btn.dl { height: 52px; border: 1px solid var(--accent); color: var(--accent-text); background: var(--bg-surface); font-size: var(--t-md); padding: 0 20px; }
+  .aud-search input { width: 380px; max-width: 60vw; height: 44px; padding-left: 46px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: var(--t-md); background: var(--bg-surface); }
+  .btn.dl { height: 44px; border: 1px solid var(--accent); color: var(--accent-text); background: var(--bg-surface); font-size: var(--t-md); padding: 0 20px; }
   .btn.dl:hover { background: var(--accent-wash); }
   .btn.dl svg { width: 18px; height: 18px; }
   .menu { position: relative; }
@@ -145,19 +151,19 @@
   .menu-list hr { border: 0; border-top: 1px solid var(--border); margin: 6px 4px; }
   .aud-table { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .aud-table table { width: 100%; border-collapse: collapse; font-size: var(--t-md); }
-  .aud-table th { text-align: left; font: 500 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); padding: 20px 16px; border-bottom: 1px solid var(--border); background: var(--bg-surface); }
-  .aud-table th:first-child, .aud-table td:first-child { padding-left: 30px; width: 56px; }
+  .aud-table th { text-align: left; font: 500 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--bg-surface); }
+  .aud-table th:first-child, .aud-table td:first-child { padding-left: 24px; width: 48px; }
   .aud-table th button { border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .aud-table th button svg { width: 14px; height: 14px; }
-  .aud-table td { padding: 16px; border-bottom: 1px solid var(--border); color: var(--text-secondary); height: 74px; }
+  .aud-table td { padding: 8px 16px; border-bottom: 1px solid var(--border); color: var(--text-secondary); height: 52px; font-size: var(--t-sm); }
   .aud-table td.nm { color: var(--text); }
   .aud-table tr.sel td { background: var(--accent-wash); }
-  .aud-table input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; margin: 0; vertical-align: middle; }
-  .aud-table .av { width: 42px; height: 42px; border-radius: 50%; color: var(--white); display: inline-grid; place-items: center; font: 600 var(--t-sm)/1 var(--font-ui); margin-right: 12px; vertical-align: middle; }
-  .icon-btn { border: 0; background: none; width: 40px; height: 40px; border-radius: 8px; display: inline-grid; place-items: center; cursor: pointer; color: var(--text); padding: 0; }
+  .aud-table input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; margin: 0; vertical-align: middle; }
+  .aud-table .av { width: 32px; height: 32px; border-radius: 50%; color: var(--white); display: inline-grid; place-items: center; font: 600 12px/1 var(--font-ui); margin-right: 10px; vertical-align: middle; }
+  .icon-btn { border: 0; background: none; width: 34px; height: 34px; border-radius: 8px; display: inline-grid; place-items: center; cursor: pointer; color: var(--text); padding: 0; }
   .icon-btn:hover { background: var(--bg-sunken); } .icon-btn.del { color: var(--danger); } .icon-btn.del:hover { background: var(--danger-wash); }
-  .icon-btn svg { width: 20px; height: 20px; }
-  .aud-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 20px 30px; }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .aud-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 24px; border-top: 1px solid var(--border); flex: none; }
   .aud-foot .left { display: flex; align-items: center; gap: 20px; }
   .aud-foot b { font-weight: 600; }
   .btn.wash { background: var(--accent-wash); color: var(--accent-text); border-color: transparent; font-size: var(--t-md); }
@@ -165,17 +171,17 @@
   .btn.wash svg { width: 16px; height: 16px; }
   .aud-foot .right { display: flex; align-items: center; gap: 24px; color: var(--text-secondary); font-size: var(--t-sm); }
   .pager { display: flex; gap: 8px; align-items: center; }
-  .pager button, .pager span { min-width: 44px; height: 44px; border: 0; background: none; border-radius: 8px; font: 500 var(--t-md)/1 var(--font-ui); cursor: pointer; color: var(--text-secondary); display: grid; place-items: center; padding: 0 6px; }
+  .pager button, .pager span { min-width: 36px; height: 36px; border: 0; background: none; border-radius: 8px; font: 500 var(--t-md)/1 var(--font-ui); cursor: pointer; color: var(--text-secondary); display: grid; place-items: center; padding: 0 6px; }
   .pager span { cursor: default; }
   .pager .arr { border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text); }
   .pager button[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
   .pager button:disabled { color: var(--text-placeholder); cursor: default; }
   .pager button svg { width: 18px; height: 18px; }
-  .aud-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 32px; flex-wrap: wrap; }
+  .aud-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; flex: none; }
   .aud-note { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: var(--t-md); margin: 0; }
   .aud-note svg { width: 20px; height: 20px; }
   .aud-bottom .acts { display: flex; gap: 12px; }
-  .aud-bottom .btn { height: 52px; padding: 0 22px; font-size: var(--t-md); }
+  .aud-bottom .btn { height: 44px; padding: 0 20px; font-size: var(--t-md); }
   .aud-bottom .btn svg { width: 18px; height: 18px; }
   /* Selected contacts dialog */
   dialog.selDlg { width: min(790px, 94vw); padding: 0; border: 0; border-radius: 8px; }
@@ -265,10 +271,10 @@
       </div>
     </div>
     <div class="aud-table">
-      <table>
+      <div class="aud-scroll" id="audScroll"><table>
         <thead><tr><th><input type="checkbox" id="allOnPage" aria-label="Select everyone on this page"></th><th>Name</th><th>Email</th><th>Phone number</th><th><button type="button" id="sortLast" aria-label="Sort by last active">Last active<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></th><th style="width:140px">Actions</th></tr></thead>
         <tbody id="audRows"></tbody>
-      </table>
+      </table></div>
       <div class="aud-foot"><div class="left"><b id="selCount">0 selected</b><button class="btn wash" type="button" id="viewList">View list <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="right"><span id="showing"></span><nav class="pager" aria-label="Pages" id="pager"></nav></div></div>
     </div>
     <div class="aud-bottom"><p class="aud-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg>Contacts who opted out of WhatsApp or SMS are skipped for those channels.</p><div class="acts"><button class="btn" type="button" data-goto="2">Back</button><button class="btn primary" type="button" data-goto="4">Next: review &amp; launch <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
@@ -564,7 +570,7 @@
     return (mine.length ? mine : SAMPLE).filter(c => edits[c.id] !== null).map(c => Object.assign({}, c, edits[c.id] || {}));
   };
   let page = 1, shown = [], onlySel = false, editing = null;
-  const PER = 10, sel = new Set(flow.audience || []);
+  const PER = 50, sel = new Set(flow.audience || []);
   let sortDesc = true;
   if (!sel.size && !(flow.audience || []).length && !S.get("contacts", []).length && !S.get("crm", []).length) [0, 1, 3, 4, 6, 7].concat(Array.from({ length: 14 }, (_, i) => 12 + i * 3)).forEach(i => sel.add("c" + i));
   const AVC = ["var(--teal-700)", "var(--neutral-800)", "var(--teal-800)", "var(--neutral-700)", "var(--teal-600)", "var(--teal-950)", "var(--neutral-600)", "var(--neutral-900)"];
@@ -618,7 +624,7 @@
   };
   $("editDlg").addEventListener("close", () => { if ($("editDlg").returnValue === "ok" && editing) { const edits = S.get("contactEdits", {}); edits[editing.id] = { name: $("eName").value.trim() || editing.name, email: $("eEmail").value.trim(), phone: $("ePhone").value.trim() }; S.set("contactEdits", edits); audience(); } editing = null; });
   $("allOnPage").onchange = e => { shown.slice((page - 1) * PER, page * PER).forEach(c => e.target.checked ? sel.add(c.id) : sel.delete(c.id)); saveSel(); audience(); };
-  $("pager").onclick = e => { const b = e.target.closest("button[data-page]"); if (b && !b.disabled) { page = +b.dataset.page; audience(); } };
+  $("pager").onclick = e => { const b = e.target.closest("button[data-page]"); if (b && !b.disabled) { page = +b.dataset.page; audience(); $("audScroll").scrollTop = 0; } };
   $("audSearch").oninput = () => { page = 1; audience(); };
   $("dlBtn").onclick = () => { const open = $("dlMenu").hidden; $("dlMenu").hidden = !open; $("dlBtn").setAttribute("aria-expanded", String(open)); };
   document.addEventListener("click", e => { if (!e.target.closest(".menu")) { $("dlMenu").hidden = true; $("dlBtn").setAttribute("aria-expanded", "false"); } });
