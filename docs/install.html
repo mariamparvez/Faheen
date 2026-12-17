@@ -13,7 +13,7 @@
   .opt-group:first-child { border-top: 0; }
   .opt-group > h2 { font-size: var(--t-md); margin-bottom: var(--s-1); }
   .opt-group > p { color: var(--text-secondary); font-size: var(--t-sm); margin-bottom: var(--s-3); }
-  .launcher-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .launcher-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   @media (max-width: 520px) { .launcher-opts { grid-template-columns: 1fr; } }
   .lopt { position: relative; margin: 0; cursor: pointer; }
   .lopt input { position: absolute; opacity: 0; pointer-events: none; }
@@ -23,6 +23,10 @@
   .lopt input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .lopt .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--on); }
   .lopt .dot svg { width: 28px; height: 28px; }
+  .logo-up { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); flex-wrap: wrap; }
+  .hint.error { color: var(--danger-text); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .logo-up label.btn:has(+ input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .lopt .dot.none { background: var(--bg-sunken); color: var(--text-secondary); border: 1.5px dashed var(--border-strong); }
   .lopt .dot img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .code-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); flex-wrap: wrap; }
@@ -64,16 +68,18 @@
           <div class="launcher-opts" role="radiogroup" aria-label="Chat button">
             <label class="lopt"><input type="radio" name="launcher" value="faheen"><span><i class="dot" id="faDot"></i>Faheen icon<small>The ف chat bubble</small></span></label>
             <label class="lopt"><input type="radio" name="launcher" value="custom"><span><i class="dot" id="logoDot"></i>Your logo<small>Use the business's own logo</small></span></label>
-            <label class="lopt"><input type="radio" name="launcher" value="none"><span><i class="dot none" aria-hidden="true">—</i>No button<small>Open it from your own link</small></span></label>
           </div>
           <div class="field" id="logoField" style="margin:var(--s-4) 0 0">
             <label for="logo">Logo image address</label>
-            <input id="logo" type="url" placeholder="https://yourshop.com/logo.png">
-            <p class="hint">A square image works best. It also shows at the top of the chat.</p>
-          </div>
-          <div class="well" id="noneHelp" style="margin-top:var(--s-4);font-size:var(--t-sm)" hidden>
-            Add <code>data-faheen-open</code> to any button or link on the website and it opens the chat, for example:<br>
-            <code>&lt;a href="#" data-faheen-open&gt;Chat with us&lt;/a&gt;</code>
+            <input id="logo" type="url" placeholder="https://yourshop.com/logo.png" aria-describedby="logoHint">
+            <p class="hint" id="logoHint">A square image works best. It also shows at the top of the chat.</p>
+            <p class="hint error" id="logoErr" role="alert" hidden>That link didn't load an image. Check the address, or upload the file below.</p>
+            <div class="logo-up">
+              <span class="muted">or</span>
+              <label class="btn" for="logoFile">Upload logo</label>
+              <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only">
+              <span class="muted" id="logoName"></span>
+            </div>
           </div>
         </div>
         <div class="opt-group">
@@ -138,10 +144,11 @@
 
   function ui() {
     document.querySelector(`input[name=pos][value=${bot.position === "left" ? "left" : "right"}]`).checked = true;
-    document.querySelector(`input[name=launcher][value=${bot.launcher || "faheen"}]`).checked = true;
-    $("logo").value = bot.logo || "";
+    if (bot.launcher !== "custom") bot.launcher = "faheen"; // "No button" was removed
+    document.querySelector(`input[name=launcher][value=${bot.launcher}]`).checked = true;
+    if (document.activeElement !== $("logo")) $("logo").value = /^data:/.test(bot.logo || "") ? "" : (bot.logo || "");
+    $("logoName").textContent = /^data:/.test(bot.logo || "") ? "Uploaded logo in use" : "";
     $("logoField").hidden = bot.launcher !== "custom";
-    $("noneHelp").hidden = bot.launcher !== "none";
     document.documentElement.style.setProperty("--c", bot.color || "#327a6c");
     $("faDot").innerHTML = window.Faheen.icon;
     $("logoDot").innerHTML = bot.logo ? `<img src="${bot.logo.replace(/"/g, "")}" alt="">` : "Logo";
@@ -151,7 +158,20 @@
   function save() { S.set("bot", bot); ui(); }
   document.querySelectorAll("input[name=pos]").forEach(r => r.onchange = () => { bot.position = r.value; save(); });
   document.querySelectorAll("input[name=launcher]").forEach(r => r.onchange = () => { bot.launcher = r.value; save(); if (r.value === "custom") $("logo").focus(); });
-  let lt; $("logo").oninput = () => { clearTimeout(lt); lt = setTimeout(() => { bot.logo = $("logo").value.trim(); save(); }, 400); };
+  // Logo by link: check the image actually loads before using it
+  let lt; $("logo").oninput = () => { clearTimeout(lt); $("logoErr").hidden = true; lt = setTimeout(() => {
+    const url = $("logo").value.trim(); if (!url) { bot.logo = ""; save(); return; }
+    const im = new Image(); im.onload = () => { $("logoErr").hidden = true; bot.logo = url; save(); };
+    im.onerror = () => { $("logoErr").hidden = false; $("logo").setAttribute("aria-invalid", "true"); }; im.src = url; $("logo").removeAttribute("aria-invalid"); }, 500); };
+  // Logo by upload: shrink to 128px so the embed code stays small
+  $("logoFile").onchange = () => { const f = $("logoFile").files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { $("logoErr").hidden = false; return; }
+    const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => {
+      const N = 128, cv = document.createElement("canvas"); cv.width = cv.height = N; const cx = cv.getContext("2d");
+      const s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2; cx.drawImage(im, sx, sy, s, s, 0, 0, N, N);
+      let url = cv.toDataURL("image/webp", .85); if (!/^data:image\/webp/.test(url)) url = cv.toDataURL("image/png");
+      bot.logo = url; bot.launcher = "custom"; $("logo").value = ""; $("logoErr").hidden = true; save(); $("logoName").textContent = f.name + " uploaded"; };
+      im.onerror = () => { $("logoErr").hidden = false; }; im.src = rd.result; }; rd.readAsDataURL(f); };
 
   function snippet() { return `<script src="${SRC}" data-config="${window.Faheen.encode(S.widgetConfig())}" async><\/script>`; }
   function code() {

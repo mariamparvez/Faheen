@@ -159,7 +159,7 @@
   }));
   const cap = (label, on, href) => `<li><span>${label}</span>${on ? '<span class="badge on">On</span>' : `<a href="${href}" class="badge plain">Off</a>`}</li>`;
   $("caps").innerHTML = cap("AI chat", S.guest || !!key, "builder.html#step1") + cap("Voice conversation", bot.fVoice, "builder.html#step4") + cap("Smart actions", bot.fActions, "builder.html#step4")
-    + `<li><span>Chat button</span><a class="muted" href="install.html">${bot.launcher === "none" ? "Hidden, opens from your link" : `${bot.launcher === "custom" ? "Your logo" : "Faheen icon"}, bottom ${bot.position === "left" ? "left" : "right"}`}</a></li>`;
+    + `<li><span>Chat button</span><a class="muted" href="install.html">${bot.launcher === "custom" ? "Your logo" : "Faheen icon"}, bottom ${bot.position === "left" ? "left" : "right"}</a></li>`;
 
   // Go-live checklist (a real sequence, so it's numbered)
   const steps = [
