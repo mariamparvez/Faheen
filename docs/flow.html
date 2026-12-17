@@ -9,80 +9,116 @@
 <style>
   /* Matches the flow builder and audience wireframes: one top bar (breadcrumb · arrow steps · Comment, Share), then the work area. No sidebar. */
   body[data-page="flow"] main { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-surface); }
-  .ftop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1.5px solid var(--text); background: var(--bg-surface); position: sticky; top: 0; z-index: 20; }
-  @media (max-width: 1000px) { .ftop { grid-template-columns: 1fr; } }
-  .crumbs ol { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0; padding: 0; font-size: var(--t-sm); flex-wrap: wrap; }
-  .crumbs li + li::before { content: ">"; margin-right: 8px; color: var(--text-secondary); }
-  .crumbs a { color: var(--text); text-decoration: none; display: inline-flex; }
-  .crumbs a:hover { text-decoration: underline; }
-  .crumbs svg { width: 18px; height: 18px; }
+  .ftop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--bg-surface); position: sticky; top: 0; z-index: 20; }
+  @media (max-width: 1100px) { .ftop { grid-template-columns: 1fr; } }
+  .crumbs ol { display: flex; align-items: center; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: var(--t-md); flex-wrap: wrap; }
+  .crumbs li { display: flex; align-items: center; gap: 12px; }
+  .crumbs li + li::before { content: ""; width: 7px; height: 7px; border: solid var(--text-secondary); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: 4px; }
+  .crumbs a { color: var(--text-secondary); text-decoration: none; }
+  .crumbs a:hover { color: var(--text); }
+  .crumbs .home { width: 40px; height: 40px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; color: var(--text); }
+  .crumbs .home svg { width: 18px; height: 18px; }
+  .crumbs [aria-current="page"] { color: var(--text); font-weight: 500; }
   .arrows ol { display: flex; list-style: none; margin: 0; padding: 0; }
-  .arrows li + li { margin-left: -6px; }
-  .arrows a { display: block; padding: 7px 26px 7px 30px; font: 500 var(--t-sm)/1.2 var(--font-ui); color: var(--text); text-decoration: none; white-space: nowrap; background: var(--border-strong); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%); position: relative; isolation: isolate; }
-  .arrows a::before { content: ""; position: absolute; inset: 1.5px 2px; background: var(--bg-surface); clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%, 11px 50%); z-index: -1; }
-  .arrows a.done::before { background: var(--accent-wash); } .arrows a.done { color: var(--accent-text); background: var(--accent); }
-  .arrows a[aria-current="step"] { color: var(--on-accent); font-weight: 650; background: var(--accent); }
-  .arrows a[aria-current="step"]::before { background: var(--accent); }
-  .arrows a.later { color: var(--text-placeholder); cursor: not-allowed; }
-  .arrows a.done { cursor: pointer; }
-  .arrows a.done:hover::before { background: var(--accent-wash-border); }
-  .arrows a.later:hover::before { background: var(--bg-surface); } .arrows a[aria-current="step"]:hover::before { background: var(--accent); }
+  .arrows li + li { margin-left: -4px; }
+  .arrows a { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 36px 0 40px; font: 500 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); text-decoration: none; white-space: nowrap; background: var(--bg-page); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%); }
+  .arrows li:first-child a { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); padding-left: 28px; border-radius: 8px 0 0 8px; }
+  .arrows .num { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font: 600 11px/1 var(--font-ui); flex: none; }
+  .arrows a svg { width: 20px; height: 20px; flex: none; }
+  .arrows a.done { background: var(--accent-wash); color: var(--accent-text); cursor: pointer; }
+  .arrows a.done:hover { background: var(--accent-wash-border); }
+  .arrows a[aria-current="step"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .arrows a.later { cursor: not-allowed; }
   .top-acts { display: flex; gap: 8px; justify-content: flex-end; }
-  .top-acts .btn i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-block; }
+  .top-acts .btn svg { width: 18px; height: 18px; }
+  .me-av { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-inverse); color: var(--text-inverse); display: inline-grid; place-items: center; font: 700 11px/1 var(--font-ui); margin-left: -6px; }
   .top-acts .btn[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent-text); }
-  .step { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  body[data-page="flow"] .step { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 0; border-radius: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
+  body[data-page="flow"] .step.pad { padding: 32px; }
+  body[data-page="flow"] .step.aud { padding: 24px 32px; }
   .pad { padding: 32px; }
   .details { max-width: 640px; }
 
-  /* Canvas */
+  /* Canvas — matches the Build flow design */
   body[data-page="flow"] main:has(#step2:not([hidden])) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
-  .canvas { position: relative; flex: 1; min-height: 320px; height: auto; overflow: hidden; background-color: var(--bg-surface); background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 20px 20px; cursor: grab; touch-action: none; }
+  .canvas { position: relative; flex: 1; min-height: 360px; overflow: hidden; background-color: var(--bg-page); background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 24px 24px; cursor: grab; touch-action: none; }
   .canvas.panning { cursor: grabbing; }
   .canvas.commenting, .canvas.commenting .fnode { cursor: crosshair; }
-  .canvas-title { position: absolute; top: 16px; left: 16px; z-index: 5; font-size: var(--t-sm); font-weight: 600; background: var(--bg-surface); padding: 2px 4px; }
+  .canvas-title { position: absolute; top: 24px; left: 32px; z-index: 5; pointer-events: none; }
+  .canvas-title p { margin: 0; font-size: var(--t-sm); color: var(--text-secondary); }
+  .canvas-title p:first-child { font-size: var(--t-md); color: var(--text); font-weight: 600; margin-bottom: 4px; }
+  .canvas-title p:first-child span { font-weight: 400; color: var(--text-secondary); font-size: var(--t-sm); margin-left: 6px; }
   .world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-  .wires path { fill: none; stroke: var(--text); stroke-width: 2; }
-  .wires path.ghost { stroke-dasharray: 6 6; stroke: var(--text-secondary); }
-  .fnode { position: absolute; width: 260px; background: var(--bg-surface); border: 1.5px solid var(--text); border-radius: 10px; padding: 14px 14px 22px; cursor: default; }
-  .fnode.root { width: 300px; border-width: 2.5px; }
-  .fnode.sel { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-wash-border); }
-  .fnode-h { display: flex; align-items: center; gap: 10px; cursor: move; margin-bottom: 12px; }
-  .fnode-ic { width: 32px; height: 32px; border-radius: 6px; border: 1.5px solid var(--text); display: grid; place-items: center; flex: none; background: var(--bg-sunken); }
-  .fnode-ic svg { width: 16px; height: 16px; }
-  .fnode-h b { flex: 1; min-width: 0; font: 650 var(--t-md)/1.25 var(--font-ui); }
-  /* The icon is the channel picker: a real select laid over it */
-  .fnode-ic { position: relative; }
+  .wires path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+  .wires path.ghost { stroke-dasharray: 5 5; stroke: var(--text-secondary); }
+  .wires circle { fill: var(--border-strong); }
+  .fnode { position: absolute; width: 320px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 20px 28px; cursor: default; box-shadow: var(--shadow-lift); }
+  .fnode.root { width: 400px; padding-bottom: 20px; }
+  .fnode.sel { border: 2px solid var(--accent); padding: 19px 19px 27px; }
+  .fnode.root.sel { padding-bottom: 19px; }
+  .fnode .hd { display: none; position: absolute; width: 8px; height: 8px; background: var(--bg-surface); border: 1.5px solid var(--accent); }
+  .fnode.sel .hd { display: block; }
+  .hd.tl { top: -5px; left: -5px; } .hd.tr { top: -5px; right: -5px; } .hd.bl { bottom: -5px; left: -5px; } .hd.br { bottom: -5px; right: -5px; }
+  .ftag { position: absolute; top: -40px; left: -2px; background: var(--accent); color: var(--on-accent); font: 600 var(--t-sm)/1 var(--font-ui); padding: 8px 10px; border-radius: 6px; }
+  .fnode-h { display: flex; align-items: center; gap: 14px; cursor: move; margin-bottom: 16px; }
+  .fnode-ic { position: relative; width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--bg-sunken); color: var(--text); }
+  .fnode.root .fnode-ic { color: var(--accent); }
+  .fnode-ic svg { width: 20px; height: 20px; }
   .fnode-ic select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .fnode-ic:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .fnode-del { border: 0; background: none; color: var(--text-secondary); cursor: pointer; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; opacity: 0; padding: 0; }
-  .fnode-del svg { width: 16px; height: 16px; }
-  .fnode:hover .fnode-del, .fnode-del:focus-visible { opacity: 1; }
-  .fnode-del:hover { background: var(--bg-sunken); color: var(--danger-text); }
-  .fnode textarea { width: 100%; min-height: 56px; height: auto; overflow: hidden; resize: none; border: 1.5px solid var(--border-strong); background: var(--bg-sunken); border-radius: 6px; padding: 8px 10px; font: 400 var(--t-sm)/1.45 var(--font-ui); color: var(--text); box-shadow: none; }
-  .fnode textarea:focus { background: var(--bg-surface); border-color: var(--text); box-shadow: none; }
-  .fnode .paths-count { margin-top: 8px; font-size: var(--t-xs); color: var(--text-secondary); }
-  .port { position: absolute; bottom: -9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 1.5px solid var(--text); background: var(--bg-surface); padding: 0; cursor: pointer; }
-  .port.used { background: var(--text); }
-  .port:hover { transform: scale(1.25); }
+  .fnode-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .fnode-t b { font: 600 var(--t-md)/1.25 var(--font-ui); }
+  .fnode.root .fnode-t b { font-size: var(--t-lg); }
+  .fnode .fnode-t .fnode-sub { display: block; cursor: text; border: 0; padding: 0; height: auto; min-height: 0; background: none; font: 400 var(--t-sm)/1.3 var(--font-ui); color: var(--text-secondary); box-shadow: none; width: 100%; border-radius: 4px; }
+  .fnode .fnode-t .fnode-sub:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .fnode-more { border: 0; background: none; color: var(--text-secondary); cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; padding: 0; font: 700 18px/1 var(--font-ui); flex: none; align-self: flex-start; }
+  .fnode-more:hover, .fnode-more[aria-expanded="true"] { background: var(--bg-sunken); color: var(--text); }
+  .fnode-menu { position: absolute; top: 56px; right: 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-float); padding: 4px; z-index: 6; min-width: 160px; }
+  .fnode-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 6px; font: 500 var(--t-sm)/1.3 var(--font-ui); color: var(--text); cursor: pointer; }
+  .fnode-menu button:hover { background: var(--bg-hover); } .fnode-menu .danger { color: var(--danger-text); }
+  .fnode-msg { position: relative; background: var(--bg-sunken); border-radius: 8px; }
+  .fnode-msg textarea { width: 100%; min-height: 48px; height: auto; overflow: hidden; resize: none; border: 0; background: none; border-radius: 8px; padding: 12px 14px; font: 400 var(--t-sm)/1.55 var(--font-ui); color: var(--text); box-shadow: none; }
+  .fnode.root .fnode-msg textarea { padding: 16px 48px 16px 20px; font-size: var(--t-md); }
+  .fnode-msg textarea:focus { outline: 2px solid var(--focus-ring); outline-offset: 0; background: var(--bg-surface); }
+  .fnode-msg .pen { position: absolute; right: 14px; top: 14px; width: 20px; height: 20px; color: var(--text-secondary); pointer-events: none; }
+  .fnode-foot { display: flex; justify-content: space-between; margin-top: 16px; font-size: var(--t-sm); color: var(--text-secondary); }
+  .fnode-foot span:first-child { color: var(--text); }
+  .port { position: absolute; bottom: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; border: 2px solid var(--accent); background: var(--bg-surface); padding: 0; cursor: pointer; z-index: 2; }
+  .port:hover { background: var(--accent-wash); transform: scale(1.2); }
   .port:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .wlabel { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
-  .wlabel select { width: auto; min-width: max-content; appearance: none; -webkit-appearance: none; border: 1.5px solid var(--text); border-radius: 999px; background: var(--bg-surface); font: 500 var(--t-xs)/1 var(--font-ui); color: var(--text); padding: 6px 12px; height: auto; cursor: pointer; text-align: center; box-shadow: none; }
-  .add-next { position: absolute; width: 220px; height: 64px; border: 1.5px dashed var(--text); border-radius: 10px; background: var(--bg-surface); font: 500 var(--t-sm)/1 var(--font-ui); color: var(--text); cursor: pointer; }
-  .add-next:hover { background: var(--bg-hover); }
-  .cmt-av { position: absolute; top: -14px; right: -14px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--text); background: var(--bg-sunken); font: 700 11px/1 var(--font-ui); display: grid; place-items: center; cursor: pointer; padding: 0; color: var(--text); z-index: 3; }
-  .cmt { position: absolute; top: -18px; left: calc(100% + 24px); width: 220px; border: 1.5px solid var(--text); border-radius: 10px; background: var(--bg-surface); padding: 10px 12px; z-index: 4; cursor: default; }
-  .cmt b { font-size: var(--t-xs); display: block; margin-bottom: 6px; }
-  .cmt textarea { min-height: 48px; background: var(--bg-surface); }
-  .cmt .row { margin-top: 6px; justify-content: flex-end; }
-  .zoom { position: absolute; right: 240px; bottom: 24px; height: 40px; align-items: stretch; z-index: 5; display: flex; border: 1.5px solid var(--text); border-radius: 8px; background: var(--bg-surface); overflow: hidden; }
-  .zoom button { border: 0; background: none; height: 100%; min-width: 32px; padding: 0 8px; font: 600 var(--t-sm)/1 var(--font-ui); cursor: pointer; color: var(--text); }
-  .zoom button + button { border-left: 1.5px solid var(--border); }
+  .wlabel select { width: auto; min-width: max-content; appearance: none; -webkit-appearance: none; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); font: 400 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); padding: 8px 12px; height: auto; cursor: pointer; text-align: center; box-shadow: none; }
+  .wlabel select:hover { border-color: var(--border-strong); color: var(--text); }
+  .add-next { position: absolute; width: 320px; height: 116px; border: 1.5px dashed var(--border-strong); border-radius: 8px; background: transparent; cursor: pointer; display: grid; place-content: center; gap: 4px; text-align: center; padding: 0; }
+  .add-next b { color: var(--accent-text); font: 500 var(--t-md)/1.3 var(--font-ui); }
+  .add-next b::before { content: "+"; display: block; font-size: 22px; font-weight: 400; margin-bottom: 4px; }
+  .add-next span { color: var(--text-secondary); font-size: var(--t-sm); }
+  .add-next:hover, .add-next.over { background: var(--accent-wash); border-color: var(--accent); }
+  .fnode.over { box-shadow: 0 0 0 4px var(--accent-wash-border); }
+  .cmt-av { position: absolute; top: -20px; right: -20px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--attention); color: var(--attention-text); font: 700 var(--t-xs)/1 var(--font-ui); display: grid; place-items: center; cursor: pointer; padding: 0; z-index: 3; }
+  .cmt { position: absolute; top: -64px; left: calc(100% + 44px); width: 256px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); padding: 16px 20px; z-index: 4; cursor: default; box-shadow: var(--shadow-lift); }
+  .cmt-h { display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); margin-bottom: 6px; }
+  .cmt-h i { width: 14px; height: 14px; border-radius: 50%; background: var(--attention); }
+  .cmt-h b { font-weight: 600; } .cmt-h span { color: var(--text-secondary); flex: 1; }
+  .cmt-h button { border: 0; background: none; color: var(--text-secondary); cursor: pointer; padding: 0 2px; font-size: 16px; line-height: 1; }
+  .cmt textarea { width: 100%; min-height: 40px; border: 0; padding: 0; background: none; resize: none; font: 400 var(--t-sm)/1.45 var(--font-ui); color: var(--text); box-shadow: none; }
+  .cmt textarea:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .zoom { position: absolute; left: 32px; bottom: 24px; height: 48px; z-index: 5; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); }
+  .zoom button { border: 0; background: none; height: 100%; min-width: 48px; padding: 0 12px; font: 500 var(--t-sm)/1 var(--font-ui); cursor: pointer; color: var(--text); border-radius: 8px; }
   .zoom button:hover { background: var(--bg-hover); }
-  .canvas-next { position: absolute; right: 24px; bottom: 24px; z-index: 6; }
+  .tools { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 6; display: flex; gap: 8px; padding: 8px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-lift); }
+  .tools button { position: relative; width: 52px; height: 52px; border: 0; border-radius: 8px; background: none; color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .tools button svg { width: 24px; height: 24px; }
+  .tools button:hover, .tools button:focus-visible { background: var(--accent-wash); color: var(--accent); }
+  .tools button::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); background: var(--neutral-950); color: var(--white); font: 500 var(--t-sm)/1 var(--font-ui); padding: 12px 16px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--fast); }
+  .tools button::before { content: ""; position: absolute; bottom: calc(100% + 8px); left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--neutral-950); border-bottom: 0; opacity: 0; transition: opacity var(--fast); }
+  .tools button:hover::after, .tools button:focus-visible::after, .tools button:hover::before, .tools button:focus-visible::before { opacity: 1; }
+  .canvas-cta { position: absolute; right: 32px; bottom: 24px; z-index: 6; display: flex; gap: 12px; }
+  .canvas-cta .btn { height: 52px; padding: 0 22px; font-size: var(--t-md); }
+  .canvas-cta .btn svg { width: 18px; height: 18px; }
   .step-next { display: flex; justify-content: space-between; margin-top: 24px; }
-  .hint { position: absolute; left: 16px; bottom: 16px; z-index: 5; font-size: var(--t-xs); color: var(--text-secondary); background: var(--bg-surface); padding: 2px 4px; }
-
+  @media (max-width: 1100px) { .tools { bottom: 88px; } }
   /* Audience — matches the wireframe */
   .aud { padding: 24px 32px; }
   .aud-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -135,10 +171,10 @@
 <main>
   <header class="ftop">
     <nav class="crumbs" aria-label="Breadcrumb"><ol>
-      <li><a href="dashboard.html" aria-label="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></a></li>
+      <li><a href="dashboard.html" class="home" aria-label="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></a></li>
       <li><a href="files.html" id="crumbCamp">Marketing</a></li><li aria-current="page" id="crumbFlow">New flow</li></ol></nav>
     <nav class="arrows" aria-label="Flow steps"><ol id="stepNav"></ol></nav>
-    <div class="top-acts"><button class="btn" type="button" id="commentBtn" aria-pressed="false"><i aria-hidden="true"></i>Comment</button><button class="btn strong" type="button" id="shareBtn">Share</button></div>
+    <div class="top-acts"><button class="btn" type="button" id="commentBtn" aria-pressed="false"><span class="me-av" id="meAv" aria-hidden="true">JD</span>Comment</button><button class="btn primary" type="button" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span id="shareTxt">Share</span></button></div>
   </header>
 
   <!-- 1 Details -->
@@ -160,11 +196,11 @@
   <section class="step" id="step2" aria-labelledby="s2t" hidden>
     <h1 id="s2t" class="sr-only">Build flow</h1>
     <div class="canvas" id="canvas">
-      <p class="canvas-title" id="canvasTitle"></p>
+      <div class="canvas-title"><p><b id="canvasName"></b><span id="canvasState"></span></p><p id="hint">Pick a channel from the toolbar, write the prompt, then link each answer path.</p></div>
       <div class="world" id="world"><svg class="wires" id="wires" width="1" height="1" aria-hidden="true"></svg></div>
-      <p class="hint" id="hint">Click a dot under a step to add the next one · drag a step by its name · drag the background to move around</p>
-      <button class="btn primary canvas-next" type="button" data-goto="3">Continue to audience</button>
-      <div class="zoom" aria-label="Zoom"><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zFit" aria-label="Fit to screen">Fit</button><button type="button" id="zIn" aria-label="Zoom in">+</button></div>
+      <div class="zoom" aria-label="Zoom"><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zFit" aria-label="Fit to screen">100%</button><button type="button" id="zIn" aria-label="Zoom in">+</button></div>
+      <div class="tools" role="toolbar" aria-label="Add a step: click to add under the selected step, or drag onto a step" id="tools"></div>
+      <div class="canvas-cta"><button class="btn" type="button" data-goto="1">Back</button><button class="btn primary" type="button" data-goto="3">Next: choose audience <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     </div>
   </section>
 
@@ -236,32 +272,37 @@
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const uid = () => Math.random().toString(36).slice(2, 9);
   const url = new URLSearchParams(location.search);
-  const STEPS = ["Details", "Build flow", "Audience", "Review"];
-  const WHEN = ["Wants the offer", "Has a question", "No reply in 24 h", "Replied STOP", "Not delivered", "Answered the call", "Cut the call or busy", "Didn't pick up", "Clicked the link"];
-  // The canvas uses messaging channels only; the AI chatbot lives on its own page.
-  const FLOW_CHANNELS = C.CHANNELS.filter(c => c.id !== "ai");
-  const TITLE = { whatsapp: "WhatsApp message", call: "Call", email: "Email", messaging: "SMS", rcm: "RCM update" };
-  const node = (channel, text = "", title) => ({ id: uid(), channel, title, text, kids: [] });
+  const STEPS = ["Details", "Build flow", "Audience", "Review & launch"];
+  const WHEN = ["Wants the offer", "Has a question", "No reply in 24 h", "Offer not used in 48 h", "Replied STOP", "Not delivered", "Answered the call", "Cut the call or busy", "Didn't pick up", "Clicked the link"];
+  // Toolbar order matches the design: Call, WhatsApp, Email, SMS, AI chatbot, RCM
+  const FLOW_CHANNELS = ["call", "whatsapp", "email", "messaging", "ai", "rcm"].map(id => C.CHANNELS.find(c => c.id === id)).filter(Boolean);
+  const TITLE = { whatsapp: "WhatsApp message", call: "Call", email: "Email", messaging: "SMS", ai: "AI chatbot", rcm: "RCM update" };
+  const SUB = { whatsapp: "Send a WhatsApp message", call: "Team calls them back", email: "Send an email", messaging: "Send a text message", ai: "Answer product questions", rcm: "Update the billing record" };
+  const node = (channel, text = "", sub) => ({ id: uid(), channel, sub: sub || SUB[channel] || "", text, kids: [] });
 
   /* ---------- load ---------- */
   let flow = (url.get("id") && C.flow(url.get("id"))) || (!url.get("campaign") && !url.get("channel") && S.get("flowDraft", null)) || null;
   if (!flow || !flow.root) flow = Object.assign({ id: "F" + uid(), name: (flow && flow.name) || "", campaign: url.get("campaign") || "Marketing", metric: "read rate", goal: 60, audience: [], status: "Draft",
-    root: Object.assign(node(url.get("channel") || (flow && flow.channel) || "whatsapp", "Our Diwali offer is live: 20% off till Sunday. Want the code?", "Question asked by client"), { kids: [
-      { when: "Wants the offer", node: Object.assign(node("whatsapp", "Great! Here's your code: DIWALI20. Valid till Sunday."), { kids: [{ when: "Didn't pick up", node: node("call", "We call to help them use the code.") }] }) },
-      { when: "Has a question", node: node("messaging", "Reply with your question and a teammate answers within the hour.") },
-      { when: "No reply in 24 h", node: node("email", "Still thinking? Your Diwali offer ends Sunday.") } ] }) },
+    root: Object.assign(node(url.get("channel") || (flow && flow.channel) || "whatsapp", "How should we win back shoppers who left items in their cart before the Diwali sale?"), { title: "Question asked by client", kids: [
+      { when: "Wants the offer", node: Object.assign(node("whatsapp", "Hi {first_name}, your cart is waiting. Use DIWALI20 for 20% off today.", "Send the festive offer"), { kids: [{ when: "Offer not used in 48 h", node: node("call", "Office hours · 10 AM to 7 PM", "Sales team calls back with the offer") }] }) },
+      { when: "Has a question", node: node("ai", "Trained on your catalogue, sizes and return policy. Hands off to an agent.", "Answer product questions") },
+      { when: "No reply in 24 h", node: Object.assign(node("email", "Subject: You left something behind\nShows cart items and a checkout link.", "Send a cart reminder"), { comment: { by: "Aisha K", text: "Can we add a Hindi version of this reply?", at: Date.now() - 5 * 60000, open: true } }) } ] }) },
     flow && !flow.root ? { name: flow.name, campaign: flow.campaign, metric: flow.metric, goal: flow.goal, status: flow.status } : {});
   let step = Math.min(4, Math.max(1, Number(url.get("step")) || 1));
-  const draft = () => S.set("flowDraft", flow);
+  let savedAt = Date.now();
+  const draft = () => { S.set("flowDraft", flow); savedAt = Date.now(); stamp(); };
+  const agoMin = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "1 min ago" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; };
+  function stamp() { const el = $("canvasState"); if (el) el.textContent = `${flow.status || "Draft"} · saved ${agoMin(savedAt)}`; }
+  setInterval(stamp, 30000);
 
   /* ---------- top bar and steps ---------- */
   function go(n) {
     step = n;
     STEPS.forEach((_, i) => { $("step" + (i + 1)).hidden = i + 1 !== n; });
     // Going back to an earlier step is a click on the bar; going forward only happens through the Continue buttons.
-    $("stepNav").innerHTML = STEPS.map((t, i) => i + 1 < n ? `<li><a href="?step=${i + 1}" data-step="${i + 1}" class="done">${i + 1} ${t}</a></li>`
-      : `<li><a aria-disabled="true"${i + 1 === n ? ' aria-current="step"' : ' class="later"'}>${i + 1} ${t}</a></li>`).join("");
-    $("commentBtn").hidden = n !== 2;
+    const CHECK = svg('<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="m7.5 12.5 3 3 6-6.5" stroke="var(--bg-surface)"/>');
+    $("stepNav").innerHTML = STEPS.map((t, i) => i + 1 < n ? `<li><a href="?step=${i + 1}" data-step="${i + 1}" class="done">${CHECK}${t}</a></li>`
+      : `<li><a aria-disabled="true"${i + 1 === n ? ' aria-current="step"' : ' class="later"'}><span class="num">${i + 1}</span>${t}</a></li>`).join("");
     history.replaceState(null, "", `?step=${n}${flow.id ? "&id=" + flow.id : ""}`);
     ({ 1: details, 2: canvas, 3: audience, 4: review })[n]();
     crumbs();
@@ -272,8 +313,8 @@
   $("shareBtn").onclick = async () => {
     draft();
     const link = location.origin + location.pathname + `?id=${flow.id}&step=2`;
-    try { await navigator.clipboard.writeText(link); $("shareBtn").textContent = "Link copied"; } catch { $("shareBtn").textContent = "Copy failed"; }
-    setTimeout(() => $("shareBtn").textContent = "Share", 1800);
+    try { await navigator.clipboard.writeText(link); $("shareTxt").textContent = "Link copied"; } catch { $("shareTxt").textContent = "Copy failed"; }
+    setTimeout(() => $("shareTxt").textContent = "Share", 1800);
   };
 
   /* ---------- 1 details ---------- */
@@ -287,19 +328,20 @@
   }));
 
   /* ---------- 2 build flow: free canvas ---------- */
-  const W = 260, RW = 300, ROWH = 290, GAP = 48;
+  const W = 320, RW = 400, ROWH = 310, KIDH = 310, GAP = 40;
   const find = (n, id, parent = null, link = null) => { if (n.id === id) return { n, parent, link }; for (const k of n.kids) { const r = find(k.node, id, n, k); if (r) return r; } return null; };
   const walk = (n, fn, depth = 0, when = "", parent = null) => { fn(n, depth, when, parent); n.kids.forEach(k => walk(k.node, fn, depth + 1, k.when, n)); };
   const chName = id => (C.CHANNELS.find(c => c.id === id) || {}).name || id;
-  const PORTS = { root: [.2, .5, .8], kid: [.36, .5, .64] };
-  let view = S.get("flowView:" + flow.id, null) || { x: 0, y: 0, k: 1 }, selected = (flow.root.kids[flow.root.kids.length - 1] || { node: flow.root }).node.id, commenting = false, fitted = !!S.get("flowView:" + flow.id, null);
+  const PORTS = { root: [.2, .5, .8], kid: [.33, .5, .67] };
+  let menuFor = null;
+  let view = S.get("flowView:" + flow.id, null) || { x: 0, y: 0, k: 1 }, selected = flow.root.id, commenting = false, fitted = !!S.get("flowView:" + flow.id, null);
   // Places any step without a position below its parent.
   function layout() {
     const width = n => n.kids.length ? Math.max(n === flow.root ? RW : W, n.kids.reduce((t, k) => t + width(k.node), 0) + GAP * (n.kids.length - 1)) : (n === flow.root ? RW : W);
     const place = (n, cx, y) => {
       if (n.x == null) { n.x = cx - (n === flow.root ? RW : W) / 2; n.y = y; }
       let x = cx - (n.kids.reduce((t, k) => t + width(k.node), 0) + GAP * (n.kids.length - 1)) / 2;
-      n.kids.forEach(k => { const w = width(k.node); place(k.node, x + w / 2, n.y + ROWH); x += w + GAP; });
+      n.kids.forEach(k => { const w = width(k.node); place(k.node, x + w / 2, n.y + (n === flow.root ? ROWH : KIDH)); x += w + GAP; });
     };
     place(flow.root, width(flow.root) / 2 + 80, 80);
   }
@@ -307,37 +349,47 @@
   const curve = ([x1, y1], [x2, y2]) => { const m = (y2 - y1) / 2; return `M${x1},${y1} C${x1},${y1 + m} ${x2},${y2 - m} ${x2},${y2}`; };
   const initials = s => String(s || "You").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
 
+  const SPARK = '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7Z"/>';
+  const PEN = '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/>';
   function canvas() {
     layout();
-    $("canvasTitle").textContent = `${flow.name || "New flow"} · ${flow.status}`;
+    $("canvasName").textContent = flow.name || "New flow"; stamp();
     const world = $("world");
     world.querySelectorAll(".fnode").forEach(e => e.remove());
     walk(flow.root, n => {
       const root = n === flow.root, el = document.createElement("div");
       el.className = "fnode" + (root ? " root" : "") + (n.id === selected ? " sel" : ""); el.dataset.id = n.id;
       el.style.left = n.x + "px"; el.style.top = n.y + "px";
-      el.setAttribute("role", "group"); el.setAttribute("aria-label", root ? "First step" : `${chName(n.channel)} step`);
+      el.setAttribute("role", "group"); el.setAttribute("aria-label", root ? "Prompt" : `${chName(n.channel)} step`);
       const opts = FLOW_CHANNELS.map(c => `<option value="${c.id}"${c.id === n.channel ? " selected" : ""}>${c.name}</option>`).join("");
-      el.innerHTML = `<div class="fnode-h" data-drag><span class="fnode-ic" title="Change channel">${C.icon(n.channel)}<select aria-label="Channel: ${chName(n.channel)}" data-ch>${opts}</select></span><b>${root ? esc(n.title || "Question asked by client") : TITLE[n.channel]}</b>${root ? "" : `<button type="button" class="fnode-del" data-del aria-label="Delete this step">${svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</button>`}</div>
-        <textarea data-msg rows="2" aria-label="Message" placeholder="Write the message">${esc(n.text)}</textarea>
-        ${root ? `<p class="paths-count">${n.kids.length} answer ${n.kids.length === 1 ? "path" : "paths"}</p>` : ""}
+      const paths = n.kids.length;
+      el.innerHTML = `${root ? '<span class="ftag">Prompt</span>' : ""}<i class="hd tl"></i><i class="hd tr"></i><i class="hd bl"></i><i class="hd br"></i>
+        <div class="fnode-h" data-drag>
+          ${root ? `<span class="fnode-ic">${svg(SPARK)}</span>` : `<span class="fnode-ic" title="Change channel">${C.icon(n.channel)}<select aria-label="Channel: ${chName(n.channel)}" data-ch>${opts}</select></span>`}
+          <div class="fnode-t"><b>${root ? esc(n.title || "Question asked by client") : TITLE[n.channel] || chName(n.channel)}</b>${root ? `<span class="fnode-sub">Faheen turns your answer into ${paths || 3} paths</span>` : `<span class="fnode-sub" data-sub contenteditable="plaintext-only" role="textbox" aria-label="What this step does" spellcheck="false">${esc(n.sub || SUB[n.channel] || "")}</span>`}</div>
+          ${root ? "" : `<button type="button" class="fnode-more" data-more aria-label="More for this step" aria-haspopup="true" aria-expanded="${menuFor === n.id}">⋯</button>`}
+        </div>
+        ${!root && menuFor === n.id ? `<div class="fnode-menu" role="menu"><button type="button" role="menuitem" data-cmtnew>Add a comment</button><button type="button" role="menuitem" class="danger" data-del>Delete step</button></div>` : ""}
+        <div class="fnode-msg"><textarea data-msg rows="2" aria-label="${root ? "Prompt" : "Message"}" placeholder="${root ? "Write the prompt" : "Write the message"}">${esc(n.text)}</textarea>${root ? svg(PEN).replace("<svg", '<svg class="pen"') : ""}</div>
+        ${root ? `<div class="fnode-foot"><span>${paths} answer ${paths === 1 ? "path" : "paths"}</span><span>Edited by you</span></div>` : ""}
         ${PORTS[root ? "root" : "kid"].map((p, i) => `<button type="button" class="port${n.kids[i] ? " used" : ""}" style="left:${p * 100}%" data-port="${i}" aria-label="${n.kids[i] ? "Path " + (i + 1) + ": " + esc(n.kids[i].when) : "Add a path here"}"></button>`).join("")}
-        ${n.comment ? `<button type="button" class="cmt-av" data-cmt aria-label="Comment by ${esc(n.comment.by)}" aria-expanded="${!!n.comment.open}">${esc(initials(n.comment.by))}</button>` : ""}
-        ${n.comment && n.comment.open ? `<div class="cmt"><b>${esc(n.comment.by)}</b><textarea data-cmttext rows="2" aria-label="Comment">${esc(n.comment.text)}</textarea><div class="row"><button type="button" class="btn sm quiet" data-cmtdel>Remove</button><button type="button" class="btn sm" data-cmtclose>Done</button></div></div>` : ""}`;
+        ${n.comment ? `<button type="button" class="cmt-av" data-cmt aria-label="Comment by ${esc(n.comment.by)}" aria-expanded="${n.comment.open !== false}">${esc(initials(n.comment.by))}</button>` : ""}
+        ${n.comment && n.comment.open !== false ? `<div class="cmt"><div class="cmt-h"><i aria-hidden="true"></i><b>${esc(n.comment.by)}</b><span>${agoMin(n.comment.at || Date.now())}</span><button type="button" data-cmtdel aria-label="Remove comment">×</button></div><textarea data-cmttext rows="2" aria-label="Comment" placeholder="Write a comment">${esc(n.comment.text)}</textarea></div>` : ""}`;
       world.append(el);
     });
-    world.querySelectorAll("textarea[data-msg]").forEach(grow);
+    world.querySelectorAll("textarea").forEach(grow);
     wires();
     applyView();
     if (!fitted) { fitted = true; requestAnimationFrame(fit); }
   }
+  $("tools").innerHTML = FLOW_CHANNELS.map(c => `<button type="button" draggable="true" data-tool="${c.id}" data-tip="${TITLE[c.id] || c.name}" aria-label="Add ${TITLE[c.id] || c.name}">${C.icon(c.id)}</button>`).join("");
   function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; }
   function wires() {
     const world = $("world"); let paths = "";
     world.querySelectorAll(".wlabel, .add-next").forEach(e => e.remove());
     walk(flow.root, n => {
       n.kids.forEach((k, i) => {
-        const a = portXY(n, i), b = [k.node.x + W / 2, k.node.y]; paths += `<path d="${curve(a, b)}"/>`;
+        const a = portXY(n, i), b = [k.node.x + W / 2, k.node.y]; paths += `<path d="${curve(a, b)}"/><circle cx="${b[0]}" cy="${b[1]}" r="4"/>`;
         const lab = document.createElement("div");
         lab.className = "wlabel"; lab.style.left = (a[0] + b[0]) / 2 + "px"; lab.style.top = (a[1] + b[1]) / 2 + "px";
         lab.innerHTML = `<select aria-label="When" data-when="${n.id}:${i}">${WHEN.map(w => `<option${w === k.when ? " selected" : ""}>${w}</option>`).join("")}</select>`;
@@ -345,32 +397,44 @@
       });
     });
     // Dashed "+ Add the next step" under the selected step's next free dot.
-    const target = selected ? (find(flow.root, selected) || {}).n : null;
+    let target = selected ? (find(flow.root, selected) || {}).n : null;
+    if (!target || (target === flow.root && target.kids.length >= 3)) { target = null; let last = flow.root; while (last.kids.length) last = last.kids[last.kids.length - 1].node; if (last !== flow.root) target = last; }
     if (target && target.kids.length < 3) {
-      const a = portXY(target, target.kids.length), b = [a[0], a[1] + 100];
+      const a = portXY(target, target.kids.length), b = [a[0], a[1] + 110];
       paths += `<path class="ghost" d="${curve(a, b)}"/>`;
       const add = document.createElement("button"); add.type = "button"; add.className = "add-next"; add.dataset.addTo = target.id;
-      add.style.left = (b[0] - 110) + "px"; add.style.top = b[1] + "px"; add.textContent = "+ Add the next step";
+      add.style.left = (b[0] - W / 2) + "px"; add.style.top = b[1] + "px"; add.innerHTML = "<b>Add the next step</b><span>Drag a channel here from the toolbar</span>";
       world.append(add);
     }
     let maxX = 0, maxY = 0; walk(flow.root, n => { maxX = Math.max(maxX, n.x + RW); maxY = Math.max(maxY, n.y + 400); });
     const w = $("wires"); w.setAttribute("width", maxX + 400); w.setAttribute("height", maxY + 200); w.innerHTML = paths;
   }
-  function addKid(n) {
-    if (n.kids.length >= 3) return;
-    const i = n.kids.length, used = n.kids.map(k => k.when), child = node(n.channel === "email" ? "messaging" : "email");
-    const [px] = portXY(n, i); child.x = Math.round((px - W / 2) / 8) * 8; child.y = n.y + ROWH;
+  function addKid(n, ch) {
+    if (n.kids.length >= 3) return false;
+    const i = n.kids.length, used = n.kids.map(k => k.when), child = node(ch || (n.channel === "email" ? "messaging" : "email"));
+    const [px] = portXY(n, i); child.x = Math.round((px - W / 2) / 8) * 8; child.y = n.y + (n === flow.root ? ROWH : KIDH);
     n.kids.push({ when: WHEN.find(w => !used.includes(w)) || WHEN[0], node: child });
     selected = child.id; draft(); canvas();
     const t = $("world").querySelector(`[data-id="${child.id}"] textarea`); if (t) t.focus();
+    return true;
   }
+  // Toolbar: click adds under the selected step (or the prompt); drag onto a step or the dashed slot
+  $("tools").addEventListener("click", e => { const b = e.target.closest("[data-tool]"); if (!b) return;
+    let t = (selected && find(flow.root, selected)) ? find(flow.root, selected).n : flow.root; if (t.kids.length >= 3) t = flow.root;
+    if (!addKid(t, b.dataset.tool)) { $("hint").textContent = "That step already has 3 paths. Select another step first."; } });
+  $("tools").addEventListener("dragstart", e => { const b = e.target.closest("[data-tool]"); if (b) { e.dataTransfer.setData("text/faheen-channel", b.dataset.tool); e.dataTransfer.effectAllowed = "copy"; } });
+  const dropTarget = e => e.target.closest(".add-next") || e.target.closest(".fnode");
+  $("canvas").addEventListener("dragover", e => { if (![...e.dataTransfer.types].includes("text/faheen-channel")) return; const t = dropTarget(e); $("world").querySelectorAll(".over").forEach(x => x !== t && x.classList.remove("over")); if (t) { e.preventDefault(); t.classList.add("over"); } });
+  $("canvas").addEventListener("dragleave", e => { const t = dropTarget(e); if (t && !t.contains(e.relatedTarget)) t.classList.remove("over"); });
+  $("canvas").addEventListener("drop", e => { const ch = e.dataTransfer.getData("text/faheen-channel"), t = dropTarget(e); if (!ch || !t) return; e.preventDefault();
+    const id = t.dataset.addTo || t.dataset.id; const f = find(flow.root, id); if (f) addKid(f.n, ch); });
   function applyView() { $("world").style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`; $("zFit").textContent = Math.round(view.k * 100) + "%"; }
   const saveView = () => S.set("flowView:" + flow.id, view);
   function fit() {
     let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
-    walk(flow.root, n => { minX = Math.min(minX, n.x); minY = Math.min(minY, n.y); maxX = Math.max(maxX, n.x + RW); maxY = Math.max(maxY, n.y + 200); });
-    const r = $("canvas").getBoundingClientRect(), k = Math.min(1, Math.max(.4, Math.min((r.width - 80) / (maxX - minX), (r.height - 140) / (maxY - minY + 120))));
-    view = { k, x: (r.width - (maxX - minX) * k) / 2 - minX * k, y: 56 - minY * k }; applyView(); saveView();
+    walk(flow.root, n => { minX = Math.min(minX, n.x); minY = Math.min(minY, n.y); maxX = Math.max(maxX, n.x + (n === flow.root ? RW : W) + (n.comment ? 320 : 0)); maxY = Math.max(maxY, n.y + 220); });
+    const r = $("canvas").getBoundingClientRect(), k = Math.min(1, Math.max(.7, Math.min((r.width - 96) / (maxX - minX), (r.height - 200) / (maxY - minY + 80))));
+    view = { k, x: (r.width - (maxX - minX) * k) / 2 - minX * k, y: 120 - minY * k + 40 * k }; applyView(); saveView();
   }
   const zoom = (f, cx, cy) => { const r = $("canvas").getBoundingClientRect(); cx = cx ?? r.width / 2; cy = cy ?? r.height / 2; const k = Math.min(2, Math.max(.3, view.k * f)); view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k; applyView(); saveView(); };
   $("zIn").onclick = () => zoom(1.2); $("zOut").onclick = () => zoom(1 / 1.2); $("zFit").onclick = fit;
@@ -378,11 +442,11 @@
 
   let drag = null;
   $("canvas").addEventListener("pointerdown", e => {
-    if (e.target.closest(".zoom, .add-next, .wlabel")) return;
+    if (e.target.closest(".zoom, .add-next, .wlabel, .tools, .canvas-cta, .cmt, .fnode-menu")) return;
     const el = e.target.closest(".fnode"), head = e.target.closest("[data-drag]");
     if (e.target.closest("select, textarea, button")) { if (el && selected !== el.dataset.id && !commenting) { selected = el.dataset.id; $("world").querySelectorAll(".fnode").forEach(x => x.classList.toggle("sel", x === el)); wires(); } if (!commenting) return; }
     if (commenting && el) {
-      const n = find(flow.root, el.dataset.id).n; n.comment = n.comment || { by: S.get("profile", {}).name || "You", text: "" }; n.comment.open = true;
+      const n = find(flow.root, el.dataset.id).n; n.comment = n.comment || { by: S.get("profile", {}).name || "You", text: "", at: Date.now() }; n.comment.open = true;
       toggleComment(false); draft(); canvas(); const t = $("world").querySelector(`[data-id="${n.id}"] [data-cmttext]`); if (t) t.focus(); return;
     }
     if (el) { selected = el.dataset.id; $("world").querySelectorAll(".fnode").forEach(x => x.classList.toggle("sel", x === el)); wires(); }
@@ -403,8 +467,10 @@
     const el = e.target.closest(".fnode"); if (!el) return; const n = find(flow.root, el.dataset.id).n;
     const port = e.target.closest("[data-port]");
     if (port) { const i = +port.dataset.port; if (n.kids[i]) { selected = n.kids[i].node.id; canvas(); } else addKid(n); return; }
-    if (e.target.closest("[data-del]")) { const f = find(flow.root, n.id); f.parent.kids = f.parent.kids.filter(k => k.node !== n); selected = f.parent.id; draft(); canvas(); return; }
-    if (e.target.closest("[data-cmt]")) { n.comment.open = !n.comment.open; draft(); canvas(); return; }
+    if (e.target.closest("[data-more]")) { menuFor = menuFor === n.id ? null : n.id; canvas(); return; }
+    if (e.target.closest("[data-cmtnew]")) { menuFor = null; n.comment = n.comment || { by: S.get("profile", {}).name || "You", text: "", at: Date.now() }; n.comment.open = true; draft(); canvas(); const t = $("world").querySelector(`[data-id="${n.id}"] [data-cmttext]`); if (t) t.focus(); return; }
+    if (e.target.closest("[data-del]")) { menuFor = null; const f = find(flow.root, n.id); f.parent.kids = f.parent.kids.filter(k => k.node !== n); selected = f.parent.id; draft(); canvas(); return; }
+    if (e.target.closest("[data-cmt]")) { n.comment.open = n.comment.open === false; draft(); canvas(); return; }
     if (e.target.closest("[data-cmtclose]")) { n.comment.open = false; if (!n.comment.text.trim()) delete n.comment; draft(); canvas(); return; }
     if (e.target.closest("[data-cmtdel]")) { delete n.comment; draft(); canvas(); }
   });
@@ -415,11 +481,13 @@
   $("world").addEventListener("input", e => {
     const el = e.target.closest(".fnode"); if (!el) return; const n = find(flow.root, el.dataset.id).n;
     if (e.target.matches("[data-msg]")) { n.text = e.target.value; grow(e.target); wires(); draft(); }
-    if (e.target.matches("[data-cmttext]")) { n.comment.text = e.target.value; draft(); }
+    if (e.target.matches("[data-cmttext]")) { n.comment.text = e.target.value; grow(e.target); draft(); }
+    if (e.target.matches("[data-sub]")) { n.sub = e.target.textContent.trim(); wires(); draft(); }
   });
-  function toggleComment(on) { commenting = on; $("commentBtn").setAttribute("aria-pressed", String(on)); $("canvas").classList.toggle("commenting", on); $("hint").textContent = on ? "Click a step to leave a comment on it" : "Click a dot under a step to add the next one · drag a step by its name · drag the background to move around"; }
-  $("commentBtn").onclick = () => toggleComment(!commenting);
-  document.addEventListener("keydown", e => {
+  function toggleComment(on) { commenting = on; $("commentBtn").setAttribute("aria-pressed", String(on)); $("canvas").classList.toggle("commenting", on); $("hint").textContent = on ? "Click a step to leave a comment on it. Press Esc to stop." : "Pick a channel from the toolbar, write the prompt, then link each answer path."; }
+  $("commentBtn").onclick = () => { if (step !== 2) { go(2); toggleComment(true); } else toggleComment(!commenting); };
+  $("meAv").textContent = initials(S.get("profile", {}).name || (S.guest ? "John Doe" : "You"));
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-sub]")) { e.preventDefault(); e.target.blur(); }
     if (e.key === "Escape" && commenting) toggleComment(false);
     if (step === 2 && (e.key === "Delete" || e.key === "Backspace") && selected && !e.target.closest("input, textarea, select")) { const f = find(flow.root, selected); if (f && f.parent) { f.parent.kids = f.parent.kids.filter(k => k.node.id !== selected); selected = f.parent.id; draft(); canvas(); } }
   });
