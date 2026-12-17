@@ -72,7 +72,7 @@
 
   const CSS = `
   :host { all: initial; --c: #327a6c; --on: #fff; --tx: #14191e; --tx2: #606d7e; --bd: #d8dde3; --bg: #fff; --sk: #f6f7f8; --danger: #bd312d; --dangerw: #fef4f3; --ok: #266155; --okw: #effaf7; --wa: #25d366; --onwa: #073b1c;
-    font: 400 15px/1.45 "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tx); }
+    font: 400 15px/1.45 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tx); }
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
   button { font: inherit; }
