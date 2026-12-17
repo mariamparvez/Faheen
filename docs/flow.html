@@ -119,32 +119,78 @@
   .canvas-cta .btn svg { width: 18px; height: 18px; }
   .step-next { display: flex; justify-content: space-between; margin-top: 24px; }
   @media (max-width: 1100px) { .tools { bottom: 88px; } }
-  /* Audience — matches the wireframe */
-  .aud { padding: 24px 32px; }
-  .aud-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-  .aud-head h1 { font-size: var(--t-2xl); }
-  .aud-head .row { gap: 8px; }
-  .aud-head input[type=search] { width: 300px; max-width: 100%; border-radius: 999px; padding-left: 36px; background: var(--bg-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23606d7e' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px 50% / 16px; }
+  /* Audience — matches the Audience design */
+  body[data-page="flow"] main:has(#step3:not([hidden])) { background: var(--bg-page); }
+  body[data-page="flow"] .step.aud { padding: 40px 40px 32px; background: var(--bg-page); }
+  .aud-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+  .aud-head h1 { font: 800 var(--t-2xl)/1.15 var(--font-display); letter-spacing: -.01em; margin: 0 0 8px; }
+  .aud-head p { margin: 0; color: var(--text-secondary); font-size: var(--t-md); }
+  .aud-tools { display: flex; gap: 12px; align-items: center; }
+  .aud-search { position: relative; }
+  .aud-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-secondary); pointer-events: none; }
+  .aud-search input { width: 420px; max-width: 60vw; height: 52px; padding-left: 46px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: var(--t-md); background: var(--bg-surface); }
+  .btn.dl { height: 52px; border: 1px solid var(--accent); color: var(--accent-text); background: var(--bg-surface); font-size: var(--t-md); padding: 0 20px; }
+  .btn.dl:hover { background: var(--accent-wash); }
+  .btn.dl svg { width: 18px; height: 18px; }
   .menu { position: relative; }
-  .menu-list { position: absolute; right: 0; top: calc(100% + 4px); background: var(--bg-surface); border: 1.5px solid var(--text); border-radius: 8px; padding: 4px; min-width: 220px; z-index: 10; }
-  .menu-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 6px; font: 500 var(--t-sm)/1.3 var(--font-ui); color: var(--text); cursor: pointer; }
-  .menu-list button:hover { background: var(--bg-hover); }
-  .aud-table { border: 1.5px solid var(--text); border-radius: 8px; overflow: hidden; }
-  .aud-table table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
-  .aud-table th { text-align: left; font-weight: 650; padding: 12px 16px; border-bottom: 1.5px solid var(--text); background: var(--bg-surface); }
-  .aud-table td { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .menu-list { position: absolute; right: 0; top: calc(100% + 12px); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px; min-width: 320px; z-index: 10; box-shadow: var(--shadow-float); }
+  .menu-list .mh { padding: 8px 12px 12px; font-size: var(--t-sm); color: var(--text-secondary); }
+  .menu-list button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: none; padding: 12px; border-radius: 6px; font: 500 var(--t-md)/1.3 var(--font-ui); color: var(--text); cursor: pointer; }
+  .menu-list button svg { width: 18px; height: 18px; color: var(--text-secondary); }
+  .menu-list button:hover, .menu-list button:focus-visible { background: var(--bg-sunken); }
+  .menu-list hr { border: 0; border-top: 1px solid var(--border); margin: 6px 4px; }
+  .aud-table { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .aud-table table { width: 100%; border-collapse: collapse; font-size: var(--t-md); }
+  .aud-table th { text-align: left; font: 500 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); padding: 20px 16px; border-bottom: 1px solid var(--border); background: var(--bg-surface); }
+  .aud-table th:first-child, .aud-table td:first-child { padding-left: 30px; width: 56px; }
+  .aud-table th button { border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .aud-table th button svg { width: 14px; height: 14px; }
+  .aud-table td { padding: 16px; border-bottom: 1px solid var(--border); color: var(--text-secondary); height: 74px; }
+  .aud-table td.nm { color: var(--text); }
   .aud-table tr.sel td { background: var(--accent-wash); }
-  .aud-table .av { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--text-secondary); display: inline-grid; place-items: center; font: 700 10px/1 var(--font-ui); margin-right: 10px; vertical-align: middle; background: var(--bg-surface); }
-  .icon-btn { border: 0; background: none; width: 28px; height: 28px; border-radius: 6px; display: inline-grid; place-items: center; cursor: pointer; color: var(--text); padding: 0; }
-  .icon-btn:hover { background: var(--bg-hover); } .icon-btn.del:hover { color: var(--danger-text); }
-  .icon-btn svg { width: 16px; height: 16px; }
-  .aud-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 16px; }
-  .aud-foot .row { gap: 16px; }
-  .pager { display: flex; gap: 6px; }
-  .pager button, .pager span { min-width: 32px; height: 32px; border: 1.5px solid var(--text); background: var(--bg-surface); border-radius: 6px; font: 600 var(--t-sm)/1 var(--font-ui); cursor: pointer; color: var(--text); display: grid; place-items: center; padding: 0 6px; }
+  .aud-table input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; margin: 0; vertical-align: middle; }
+  .aud-table .av { width: 42px; height: 42px; border-radius: 50%; color: var(--white); display: inline-grid; place-items: center; font: 600 var(--t-sm)/1 var(--font-ui); margin-right: 12px; vertical-align: middle; }
+  .icon-btn { border: 0; background: none; width: 40px; height: 40px; border-radius: 8px; display: inline-grid; place-items: center; cursor: pointer; color: var(--text); padding: 0; }
+  .icon-btn:hover { background: var(--bg-sunken); } .icon-btn.del { color: var(--danger); } .icon-btn.del:hover { background: var(--danger-wash); }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .aud-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 20px 30px; }
+  .aud-foot .left { display: flex; align-items: center; gap: 20px; }
+  .aud-foot b { font-weight: 600; }
+  .btn.wash { background: var(--accent-wash); color: var(--accent-text); border-color: transparent; font-size: var(--t-md); }
+  .btn.wash:hover { background: var(--accent-wash-border); }
+  .btn.wash svg { width: 16px; height: 16px; }
+  .aud-foot .right { display: flex; align-items: center; gap: 24px; color: var(--text-secondary); font-size: var(--t-sm); }
+  .pager { display: flex; gap: 8px; align-items: center; }
+  .pager button, .pager span { min-width: 44px; height: 44px; border: 0; background: none; border-radius: 8px; font: 500 var(--t-md)/1 var(--font-ui); cursor: pointer; color: var(--text-secondary); display: grid; place-items: center; padding: 0 6px; }
   .pager span { cursor: default; }
-  .pager button[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .pager button:disabled { opacity: .35; cursor: default; }
+  .pager .arr { border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text); }
+  .pager button[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+  .pager button:disabled { color: var(--text-placeholder); cursor: default; }
+  .pager button svg { width: 18px; height: 18px; }
+  .aud-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 32px; flex-wrap: wrap; }
+  .aud-note { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: var(--t-md); margin: 0; }
+  .aud-note svg { width: 20px; height: 20px; }
+  .aud-bottom .acts { display: flex; gap: 12px; }
+  .aud-bottom .btn { height: 52px; padding: 0 22px; font-size: var(--t-md); }
+  .aud-bottom .btn svg { width: 18px; height: 18px; }
+  /* Selected contacts dialog */
+  dialog.selDlg { width: min(790px, 94vw); padding: 0; border: 0; border-radius: 8px; }
+  .selDlg .sd-head { padding: 32px 32px 0; }
+  .selDlg .sd-title { display: flex; align-items: center; gap: 12px; }
+  .selDlg .sd-title h2 { font: 700 var(--t-xl)/1.2 var(--font-display); margin: 0; }
+  .selDlg .sd-count { background: var(--accent-wash); color: var(--accent-text); font: 600 var(--t-sm)/1 var(--font-ui); padding: 6px 10px; border-radius: 999px; }
+  .selDlg .sd-x { margin-left: auto; }
+  .selDlg .sd-head p { color: var(--text-secondary); margin: 8px 0 24px; }
+  .selDlg .aud-search input { width: 100%; max-width: none; }
+  .selDlg ul { list-style: none; margin: 16px 32px 0; padding: 0; max-height: 46vh; overflow: auto; }
+  .selDlg li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .selDlg li .av { width: 42px; height: 42px; border-radius: 50%; color: var(--white); display: grid; place-items: center; font: 600 var(--t-sm)/1 var(--font-ui); flex: none; }
+  .selDlg li div { flex: 1; min-width: 0; } .selDlg li b { display: block; font-weight: 500; } .selDlg li span { color: var(--text-secondary); font-size: var(--t-sm); }
+  .selDlg .more { text-align: center; color: var(--text-secondary); font-size: var(--t-sm); padding: 14px 0 20px; }
+  .selDlg .sd-foot { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; border-top: 1px solid var(--border); margin-top: 8px; }
+  .btn.dangerq { color: var(--danger); background: none; border-color: transparent; font-size: var(--t-md); }
+  .btn.dangerq:hover { background: var(--danger-wash); }
+  .btn.dangerq svg { width: 18px; height: 18px; }
   .imp, .dlg { display: grid; gap: 16px; padding: 24px; }
   .imp section { display: grid; gap: 8px; }
   .dlg .field { margin: 0; }
@@ -207,23 +253,30 @@
   <!-- 3 Audience -->
   <section class="step aud" id="step3" aria-labelledby="s3t" hidden>
     <div class="aud-head">
-      <div><h1 id="s3t">Select your audience</h1><p class="muted" id="audSub">Choose who receives this flow.</p></div>
-      <div class="row">
-        <input type="search" id="audSearch" placeholder="Search by name, email or phone" aria-label="Search contacts">
-        <button class="btn" type="button" id="importBtn">Import</button>
-        <div class="menu"><button class="btn" type="button" id="dlBtn" aria-haspopup="true" aria-expanded="false" aria-controls="dlMenu">Download ▾</button>
-          <div class="menu-list" id="dlMenu" hidden><button type="button" data-dl="sel">Selected contacts (CSV)</button><button type="button" data-dl="all">All contacts (CSV)</button></div></div>
+      <div><h1 id="s3t">Select your audience</h1><p id="audSub">Choose who receives this flow.</p></div>
+      <div class="aud-tools">
+        <div class="aud-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="audSearch" placeholder="Search by name, email or phone" aria-label="Search contacts"></div>
+        <div class="menu"><button class="btn dl" type="button" id="dlBtn" aria-haspopup="true" aria-expanded="false" aria-controls="dlMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="menu-list" id="dlMenu" role="menu" hidden><p class="mh" id="dlHead">Download contacts as</p><button type="button" role="menuitem" data-dl="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Excel (.xlsx)</button><button type="button" role="menuitem" data-dl="sheets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>Google Sheets</button><button type="button" role="menuitem" data-dl="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>CSV (.csv)</button><hr><button type="button" role="menuitem" id="importBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Import contacts</button></div></div>
       </div>
     </div>
     <div class="aud-table">
       <table>
-        <thead><tr><th style="width:48px"><input type="checkbox" id="allOnPage" aria-label="Select everyone on this page"></th><th>Name</th><th>Email</th><th>Phone number</th><th>Last active</th><th style="width:96px">Actions</th></tr></thead>
+        <thead><tr><th><input type="checkbox" id="allOnPage" aria-label="Select everyone on this page"></th><th>Name</th><th>Email</th><th>Phone number</th><th><button type="button" id="sortLast" aria-label="Sort by last active">Last active<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></th><th style="width:140px">Actions</th></tr></thead>
         <tbody id="audRows"></tbody>
       </table>
-      <div class="aud-foot"><div class="row"><b id="selCount">0 selected</b><button class="btn sm" type="button" id="viewList" aria-pressed="false">View list ›</button></div><nav class="pager" aria-label="Pages" id="pager"></nav></div>
+      <div class="aud-foot"><div class="left"><b id="selCount">0 selected</b><button class="btn wash" type="button" id="viewList">View list <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="right"><span id="showing"></span><nav class="pager" aria-label="Pages" id="pager"></nav></div></div>
     </div>
-    <div class="step-next"><button class="btn" type="button" data-goto="2">Back</button><button class="btn primary" type="button" data-goto="4">Continue to review</button></div>
+    <div class="aud-bottom"><p class="aud-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg>Contacts who opted out of WhatsApp or SMS are skipped for those channels.</p><div class="acts"><button class="btn" type="button" data-goto="2">Back</button><button class="btn primary" type="button" data-goto="4">Next: review &amp; launch <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
   </section>
+
+  <dialog class="selDlg" id="selDlg" aria-labelledby="sdT">
+    <div class="sd-head"><div class="sd-title"><h2 id="sdT">Selected contacts</h2><span class="sd-count" id="sdCount">0</span><button class="icon-btn sd-x" type="button" id="sdClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <p id="sdSub">These people will receive this flow.</p>
+      <div class="aud-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="sdSearch" placeholder="Search selected contacts" aria-label="Search selected contacts"></div></div>
+    <ul id="sdList"></ul>
+    <div class="sd-foot"><button class="btn dangerq" type="button" id="sdClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Clear selection</button><button class="btn primary" type="button" id="sdDone">Done</button></div>
+  </dialog>
 
   <!-- 4 Review -->
   <section class="step pad" id="step4" aria-labelledby="s4t" hidden>
@@ -493,35 +546,65 @@
   });
 
   /* ---------- 3 audience ---------- */
-  const SAMPLE = ["Aisha Khan", "Rahul Verma", "Priya Raman", "Arjun Mehta", "Sneha Iyer", "Karthik Rao", "Fatima Sheikh", "Vikram Nair", "Ananya Das", "Rohan Gupta", "Meera Pillai", "Imran Qureshi", "Divya Menon", "Siddharth Jain", "Neha Kapoor", "Aditya Singh", "Zara Ahmed", "Harish Kumar", "Pooja Reddy", "Nikhil Bose", "Sana Mirza", "Varun Shetty", "Lakshmi S", "Tanvir Ali"]
-    .map((name, i) => ({ id: "c" + i, name, email: name.toLowerCase().replace(/ /g, ".") + "@example.com", phone: "+91 9" + String(812345670 + i * 7919).slice(0, 9), last: Date.now() - (i * 37 % 30) * 864e5, sample: true }));
+  // Sample audience (shown until the business adds its own contacts): 248 people, first ten as in the design
+  const SAMPLE = (() => {
+    const first10 = [["Aarav Mehta", "aarav.mehta", "+91 98400 12345", 2 / 24], ["Priya Raman", "priya.raman", "+91 99620 48213", .3], ["Farhan Sheikh", "farhan.sheikh", "+91 90030 77821", 1], ["Kavya Iyer", "kavya.iyer", "+91 98840 33106", 1], ["Rohan Das", "rohan.das", "+91 97910 56274", 3], ["Sneha Kulkarni", "sneha.k", "+91 96000 21458", 5], ["Imran Qureshi", "imran.q", "+91 98410 90317", 7], ["Divya Nair", "divya.nair", "+91 95000 64829", 8], ["Arjun Pillai", "arjun.pillai", "+91 99400 18563", 14], ["Meera Joshi", "meera.joshi", "+91 98765 40921", 31]];
+    const F = ["Ananya", "Vikram", "Zara", "Harish", "Pooja", "Nikhil", "Sana", "Varun", "Lakshmi", "Tanvir", "Aditya", "Neha", "Siddharth", "Fatima", "Karthik", "Ishaan", "Riya", "Kabir", "Nisha", "Yusuf"], L = ["Kapoor", "Reddy", "Bose", "Mirza", "Shetty", "Menon", "Jain", "Singh", "Ahmed", "Kumar", "Rao", "Verma", "Gupta", "Ali", "Patel"];
+    const out = first10.map(([name, mail, phone, d], i) => ({ id: "c" + i, name, email: mail + "@example.com", phone, last: Date.now() - d * 864e5, sample: true }));
+    for (let i = 10; i < 248; i++) { const j = i - 10, name = F[j % F.length] + " " + L[Math.floor(j / F.length) % L.length]; out.push({ id: "c" + i, name, email: name.toLowerCase().replace(" ", ".") + "@example.com", phone: "+91 9" + String(8000000000 + i * 7919337).slice(1, 5) + " " + String(10000 + (i * 3571) % 90000), last: Date.now() - (32 + (i * 37) % 300) * 864e5, sample: true }); }
+    return out;
+  })();
   const contacts = () => {
     const edits = S.get("contactEdits", {});
     const mine = S.get("contacts", []).concat(S.get("crm", []).filter(r => r.phone || r.email).map(r => ({ id: r.id, name: r.name || "Visitor", email: r.email || "", phone: r.phone || "", last: r.createdAt, crm: true })));
     return (mine.length ? mine : SAMPLE).filter(c => edits[c.id] !== null).map(c => Object.assign({}, c, edits[c.id] || {}));
   };
   let page = 1, shown = [], onlySel = false, editing = null;
-  const PER = 9, sel = new Set(flow.audience || []);
-  const ago = t => { const d = Math.round((Date.now() - t) / 864e5); return d < 1 ? "Today" : d === 1 ? "Yesterday" : d < 30 ? d + " days ago" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+  const PER = 10, sel = new Set(flow.audience || []);
+  let sortDesc = true;
+  if (!sel.size && !(flow.audience || []).length && !S.get("contacts", []).length && !S.get("crm", []).length) [0, 1, 3, 4, 6, 7].concat(Array.from({ length: 14 }, (_, i) => 12 + i * 3)).forEach(i => sel.add("c" + i));
+  const AVC = ["var(--teal-700)", "var(--neutral-800)", "var(--teal-800)", "var(--neutral-700)", "var(--teal-600)", "var(--teal-950)", "var(--neutral-600)", "var(--neutral-900)"];
+  const avc = c => AVC[[...c.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVC.length];
+  const ini = n => esc(String(n).split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase());
+  const ago = t => { const h = (Date.now() - t) / 36e5, now = new Date(), dt = new Date(t), sameDay = dt.toDateString() === now.toDateString(), d = Math.floor(h / 24);
+    if (h < 1) return Math.max(1, Math.round(h * 60)) + " min ago"; if (h < 4) return Math.round(h) + (Math.round(h) === 1 ? " hour ago" : " hours ago");
+    if (sameDay) return "Today, " + dt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).toUpperCase();
+    if (d <= 1) return "Yesterday"; if (d < 7) return d + " days ago"; if (d < 14) return "1 week ago"; if (d < 30) return Math.floor(d / 7) + " weeks ago"; const m = Math.floor(d / 30); return m === 1 ? "1 month ago" : m + " months ago"; };
+  const EDIT = '<path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/>', DEL = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';
   function audience() {
     const all = contacts(), q = $("audSearch").value.trim();
-    
-    shown = onlySel ? all.filter(c => sel.has(c.id)) : all;
+    shown = all.slice().sort((a, b) => sortDesc ? b.last - a.last : a.last - b.last);
     if (q) { const idx = FaheenSearch.index(shown, { name: 5, phone: 4, email: 4 }); shown = idx.search(q).map(h => h.doc); }
     const pages = Math.max(1, Math.ceil(shown.length / PER)); page = Math.min(page, pages);
     const rows = shown.slice((page - 1) * PER, page * PER);
     $("audRows").innerHTML = rows.map(c => `<tr class="${sel.has(c.id) ? "sel" : ""}"><td><input type="checkbox" data-id="${c.id}" aria-label="Select ${esc(c.name)}"${sel.has(c.id) ? " checked" : ""}></td>
-      <td><span class="av" aria-hidden="true">${esc(c.name.split(" ").map(w => w[0]).slice(0, 2).join(""))}</span>${FaheenSearch.highlight(c.name, q)}</td><td>${FaheenSearch.highlight(c.email, q)}</td><td>${FaheenSearch.highlight(c.phone, q)}</td><td>${ago(c.last)}</td>
-      <td><button class="icon-btn" type="button" data-edit="${c.id}" aria-label="Edit ${esc(c.name)}">${svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>')}</button><button class="icon-btn del" type="button" data-del="${c.id}" aria-label="Delete ${esc(c.name)}">${svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted" style="padding:24px">${q ? `No one matches “${esc(q)}”.` : "Nobody selected yet."}</td></tr>`;
-    $("allOnPage").checked = rows.length > 0 && rows.every(c => sel.has(c.id));
+      <td class="nm"><span class="av" aria-hidden="true" style="background:${avc(c)}">${ini(c.name)}</span>${FaheenSearch.highlight(c.name, q)}</td><td>${FaheenSearch.highlight(c.email, q)}</td><td>${FaheenSearch.highlight(c.phone, q)}</td><td>${ago(c.last)}</td>
+      <td><button class="icon-btn" type="button" data-edit="${c.id}" aria-label="Edit ${esc(c.name)}">${svg(EDIT)}</button><button class="icon-btn del" type="button" data-del="${c.id}" aria-label="Delete ${esc(c.name)}">${svg(DEL)}</button></td></tr>`).join("") || `<tr><td colspan="6" style="padding:24px">${q ? `No one matches “${esc(q)}”.` : "No contacts yet. Use Download › Import contacts to add some."}</td></tr>`;
+    const onPage = rows.filter(c => sel.has(c.id)).length; $("allOnPage").checked = rows.length > 0 && onPage === rows.length; $("allOnPage").indeterminate = onPage > 0 && onPage < rows.length;
     $("selCount").textContent = `${sel.size} selected`;
-    $("viewList").textContent = onlySel ? "‹ View everyone" : "View list ›"; $("viewList").setAttribute("aria-pressed", String(onlySel));
-    $("audSub").textContent = `Choose who receives ${flow.name ? "the " + flow.name : "this flow"}.`;
+    $("audSub").textContent = `Choose who receives ${flow.name ? "the " + flow.name : "this flow"}. You have ${all.length} ${all.length === 1 ? "contact" : "contacts"} in ${flow.campaign}.`;
+    $("dlHead").textContent = `Download ${all.length} ${all.length === 1 ? "contact" : "contacts"} as`;
+    $("showing").textContent = shown.length ? `Showing ${(page - 1) * PER + 1}–${Math.min(page * PER, shown.length)} of ${shown.length} contacts` : "";
     const nums = Array.from({ length: pages }, (_, i) => i + 1).filter(p => p <= 3 || p === pages || Math.abs(p - page) <= 1);
-    let html = `<button type="button" data-page="${page - 1}"${page === 1 ? " disabled" : ""} aria-label="Previous page">‹</button>`, prev = 0;
+    let html = `<button type="button" class="arr" data-page="${page - 1}"${page === 1 ? " disabled" : ""} aria-label="Previous page">${svg('<path d="m15 6-6 6 6 6"/>')}</button>`, prev = 0;
     nums.forEach(p => { if (p - prev > 1) html += `<span aria-hidden="true">…</span>`; html += `<button type="button" data-page="${p}"${p === page ? ' aria-current="page"' : ""} aria-label="Page ${p}">${p}</button>`; prev = p; });
-    $("pager").innerHTML = html + `<button type="button" data-page="${page + 1}"${page === pages ? " disabled" : ""} aria-label="Next page">›</button>`;
+    $("pager").innerHTML = html + `<button type="button" class="arr" data-page="${page + 1}"${page === pages ? " disabled" : ""} aria-label="Next page">${svg('<path d="m9 6 6 6-6 6"/>')}</button>`;
   }
+  function selList() {
+    const all = contacts(), q = $("sdSearch").value.trim(), chosen = all.filter(c => sel.has(c.id));
+    let list = chosen, extra = 0;
+    if (q) { const idx = FaheenSearch.index(chosen, { name: 5, phone: 4, email: 4 }); list = idx.search(q).map(h => h.doc); }
+    else { const pageIds = new Set(shown.slice((page - 1) * PER, page * PER).map(c => c.id)); const here = chosen.filter(c => pageIds.has(c.id)); if (here.length) { list = here; extra = chosen.length - here.length; } }
+    $("sdCount").textContent = chosen.length; $("sdSub").textContent = `These people will receive ${flow.name ? "the " + flow.name : "this flow"}.`;
+    $("sdList").innerHTML = list.map(c => `<li><span class="av" aria-hidden="true" style="background:${avc(c)}">${ini(c.name)}</span><div><b>${FaheenSearch.highlight(c.name, q)}</b><span>${esc(c.email)}${c.email && c.phone ? " · " : ""}${esc(c.phone)}</span></div><button class="icon-btn" type="button" data-unsel="${c.id}" aria-label="Remove ${esc(c.name)}">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></li>`).join("")
+      + (extra ? `<li class="more" style="display:block;border:0">+ ${extra} more on other pages</li>` : "") + (!list.length ? `<li class="more" style="display:block;border:0">${q ? "No selected contact matches." : "Nobody selected yet."}</li>` : "");
+  }
+  $("viewList").onclick = () => { $("sdSearch").value = ""; selList(); $("selDlg").showModal(); };
+  $("sdClose").onclick = $("sdDone").onclick = () => $("selDlg").close();
+  $("sdSearch").oninput = selList;
+  $("sdList").onclick = e => { const b = e.target.closest("[data-unsel]"); if (b) { sel.delete(b.dataset.unsel); saveSel(); audience(); selList(); } };
+  $("sdClear").onclick = () => { sel.clear(); saveSel(); audience(); selList(); };
+  $("sortLast").onclick = () => { sortDesc = !sortDesc; $("sortLast").querySelector("svg").style.transform = sortDesc ? "" : "rotate(180deg)"; audience(); };
   const saveSel = () => { flow.audience = [...sel]; draft(); };
   $("audRows").onchange = e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? sel.add(id) : sel.delete(id); saveSel(); audience(); };
   $("audRows").onclick = e => {
@@ -533,14 +616,42 @@
   $("allOnPage").onchange = e => { shown.slice((page - 1) * PER, page * PER).forEach(c => e.target.checked ? sel.add(c.id) : sel.delete(c.id)); saveSel(); audience(); };
   $("pager").onclick = e => { const b = e.target.closest("button[data-page]"); if (b && !b.disabled) { page = +b.dataset.page; audience(); } };
   $("audSearch").oninput = () => { page = 1; audience(); };
-  $("viewList").onclick = () => { onlySel = !onlySel; page = 1; audience(); };
   $("dlBtn").onclick = () => { const open = $("dlMenu").hidden; $("dlMenu").hidden = !open; $("dlBtn").setAttribute("aria-expanded", String(open)); };
   document.addEventListener("click", e => { if (!e.target.closest(".menu")) { $("dlMenu").hidden = true; $("dlBtn").setAttribute("aria-expanded", "false"); } });
+  // Downloads: Excel (.xlsx built in the browser), Google Sheets (CSV + a new sheet to import into), CSV
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) { // stored (no compression) zip
+    const enc = new TextEncoder(), parts = [], cent = []; let off = 0;
+    const u16 = v => [v & 255, v >> 8 & 255], u32 = v => [v & 255, v >> 8 & 255, v >> 16 & 255, v >>> 24 & 255];
+    for (const [name, text] of files) { const nb = enc.encode(name), data = enc.encode(text), c = crc32(data);
+      const head = [...u32(0x04034b50), ...u16(20), 0, 0, 0, 0, 0, 0, 0, 0, ...u32(c), ...u32(data.length), ...u32(data.length), ...u16(nb.length), 0, 0];
+      parts.push(new Uint8Array(head), nb, data);
+      cent.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), 0, 0, 0, 0, 0, 0, 0, 0, ...u32(c), ...u32(data.length), ...u32(data.length), ...u16(nb.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(off)]), nb);
+      off += head.length + nb.length + data.length; }
+    const cl = cent.reduce((t, x) => t + x.length, 0);
+    return new Blob([...parts, ...cent, new Uint8Array([...u32(0x06054b50), 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cl), ...u32(off), 0, 0])], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  const xml = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function xlsx(rows) {
+    const cell = (v, r, c) => `<c r="${String.fromCharCode(65 + c)}${r}" t="inlineStr"><is><t>${xml(v)}</t></is></c>`;
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r, i) => `<row r="${i + 1}">${r.map((v, j) => cell(v, i + 1, j)).join("")}</row>`).join("")}</sheetData></worksheet>`;
+    return zip([["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Contacts" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ["xl/worksheets/sheet1.xml", sheet]]);
+  }
+  const save = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   $("dlMenu").onclick = e => {
-    const b = e.target.closest("[data-dl]"); if (!b) return;
-    const rows = b.dataset.dl === "sel" ? contacts().filter(c => sel.has(c.id)) : contacts(); $("dlMenu").hidden = true; if (!rows.length) return;
-    const cell = v => `"${String(v).replace(/"/g, '""')}"`;
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["Name,Email,Phone\n" + rows.map(c => [c.name, c.email, c.phone].map(cell).join(",")).join("\n")], { type: "text/csv" })); a.download = (flow.name || "audience") + ".csv"; a.click();
+    if (e.target.closest("#importBtn")) { $("dlMenu").hidden = true; $("impStatus").textContent = ""; $("importDlg").showModal(); return; }
+    const b = e.target.closest("[data-dl]"); if (!b) return; $("dlMenu").hidden = true; $("dlBtn").setAttribute("aria-expanded", "false");
+    const rows = [["Name", "Email", "Phone", "Last active", "Selected"]].concat(contacts().map(c => [c.name, c.email, c.phone, ago(c.last), sel.has(c.id) ? "Yes" : "No"]));
+    const base = (flow.name || "audience").replace(/[^\w -]+/g, "").trim() || "audience";
+    const csv = () => new Blob(["\ufeff" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" });
+    if (b.dataset.dl === "xlsx") save(xlsx(rows), base + ".xlsx");
+    if (b.dataset.dl === "csv") save(csv(), base + ".csv");
+    if (b.dataset.dl === "sheets") { save(csv(), base + ".csv"); window.open("https://sheets.new", "_blank", "noopener"); $("audSub").textContent = "A new Google Sheet opened. In it, choose File › Import › Upload and pick the CSV that just downloaded."; }
   };
   function parseCSV(text) {
     const rows = [[]]; let cur = "", q = false;
@@ -562,7 +673,6 @@
     S.set("contacts", have); page = 1; audience();
     return `Added ${added} ${added === 1 ? "contact" : "contacts"}${skipped ? `, skipped ${skipped} (duplicates, blanks or invalid)` : ""}.`;
   }
-  $("importBtn").onclick = () => { $("impStatus").textContent = ""; $("importDlg").showModal(); };
   $("impFile").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("impStatus").textContent = addRows(parseCSV(await f.text())); };
   $("impLoad").onclick = async () => {
     const m = $("impUrl").value.match(/\/spreadsheets\/d\/([\w-]+)/);
