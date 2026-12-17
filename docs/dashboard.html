@@ -16,20 +16,20 @@
   .greet p { color: var(--text-secondary); font-size: var(--t-md); margin: 0; }
   @media (max-width: 700px) { .greet h1 { font-size: var(--t-2xl); } }
   .top-tools { display: flex; gap: 12px; align-items: center; }
-  .sq { position: relative; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); display: grid; place-items: center; color: var(--text); cursor: pointer; padding: 0; }
-  .sq:hover { background: var(--bg-hover); } .sq svg { width: 20px; height: 20px; }
-  .sq .dot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); border: 2px solid var(--bg-surface); }
+  .sq { position: relative; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); display: grid; place-items: center; color: var(--text); cursor: pointer; padding: 0; }
+  .sq:hover { background: var(--bg-hover); } .sq svg { width: 16px; height: 16px; }
+  .sq .dot { position: absolute; top: 6px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); border: 2px solid var(--bg-surface); }
   .me { position: relative; }
-  .me-btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); font: 500 var(--t-md)/1 var(--font-ui); color: var(--text); cursor: pointer; }
-  .me-btn svg { width: 18px; height: 18px; color: var(--text-secondary); }
-  .me-av { width: 32px; height: 32px; border-radius: 50%; background: var(--teal-700); color: var(--white); display: grid; place-items: center; font: 600 12px/1 var(--font-ui); }
+  .me-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); font: 600 13px/1 var(--font-ui); color: var(--text); cursor: pointer; }
+  .me-btn svg { width: 16px; height: 16px; color: var(--text-secondary); }
+  .me-av { width: 28px; height: 28px; border-radius: 50%; background: var(--teal-700); color: var(--white); display: grid; place-items: center; font: 600 12px/1 var(--font-ui); }
   .me-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; min-width: 200px; box-shadow: var(--shadow-float); z-index: 20; display: grid; }
   .me-menu[hidden] { display: none; }
   .me-menu a { padding: 10px 12px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: var(--t-sm); }
   .me-menu a:hover { background: var(--bg-hover); }
   .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
   .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
-  .grid-bottom { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(0, 2fr); gap: 24px; align-items: stretch; }
+  .grid-bottom { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 2fr); gap: 24px; align-items: stretch; }
   @media (max-width: 1200px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2, .grid-bottom { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .grid3 { grid-template-columns: minmax(0, 1fr); } }
   .dcard { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; }
@@ -56,7 +56,7 @@
   .camp:has(.kebab-btn[aria-expanded="true"]) { z-index: 10; }
   .camp-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
   .camp-foot span { color: var(--text-secondary); font-size: var(--t-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .camp-foot b { display: inline; color: var(--text); font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
-  .camp-foot .btn { position: relative; z-index: 2; height: 44px; font-size: var(--t-md); }
+  .camp-foot .btn { position: relative; z-index: 2; flex: none; }
   .new-camp { border: 1.5px dashed var(--border-strong); border-radius: 8px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; text-align: center; font: inherit; cursor: pointer; transition: border-color var(--fast), background var(--fast); }
   .new-camp:hover { border-color: var(--accent); background: var(--accent-wash); }
   .new-camp i { font-style: normal; width: 52px; height: 52px; border-radius: 8px; background: var(--accent-wash); color: var(--accent); display: grid; place-items: center; font-size: 28px; line-height: 1; margin-bottom: 18px; }
@@ -68,7 +68,7 @@
   .reach-head > div { min-width: 0; }
   .reach-head h2 { font: 600 var(--t-lg)/1.3 var(--font-ui); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .reach-head p { color: var(--text-secondary); font-size: var(--t-md); margin: 2px 0 0; }
-  .range { width: auto; flex: none; height: 44px; padding: 0 40px 0 14px; font-size: var(--t-md); border: 1px solid var(--border-strong); border-radius: 8px; }
+  .range { width: auto; flex: none; height: 36px; padding: 0 34px 0 12px; font-size: 13px; border: 1px solid var(--border-strong); border-radius: 8px; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 20px 0 8px; }
   .legend button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 2px 0; font: 400 var(--t-md)/1.4 var(--font-ui); color: var(--text-secondary); cursor: pointer; }
   .legend button i { width: 9px; height: 9px; border-radius: 50%; }
@@ -93,7 +93,7 @@
   .buy > p { color: var(--text-secondary); font-size: var(--t-md); line-height: 1.6; margin: 16px 0 0; max-width: 40ch; }
   .chips { display: flex; gap: 10px; flex-wrap: wrap; }
   .chips span { font-size: var(--t-md); padding: 6px 12px; border-radius: 8px; background: var(--bg-sunken); color: var(--text-secondary); }
-  .buy .btn { margin-top: auto; width: 100%; height: 52px; font-size: var(--t-md); }
+  .buy .btn { margin-top: auto; align-self: flex-end; }
   /* Needs attention */
   .attn-card { padding: 30px 30px 18px; display: flex; flex-direction: column; }
   .attn-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
@@ -101,16 +101,17 @@
   .attn-head p { color: var(--text-secondary); font-size: var(--t-md); margin: 2px 0 0; }
   .count-dot { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--attention); color: var(--attention-text); font: 600 13px/1 var(--font-ui); }
   .count-dot:empty { display: none; }
-  .view-all { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); text-decoration: none; font-size: var(--t-md); padding: 8px 10px; border-radius: 8px; }
-  .view-all:hover { color: var(--text); background: var(--bg-hover); } .view-all svg { width: 18px; height: 18px; }
+  .card-cta { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 12px; }
+  .attn-card .empty { order: 0; } .attn-card .card-cta { order: 2; }
   .attn { list-style: none; margin: 0; padding: 0; }
   .attn li + li a { border-top: 1px solid var(--border); }
-  .attn li a { display: grid; grid-template-columns: 44px minmax(0, 1.1fr) minmax(120px, 1fr) 150px 20px; gap: 20px; align-items: center; padding: 12px 0; color: inherit; text-decoration: none; }
+  .attn li a { display: grid; grid-template-columns: 44px minmax(140px, 1.4fr) minmax(80px, 1fr) 130px 18px; gap: 20px; align-items: center; padding: 12px 0; color: inherit; text-decoration: none; }
   .attn li a:hover { background: var(--bg-hover); }
   .attn .ic { width: 44px; height: 44px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; }
   .attn .ic svg { width: 20px; height: 20px; }
-  .attn b { display: block; font: 500 var(--t-md)/1.35 var(--font-ui); }
-  .attn small { color: var(--text-secondary); font-size: var(--t-md); }
+  .attn b { display: block; font: 500 var(--t-md)/1.35 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .attn small { display: block; color: var(--text-secondary); font-size: var(--t-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .attn li a > span:nth-child(2) { min-width: 0; }
   .meter { position: relative; height: 8px; background: var(--bg-sunken); border-radius: 999px; }
   .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--attention); }
   .meter.low i { background: var(--danger); }
@@ -154,8 +155,9 @@
       <a class="btn primary" href="channel.html?c=numbers">Browse numbers</a>
     </section>
     <section class="dcard attn-card" aria-labelledby="attnTitle">
-      <div class="attn-head"><div><h2 id="attnTitle">Needs attention <span class="count-dot" id="attnCount"></span></h2><p>Campaigns running below their goal this week</p></div><a class="view-all" href="files.html">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>
+      <div class="attn-head"><div><h2 id="attnTitle">Needs attention <span class="count-dot" id="attnCount"></span></h2><p>Campaigns running below their goal this week</p></div></div>
       <ul class="attn" id="attn"></ul>
+      <div class="card-cta"><a class="btn view-all" href="files.html">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>
       <div class="empty" id="attnEmpty" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i><b>Everything is on track</b>Flows that fall below their goal show up here.</div>
     </section>
   </div>
