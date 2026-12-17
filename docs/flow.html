@@ -10,7 +10,7 @@
   /* Matches the flow builder and audience wireframes: one top bar (breadcrumb · arrow steps · Comment, Share), then the work area. No sidebar. */
   body[data-page="flow"] main { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-surface); }
   .ftop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--bg-surface); position: sticky; top: 0; z-index: 20; }
-  @media (max-width: 1100px) { .ftop { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { .ftop { grid-template-columns: 1fr auto; grid-template-areas: "crumbs acts" "steps steps"; row-gap: 10px; } .ftop .crumbs { grid-area: crumbs; } .ftop .arrows { grid-area: steps; } .ftop .top-acts { grid-area: acts; } }
   .crumbs ol { display: flex; align-items: center; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: var(--t-md); flex-wrap: wrap; }
   .crumbs li { display: flex; align-items: center; gap: 12px; }
   .crumbs li + li::before { content: ""; width: 7px; height: 7px; border: solid var(--text-secondary); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: 4px; }
@@ -132,13 +132,15 @@
   .aud-table { flex: 1; min-height: 160px; display: flex; flex-direction: column; }
   .aud-scroll { flex: 1; min-height: 0; overflow: auto; }
   .aud-table thead th { position: sticky; top: 0; z-index: 2; }
-  .aud-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .aud-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: nowrap; margin-bottom: 16px; }
+  .aud-head > div:first-child { min-width: 0; }
+  .aud-tools { flex: none; }
   .aud-head h1 { font: 800 var(--t-2xl)/1.15 var(--font-display); letter-spacing: -.01em; margin: 0 0 4px; }
   .aud-head p { margin: 0; color: var(--text-secondary); font-size: var(--t-md); }
   .aud-tools { display: flex; gap: 12px; align-items: center; }
   .aud-search { position: relative; }
   .aud-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-secondary); pointer-events: none; }
-  .aud-search input { width: 380px; max-width: 60vw; height: 44px; padding-left: 46px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: var(--t-md); background: var(--bg-surface); }
+  .aud-search input { width: clamp(180px, 26vw, 380px); max-width: none; height: 44px; padding-left: 46px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: var(--t-md); background: var(--bg-surface); }
   .btn.dl { height: 44px; border: 1px solid var(--accent); color: var(--accent-text); background: var(--bg-surface); font-size: var(--t-md); padding: 0 20px; }
   .btn.dl:hover { background: var(--accent-wash); }
   .btn.dl svg { width: 18px; height: 18px; }
@@ -192,6 +194,7 @@
   .selDlg .sd-x { margin-left: auto; }
   .selDlg .sd-head p { color: var(--text-secondary); margin: 8px 0 24px; }
   .selDlg .aud-search input { width: 100%; max-width: none; }
+  @media (max-width: 760px) { .aud-head { flex-wrap: wrap; } }
   .selDlg ul { list-style: none; margin: 16px 32px 0; padding: 0; max-height: 46vh; overflow: auto; }
   .selDlg li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
   .selDlg li .av { width: 42px; height: 42px; border-radius: 50%; color: var(--white); display: grid; place-items: center; font: 600 var(--t-sm)/1 var(--font-ui); flex: none; }
