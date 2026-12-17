@@ -81,7 +81,8 @@
   .launcher:hover { transform: scale(1.06); }
   .launcher svg { width: 36px; height: 36px; }
   .launcher img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-  .launcher .x { width: 24px; height: 24px; }
+  .launcher .x { width: 28px; height: 28px; display: grid; place-items: center; line-height: 0; }
+  .launcher .x svg { width: 28px; height: 28px; display: block; }
   .right .launcher { right: 20px; } .left .launcher { left: 20px; }
   .panel { position: fixed; bottom: 92px; width: 380px; height: min(620px, calc(100vh - 116px)); background: var(--bg); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(20,25,30,.24), 0 2px 6px rgba(20,25,30,.08); z-index: 2147483000; transform-origin: bottom right; animation: open .22s cubic-bezier(.22,1,.36,1); }
   .left .panel { transform-origin: bottom left; }
