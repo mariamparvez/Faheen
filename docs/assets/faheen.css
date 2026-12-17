@@ -68,7 +68,7 @@
   --shadow-lift: 0 1px 2px rgba(20, 25, 30, .08);
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --fast: 140ms; --base: 220ms;
-  --sidebar: 244px;
+  --sidebar: 248px;
 }
 
 /* ---------- Base ---------- */
@@ -92,19 +92,20 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 /* ---------- App shell ---------- */
 .app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
 .app.bare { grid-template-columns: minmax(0, 1fr); }
-.sidebar { background: var(--bg-surface); color: var(--text-secondary); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; padding: var(--s-5) var(--s-3); }
+.sidebar { background: var(--bg-inverse); color: var(--text-inverse-secondary); border-right: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; padding: var(--s-5) var(--s-3); }
 .logo { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-3) var(--s-5); color: var(--text); text-decoration: none; }
+.sidebar .logo { color: var(--text-inverse); }
 .logo svg, .logo img { width: 36px; height: 36px; flex: none; }
 .logo span { font: 750 1.375rem/1 var(--font-display); letter-spacing: -.02em; }
 .side-nav { display: flex; flex-direction: column; gap: 1px; }
-.side-nav a, .side-out { display: flex; align-items: center; gap: var(--s-3); padding: 8px var(--s-3); border-radius: var(--r-sm); color: var(--text-secondary); text-decoration: none; font: 500 var(--t-sm)/1.3 var(--font-ui); transition: background var(--fast), color var(--fast); }
-.side-nav a svg, .side-out svg { width: 18px; height: 18px; flex: none; }
-.side-nav a:hover, .side-out:hover { background: var(--bg-hover); color: var(--text); }
+.side-nav a, .side-out { display: flex; align-items: center; gap: var(--s-3); padding: 12px var(--s-3); border-radius: var(--r-sm); color: var(--text-inverse-secondary); text-decoration: none; font: 500 var(--t-md)/1.3 var(--font-ui); transition: background var(--fast), color var(--fast); }
+.side-nav a svg, .side-out svg { width: 20px; height: 20px; flex: none; }
+.side-nav a:hover, .side-out:hover { background: var(--bg-inverse-raised); color: var(--text-inverse); }
 /* Current page: ink, not brand colour. Green is saved for actions and live states. */
-.side-nav a[aria-current] { background: var(--bg-sunken); color: var(--text); font-weight: 650; }
+.side-nav a[aria-current] { background: var(--bg-inverse-raised); color: var(--text-inverse); font-weight: 600; }
 .side-nav .count { margin-left: auto; font: 700 var(--t-xs)/20px var(--font-ui); background: var(--attention); color: var(--text); border-radius: var(--r-full); padding: 0 7px; }
-.side-label { font-size: var(--t-xs); color: var(--text-placeholder); font-weight: 600; padding: var(--s-5) var(--s-3) var(--s-2); margin: 0; }
-.side-foot { margin-top: auto; padding-top: var(--s-4); display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--border); }
+.side-label { font-size: var(--t-xs); color: var(--text-inverse-tertiary); font-weight: 600; padding: var(--s-5) var(--s-3) var(--s-2); margin: 0; }
+.side-foot { margin-top: auto; padding-top: var(--s-4); display: flex; flex-direction: column; gap: 2px; border-top: 1px solid rgba(255,255,255,.12); }
 .side-out { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; }
 .ai-pill { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-xs); color: var(--text-secondary); text-decoration: none; padding: 8px var(--s-3); border-radius: var(--r-sm); }
 .ai-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); flex: none; }
@@ -113,8 +114,8 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .mobile-bar { display: none; }
 .side-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding-bottom: var(--s-5); }
 .side-top .logo { padding-bottom: 0; min-width: 0; }
-.side-toggle { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-secondary); cursor: pointer; }
-.side-toggle:hover { background: var(--bg-hover); color: var(--text); }
+.side-toggle { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-inverse-tertiary); cursor: pointer; }
+.side-toggle:hover { background: var(--bg-inverse-raised); color: var(--text-inverse); }
 .side-toggle svg { width: 20px; height: 20px; }
 .app { transition: grid-template-columns var(--base) var(--ease-out); }
 .app.collapsed { grid-template-columns: 72px minmax(0, 1fr); }
@@ -123,7 +124,7 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .app.collapsed .side-top .logo { padding: 0; }
 .app.collapsed .side-toggle .chev { transform: rotate(180deg); transform-origin: 14.5px 12px; }
 .app.collapsed .logo span, .app.collapsed .side-nav a span, .app.collapsed .side-out span, .app.collapsed .ai-pill span, .app.collapsed .side-search kbd, .app.collapsed .side-nav .count { display: none; }
-.app.collapsed .side-label { font-size: 0; padding: var(--s-3) 0; margin: 0 var(--s-2); border-top: 1px solid var(--border); }
+.app.collapsed .side-label { font-size: 0; padding: var(--s-3) 0; margin: 0 var(--s-2); border-top: 1px solid rgba(255,255,255,.12); }
 .app.collapsed .side-nav a, .app.collapsed .side-out, .app.collapsed .ai-pill { justify-content: center; padding-left: 0; padding-right: 0; }
 .app.collapsed .side-search { font-size: 0; justify-content: center; padding-left: 0; padding-right: 0; height: 36px; }
 .app.collapsed .side-search::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat; }

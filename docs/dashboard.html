@@ -8,129 +8,119 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/faheen.css">
 <style>
-  .greet { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-6); }
-  .greet h1 { font-size: var(--t-3xl); line-height: 1.05; }
-  .greet p { color: var(--text-secondary); margin-top: var(--s-2); }
+  /* Dashboard — matches the Dashboard design */
+  body[data-page="overview"] main.page { background: var(--bg-surface); padding: 40px 44px 48px; max-width: none; min-height: 100vh; }
+  body[data-page="overview"] { background: var(--bg-surface); }
+  .greet { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+  .greet h1 { font: 800 44px/1.05 var(--font-display); letter-spacing: -.02em; margin: 0 0 8px; }
+  .greet p { color: var(--text-secondary); font-size: var(--t-md); margin: 0; }
   @media (max-width: 700px) { .greet h1 { font-size: var(--t-2xl); } }
-  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
-  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
-  .grid-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--s-4); }
-  @media (max-width: 1100px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 860px) { .grid3, .grid2, .grid-bottom { grid-template-columns: minmax(0, 1fr); } }
-
-  .camp { padding: 16px; display: flex; flex-direction: column; justify-content: center; }
-  .camp-top { display: flex; gap: var(--s-3); align-items: center; }
-  .camp-ic { width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--bg-sunken); display: grid; place-items: center; flex: none; }
-  .camp-ic svg { width: 20px; height: 20px; }
-  .camp h2 { font-size: var(--t-lg); }
-  .camp-top p { color: var(--text-secondary); font-size: var(--t-sm); }
+  .top-tools { display: flex; gap: 12px; align-items: center; }
+  .sq { position: relative; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); display: grid; place-items: center; color: var(--text); cursor: pointer; padding: 0; }
+  .sq:hover { background: var(--bg-hover); } .sq svg { width: 20px; height: 20px; }
+  .sq .dot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); border: 2px solid var(--bg-surface); }
+  .me { position: relative; }
+  .me-btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); font: 500 var(--t-md)/1 var(--font-ui); color: var(--text); cursor: pointer; }
+  .me-btn svg { width: 18px; height: 18px; color: var(--text-secondary); }
+  .me-av { width: 32px; height: 32px; border-radius: 50%; background: var(--teal-700); color: var(--white); display: grid; place-items: center; font: 600 12px/1 var(--font-ui); }
+  .me-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; min-width: 200px; box-shadow: var(--shadow-float); z-index: 20; display: grid; }
+  .me-menu[hidden] { display: none; }
+  .me-menu a { padding: 10px 12px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: var(--t-sm); }
+  .me-menu a:hover { background: var(--bg-hover); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+  .grid-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.06fr); gap: 24px; align-items: stretch; }
+  @media (max-width: 1200px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2, .grid-bottom { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; }
+  /* Campaign cards */
+  .camp { position: relative; padding: 24px; display: flex; flex-direction: column; transition: border-color var(--fast); }
+  .camp:hover { border-color: var(--border-strong); }
+  .camp-top { display: flex; gap: 20px; align-items: center; }
+  .camp-ic { width: 52px; height: 52px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; flex: none; color: var(--text); }
+  .camp-ic svg { width: 24px; height: 24px; }
   .camp-name { flex: 1; min-width: 0; }
-  .camp-name a { color: inherit; text-decoration: none; } .camp-name a:hover { text-decoration: underline; }
-  .kebab { position: relative; align-self: flex-start; }
-  .kebab-btn { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; font-size: 20px; line-height: 1; color: var(--text-secondary); cursor: pointer; }
+  .camp-name h2 { font: 600 var(--t-lg)/1.3 var(--font-ui); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .camp-name a { color: inherit; text-decoration: none; }
+  .camp-name a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .camp-name a:focus-visible { outline: none; } .camp:has(.camp-name a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .camp-name p { color: var(--text-secondary); font-size: var(--t-md); margin: 2px 0 0; }
+  .kebab { position: relative; align-self: flex-start; z-index: 5; }
+  .kebab-btn { width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; font-size: 22px; line-height: 1; color: var(--text-secondary); cursor: pointer; }
   .kebab-btn:hover, .kebab-btn[aria-expanded="true"] { background: var(--bg-sunken); color: var(--text); }
-  .kebab-menu { position: absolute; right: 0; top: 36px; z-index: 30; min-width: 180px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: var(--shadow-float); display: grid; }
+  .kebab-menu { position: absolute; right: 0; top: 40px; z-index: 30; min-width: 180px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; box-shadow: var(--shadow-float); display: grid; }
   .kebab-menu[hidden] { display: none; }
   .kebab-menu a, .kebab-menu button { text-align: left; padding: 8px 12px; border: 0; border-radius: 6px; background: none; font: 500 var(--t-sm)/1.3 var(--font-ui); color: var(--text); text-decoration: none; cursor: pointer; }
   .kebab-menu a:hover, .kebab-menu button:hover { background: var(--bg-hover); }
   .kebab-menu .danger-txt { color: var(--danger-text); }
-  .panel.camp { overflow: visible; position: relative; cursor: pointer; transition: border-color var(--fast); }
-  /* The whole card opens the campaign's files; the menu and New file stay their own buttons */
-  .panel.camp:hover { border-color: var(--text); }
-  .camp-name a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .camp-name a:focus-visible { outline: none; } .panel.camp:has(.camp-name a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .camp .new-file { position: relative; z-index: 2; flex: none; }
-  .camp { justify-content: space-between; gap: 8px; }
-  /* Calls to action sit at the bottom of their card, right-aligned, everywhere */
-  .panel-cta { display: flex; justify-content: flex-end; padding: 8px 16px 12px; border-top: 1px solid var(--border); margin-top: auto; }
-  .buy { justify-content: space-between; } .buy .btn { align-self: flex-end; }
-  .camp-name p b { color: var(--text); font-variant-numeric: tabular-nums; }
-  .camp-name h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kebab { z-index: 5; }
-  .panel.camp:has(.kebab-btn[aria-expanded="true"]) { z-index: 10; }
-  .new-camp { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: transparent; display: flex; align-items: center; justify-content: center; gap: var(--s-2); padding: var(--s-5); text-align: center; font: inherit; color: var(--text); cursor: pointer; min-height: 0; transition: border-color var(--fast), background var(--fast); }
-  .new-camp:hover { border-color: var(--text); background: var(--bg-surface); }
-  .new-camp b { font-size: var(--t-md); }
-  .new-camp span { color: var(--text-secondary); font-size: var(--t-sm); max-width: 26ch; }
-  .new-camp i { font-style: normal; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--text); display: grid; place-items: center; font-size: 20px; line-height: 1; }
-
-
-  .buy { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
-  .buy p { color: var(--text-secondary); font-size: var(--t-sm); }
-  .buy .btn { margin-top: auto; }
-  .chips { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-  .chips span { font-size: var(--t-sm); padding: 4px 10px; border-radius: var(--r-full); background: var(--bg-sunken); }
-
-  .attn { list-style: none; margin: 0; padding: 0; }
-  .attn li a { display: grid; grid-template-columns: 36px minmax(0, 1.2fr) minmax(0, 1fr) 128px 16px; gap: var(--s-3); align-items: center; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--border); color: inherit; text-decoration: none; }
-  .attn li a:hover { background: var(--bg-hover); }
-  .attn .ic { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--bg-sunken); display: grid; place-items: center; }
-  .attn .ic svg { width: 16px; height: 16px; }
-  .attn b { display: block; font-size: var(--t-sm); }
-  .attn small { color: var(--text-secondary); font-size: var(--t-xs); }
-  .meter { position: relative; height: 8px; background: var(--bg-sunken); border-radius: var(--r-full); }
-  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-full); background: var(--attention); }
-  .meter.low i { background: var(--danger); }
-  .meter u { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--text); border-radius: 1px; }
-  .attn .rate { font-size: var(--t-sm); font-weight: 600; }
-  .attn .rate small { display: block; font-weight: 400; }
-  .attn .chev { width: 16px; height: 16px; color: var(--text-secondary); }
-  @media (max-width: 700px) { .attn li a { grid-template-columns: 32px minmax(0, 1fr) 80px; } .attn .meter, .attn .chev { display: none; } }
-  :root { --ch-call: #3a63d8; --ch-whatsapp: #1f8a5b; --ch-email: #c7791a; --ch-messaging: #b04a9b; --ch-ai: #262c34; --ch-rcm: #8e97a3; }
-  .me { position: relative; }
-  .me-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 4px; border: 1.5px solid var(--border); border-radius: 999px; background: var(--bg-surface); font: 600 var(--t-sm)/1 var(--font-ui); color: var(--text); cursor: pointer; }
-  .me-av { width: 32px; height: 32px; border-radius: 50%; background: var(--bg-sunken); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
-  .me-menu { position: absolute; right: 0; top: calc(100% + 4px); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; min-width: 180px; box-shadow: var(--shadow-float); z-index: 20; display: grid; }
-  .me-menu[hidden] { display: none; }
-  .me-menu a { padding: 8px 12px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: var(--t-sm); }
-  .me-menu a:hover { background: var(--bg-hover); }
-  .count-dot { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text); font-size: 12px; font-weight: 700; vertical-align: 2px; margin-left: 4px; }
-  .count-dot:empty { display: none; }
-  .range { width: auto; height: 40px; padding: 0 32px 0 12px; font-size: var(--t-sm); }
-  .chart-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-  .camp-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
-  .camp-foot span { color: var(--text-secondary); font-size: var(--t-sm); } .camp-foot b { color: var(--text); font-variant-numeric: tabular-nums; }
-  .camp-foot .btn { position: relative; z-index: 2; }
-  .bars { list-style: none; margin: 0; padding: 12px 20px 20px; display: grid; gap: 12px; align-content: space-evenly; flex: 1; min-height: 316px; }
-  .bars li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 48px; align-items: center; gap: 12px; font-size: var(--t-sm); }
-  .bars .lab { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
-  .bars .lab svg { width: 16px; height: 16px; flex: none; }
-  .bars .track { height: 8px; background: var(--bg-sunken); border-radius: 8px; overflow: hidden; }
-  .bars .track i { display: block; height: 100%; background: var(--neutral-700, #4a525c); border-radius: 8px; }
-  .bars li.top .track i { background: var(--text); } .bars li.top .lab { color: var(--text); font-weight: 600; }
-  .bars .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .head-ctl { display: flex; gap: 8px; align-items: center; flex: none; }
-  .seg { display: inline-flex; height: 40px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 3px; background: var(--bg-surface); }
-  .seg button { border: 0; background: none; padding: 0 12px; border-radius: 5px; font: 600 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); cursor: pointer; }
-  .seg button:hover { color: var(--text); }
-  .seg button[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent-text); }
-  .legend button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; font: 500 var(--t-xs)/1.4 var(--font-ui); color: var(--text); cursor: pointer; }
-  .legend button i { width: 10px; height: 10px; border-radius: 50%; }
+  .camp:has(.kebab-btn[aria-expanded="true"]) { z-index: 10; }
+  .camp-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .camp-foot span { color: var(--text-secondary); font-size: var(--t-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .camp-foot b { display: inline; color: var(--text); font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .camp-foot .btn { position: relative; z-index: 2; height: 44px; font-size: var(--t-md); }
+  .new-camp { border: 1.5px dashed var(--border-strong); border-radius: 8px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; text-align: center; font: inherit; cursor: pointer; transition: border-color var(--fast), background var(--fast); }
+  .new-camp:hover { border-color: var(--accent); background: var(--accent-wash); }
+  .new-camp i { font-style: normal; width: 52px; height: 52px; border-radius: 8px; background: var(--accent-wash); color: var(--accent); display: grid; place-items: center; font-size: 28px; line-height: 1; margin-bottom: 18px; }
+  .new-camp b { color: var(--accent-text); font: 600 var(--t-lg)/1.3 var(--font-ui); }
+  .new-camp span { color: var(--text-secondary); font-size: var(--t-md); }
+  /* Reach charts */
+  .reach { padding: 28px 30px 20px; display: flex; flex-direction: column; min-width: 0; }
+  .reach-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .reach-head > div { min-width: 0; }
+  .reach-head h2 { font: 600 var(--t-lg)/1.3 var(--font-ui); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reach-head p { color: var(--text-secondary); font-size: var(--t-md); margin: 2px 0 0; }
+  .range { width: auto; flex: none; height: 44px; padding: 0 40px 0 14px; font-size: var(--t-md); border: 1px solid var(--border-strong); border-radius: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 20px 0 8px; }
+  .legend button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 2px 0; font: 400 var(--t-md)/1.4 var(--font-ui); color: var(--text-secondary); cursor: pointer; }
+  .legend button i { width: 9px; height: 9px; border-radius: 50%; }
   .legend button[aria-pressed="false"] { color: var(--text-placeholder); text-decoration: line-through; }
   .legend button[aria-pressed="false"] i { background: var(--border) !important; }
-  .chart { position: relative; height: 236px; margin-top: 12px; padding: 0 12px 8px; overflow: hidden; }
-  .grid2 > .panel, .grid-bottom > .panel { display: flex; flex-direction: column; }
-  .grid2 .panel-head, .grid-bottom .panel-head { padding-top: 16px; padding-bottom: 8px; }
-  .grid-bottom { align-items: stretch; }
-  @media (max-width: 1100px) { .grid-bottom { grid-template-columns: minmax(0, 1fr); } .buy .btn { margin-top: 8px; } }
-  .grid2 .panel-head { flex-wrap: nowrap; align-items: flex-start; }
-  .grid2 .panel-head h2, .grid2 .panel-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .grid2 .panel-head > div { min-width: 0; }
-  .grid2 .range { flex: none; }
+  .chart { position: relative; height: 300px; }
   .chart svg { display: block; overflow: visible; }
-  .chart text { font: 11px var(--font-ui); fill: var(--text-secondary); }
-  .chart .gl { stroke: var(--border); }
-  .chart .ytitle { font-size: 11px; fill: var(--text-secondary); }
-  .chart .endlab { font: 500 11px var(--font-ui); fill: var(--text); }
-  .chart .endlab .ev { font-weight: 700; }
-  .chart polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
-  .chart circle { fill: var(--bg-surface); stroke-width: 2; }
+  .chart text { font: 400 14px var(--font-ui); fill: var(--text-secondary); }
+  .chart .gl { stroke: var(--border); stroke-dasharray: 3 4; }
+  .chart .base { stroke: var(--border-strong); }
+  .chart path.ln { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+  .chart circle { fill: var(--bg-surface); stroke-width: 2.25; }
   .chart .hover { stroke: var(--text-secondary); stroke-dasharray: 3 3; }
-  .tip { position: absolute; top: 8px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; box-shadow: var(--shadow-float); font-size: var(--t-xs); display: grid; gap: 2px; min-width: 150px; pointer-events: none; z-index: 5; }
+  .tip { position: absolute; top: 8px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; box-shadow: var(--shadow-float); font-size: var(--t-xs); display: grid; gap: 4px; min-width: 170px; pointer-events: none; z-index: 5; }
   .tip[hidden] { display: none; }
   .tip span { display: flex; align-items: center; gap: 6px; } .tip i { width: 8px; height: 8px; border-radius: 50%; } .tip em { margin-left: auto; font-style: normal; font-weight: 600; }
-  .sample-note { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; margin: 0 0 var(--s-4); font-size: var(--t-sm); color: var(--text-secondary); }
+  :root { --ch-call: #3a63d8; --ch-whatsapp: #1f8a5b; --ch-email: #c7791a; --ch-messaging: #b04a9b; --ch-ai: #262c34; --ch-rcm: #8e97a3; }
+  /* Buy a phone number */
+  .buy { padding: 30px; display: flex; flex-direction: column; gap: 16px; }
+  .buy h2 { font: 600 var(--t-lg)/1.3 var(--font-ui); margin: 0; }
+  .buy .camp-top p { color: var(--text-secondary); margin: 2px 0 0; font-size: var(--t-md); }
+  .buy > p { color: var(--text-secondary); font-size: var(--t-md); line-height: 1.6; margin: 16px 0 0; max-width: 40ch; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chips span { font-size: var(--t-md); padding: 6px 12px; border-radius: 8px; background: var(--bg-sunken); color: var(--text-secondary); }
+  .buy .btn { margin-top: auto; width: 100%; height: 52px; font-size: var(--t-md); }
+  /* Needs attention */
+  .attn-card { padding: 30px 30px 18px; display: flex; flex-direction: column; }
+  .attn-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+  .attn-head h2 { font: 600 var(--t-lg)/1.3 var(--font-ui); margin: 0; display: flex; align-items: center; gap: 10px; }
+  .attn-head p { color: var(--text-secondary); font-size: var(--t-md); margin: 2px 0 0; }
+  .count-dot { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--attention); color: var(--attention-text); font: 600 13px/1 var(--font-ui); }
+  .count-dot:empty { display: none; }
+  .view-all { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); text-decoration: none; font-size: var(--t-md); padding: 8px 10px; border-radius: 8px; }
+  .view-all:hover { color: var(--text); background: var(--bg-hover); } .view-all svg { width: 18px; height: 18px; }
+  .attn { list-style: none; margin: 0; padding: 0; }
+  .attn li + li a { border-top: 1px solid var(--border); }
+  .attn li a { display: grid; grid-template-columns: 44px minmax(0, 1.1fr) minmax(120px, 1fr) 150px 20px; gap: 20px; align-items: center; padding: 12px 0; color: inherit; text-decoration: none; }
+  .attn li a:hover { background: var(--bg-hover); }
+  .attn .ic { width: 44px; height: 44px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; }
+  .attn .ic svg { width: 20px; height: 20px; }
+  .attn b { display: block; font: 500 var(--t-md)/1.35 var(--font-ui); }
+  .attn small { color: var(--text-secondary); font-size: var(--t-md); }
+  .meter { position: relative; height: 8px; background: var(--bg-sunken); border-radius: 999px; }
+  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--attention); }
+  .meter.low i { background: var(--danger); }
+  .meter u { position: absolute; top: -8px; width: 2.5px; height: 24px; background: var(--text); border-radius: 1px; }
+  .attn .rate { font: 600 var(--t-md)/1.35 var(--font-ui); color: var(--attention-text); }
+  .attn .rate.low { color: var(--danger-text); }
+  .attn .rate small { display: block; font-weight: 400; color: var(--text-secondary); }
+  .attn .chev { width: 18px; height: 18px; color: var(--text-secondary); }
+  @media (max-width: 760px) { .attn li a { grid-template-columns: 44px minmax(0, 1fr) 110px; } .attn .meter, .attn .chev { display: none; } }
+  .empty { padding: 16px 0; color: var(--text-secondary); } .empty b { display: block; color: var(--text); }
   dialog form { display: grid; gap: var(--s-3); padding: var(--s-6); }
   dialog .field { margin: 0; }
 </style>
@@ -138,9 +128,13 @@
 <body data-page="overview">
 <main class="page">
   <header class="greet">
-    <div><h1 id="hello">Hello</h1><p>Here's how your campaigns are reaching customers.</p></div>
-    <div class="me"><button class="me-btn" type="button" id="meBtn" aria-haspopup="true" aria-expanded="false" aria-controls="meMenu"><span class="me-av" id="meAv" aria-hidden="true"></span><span id="meName">You</span> ▾</button>
-      <div class="me-menu" id="meMenu" hidden><a href="settings.html">Settings</a><a href="onboarding.html">Workspace setup</a><a href="signed-out.html" id="meOut">Sign out</a></div></div>
+    <div><h1 id="hello">Hello</h1><p>Here's how your campaigns are reaching customers across all six channels.</p></div>
+    <div class="top-tools">
+      <button class="sq" type="button" id="findBtn" aria-label="Search (Ctrl K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <a class="sq" href="files.html" aria-label="Notifications: flows that need attention"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="bellDot" hidden></span></a>
+      <div class="me"><button class="me-btn" type="button" id="meBtn" aria-haspopup="true" aria-expanded="false" aria-controls="meMenu"><span class="me-av" id="meAv" aria-hidden="true"></span><span id="meName">You</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="me-menu" id="meMenu" hidden><a href="files.html">All files</a><a href="crm.html">Customers</a><a href="settings.html">Settings</a><a href="onboarding.html">Workspace setup</a><a href="signed-out.html" id="meOut">Sign out</a></div></div>
+    </div>
   </header>
 
   <section aria-label="Campaigns" class="grid3" id="campaigns"></section>
@@ -148,17 +142,16 @@
   <div class="grid2" id="reach"></div>
 
   <div class="grid-bottom">
-    <section class="panel buy" aria-labelledby="buyTitle">
-      <div class="camp-top"><span class="camp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
-        <div><h2 id="buyTitle" style="font-size:var(--t-lg)">Get a phone number</h2><p>Local, toll-free and mobile</p></div></div>
-      <p>Pick a number and connect it to any campaign for calls and messages.</p>
+    <section class="card buy" aria-labelledby="buyTitle">
+      <div class="camp-top"><span class="camp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+        <div><h2 id="buyTitle">Buy a phone number</h2><p>Local, toll-free and mobile</p></div></div>
+      <p>Get a number in minutes and connect it to any campaign for calls and messages.</p>
       <div class="chips"><span>+91 India</span><span>+1 US</span><span>+44 UK</span></div>
-      <a class="btn" href="channel.html?c=numbers">Browse numbers</a>
+      <a class="btn primary" href="channel.html?c=numbers">Browse numbers</a>
     </section>
-    <section class="panel" aria-labelledby="attnTitle">
-      <div class="panel-head"><div><h2 id="attnTitle">Needs attention <span class="count-dot" id="attnCount"></span></h2><p>Flows running below their goal</p></div></div>
+    <section class="card attn-card" aria-labelledby="attnTitle">
+      <div class="attn-head"><div><h2 id="attnTitle">Needs attention <span class="count-dot" id="attnCount"></span></h2><p>Campaigns running below their goal this week</p></div><a class="view-all" href="files.html">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>
       <ul class="attn" id="attn"></ul>
-      <div class="panel-cta"><a class="btn sm" href="files.html">View all ›</a></div>
       <div class="empty" id="attnEmpty" hidden><b>Everything is on track</b>Flows that fall below their goal show up here.</div>
     </section>
   </div>
@@ -188,7 +181,8 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const k = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(n);
   const hr = new Date().getHours(), first = (S.get("profile", {}).name || "").split(" ")[0];
-  $("hello").textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? `, ${first}` : "");
+  const who = S.get("profile", {}).name || (S.guest ? "John Doe" : "");
+  $("hello").textContent = `Hey ${who || "there"}, happy ${hr < 12 ? "morning" : hr < 17 ? "afternoon" : "evening"}!`;
   const ICONS = { "Marketing": '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1ZM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>', "Customer support": '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/>' };
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
@@ -202,34 +196,31 @@
     const d = new Date(now.getFullYear(), now.getMonth() - back, 1); return MON[d.getMonth()]; }); };
   const series = (c, ch, r) => { const month = (c.reach || {})[ch] || 0, seed = ch.length * 7 + c.name.length, per = r.unit === "day" ? month / 30 : month;
     return Array.from({ length: r.n }, (_, m) => { const t = r.n === 1 ? 1 : m / (r.n - 1); return Math.max(0, Math.round(per * (0.55 + t * 0.45 + Math.sin(seed + m * 1.7) * 0.08))); }); };
+  // Smooth line through points (Catmull-Rom as cubic Béziers)
+  const smooth = pts => pts.map((p, i) => { if (!i) return `M${p[0]},${p[1]}`; const p0 = pts[i - 2] || pts[i - 1], p1 = pts[i - 1], p3 = pts[i + 1] || p; const c1 = [p1[0] + (p[0] - p0[0]) / 6, p1[1] + (p[1] - p0[1]) / 6], c2 = [p[0] - (p3[0] - p1[0]) / 6, p[1] - (p3[1] - p1[1]) / 6]; return `C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p[0]},${p[1]}`; }).join(" ");
+  const tick = v => v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0).replace(/\.0$/, "") + "k" : String(v);
   function drawLines(box, c, key) {
-    const r = RANGES[key] || RANGES.d30, n = r.n;
-    const W = Math.max(240, (box.clientWidth || 520) - 24), H = Math.max(64, (box.clientHeight || 200) - 8), L = 52, B = 24, T = 8, R = 118;
-    const months = labelsFor(r), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
+    const r = RANGES[key] || RANGES.m6, n = r.n;
+    const W = Math.max(240, box.clientWidth || 520), H = Math.max(120, box.clientHeight || 300), L = 48, B = 40, T = 10, R = 14;
+    const labels = labelsFor(r), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
     const data = chans.map(ch => ({ ch, v: series(c, ch.id, r) }));
-    // Whole-number ticks only, never repeated: 1, 2, 5 × 10^k, at least 1.
-    const max = Math.max(1, ...data.flatMap(d => d.v)), rows = Math.max(2, Math.floor((H - T - B) / 28));
-    let step = 1; for (const m of [1, 2, 5]) { const mag = Math.pow(10, Math.floor(Math.log10(max / rows))); const s2 = Math.max(1, m * mag); if (max / s2 <= rows) { step = s2; break; } step = Math.max(1, 10 * mag); }
-    while (max / step > rows) step *= 2;
-    const step2 = step, top = Math.max(step, Math.ceil(max / step) * step);
+    // Ticks: 4 even steps of a round number (0, 2.5k, 5k, 7.5k, 10k), whole numbers only, never repeated
+    const max = Math.max(1, ...data.flatMap(d => d.v)); let step = 1;
+    const mag = Math.pow(10, Math.floor(Math.log10(max / 4))); for (const m of [1, 2, 2.5, 5, 10]) { const s2 = Math.max(1, m * mag); if (s2 * 4 >= max && Number.isInteger(s2)) { step = s2; break; } }
+    while (step * 4 < max) step *= 2;
+    const top = step * 4;
     const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - v / top);
     let g = "";
-    for (let t = 0; t <= top + 1e-9; t += step2) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="gl"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${k(Math.round(t))}</text>`;
-    const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 56))));
-    months.forEach((m, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${m}</text>`; });
-    data.forEach(d => { g += `<polyline points="${d.v.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" style="stroke:var(--ch-${d.ch.id})"/><circle cx="${x(n - 1)}" cy="${y(d.v[n - 1])}" r="4" style="stroke:var(--ch-${d.ch.id})"/>`; });
-    // Y-axis title + each channel's latest number labelled at the end of its line (spread so labels never overlap)
-    g += `<text class="ytitle" transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">People reached</text>`;
-    const ends = data.map(d => ({ d, v: d.v[n - 1], y: y(d.v[n - 1]) })).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-    const over = ends.length ? ends[ends.length - 1].y - (H - B) : 0; if (over > 0) ends.forEach(e => e.y -= over);
-    ends.forEach(e => { g += `<circle cx="${W - R + 12}" cy="${e.y}" r="3.5" style="fill:var(--ch-${e.d.ch.id});stroke:none"/><text class="endlab" x="${W - R + 20}" y="${e.y + 4}"><tspan class="ev">${k(e.v)}</tspan> ${e.d.ch.name}</text>`; });
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} reach by channel, ${months[0]} to ${months[n - 1]}">${g}<line class="hover" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/></svg><div class="tip" hidden></div>`;
+    for (let t = 0; t <= top + 1e-9; t += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="${t ? "gl" : "base"}"/><text x="${L - 14}" y="${y(t) + 5}" text-anchor="end">${tick(t)}</text>`;
+    const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 64))));
+    labels.forEach((m, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m}</text>`; });
+    data.forEach(d => { g += `<path class="ln" d="${smooth(d.v.map((v, i) => [x(i), y(v)]))}" style="stroke:var(--ch-${d.ch.id})"/><circle cx="${x(n - 1)}" cy="${y(d.v[n - 1])}" r="5" style="stroke:var(--ch-${d.ch.id})"/>`; });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} reach by channel, ${labels[0]} to ${labels[n - 1]}">${g}<line class="hover" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/></svg><div class="tip" hidden></div>`;
     const svgEl = box.querySelector("svg"), tip = box.querySelector(".tip"), hl = box.querySelector(".hover");
-    svgEl.onpointermove = e => { const r = svgEl.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width, i = Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, n - 1)))));
+    svgEl.onpointermove = e => { const rc = svgEl.getBoundingClientRect(), px = (e.clientX - rc.left) * W / rc.width, i = Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, n - 1)))));
       hl.setAttribute("x1", x(i)); hl.setAttribute("x2", x(i)); hl.style.display = "";
-      tip.hidden = false; tip.innerHTML = `<b>${months[i]}</b>` + data.slice().sort((a, b) => b.v[i] - a.v[i]).map(d => `<span><i style="background:var(--ch-${d.ch.id})"></i>${d.ch.name}<em>${d.v[i].toLocaleString("en-IN")}</em></span>`).join("");
-      tip.style.left = Math.min(r.width - 170, (x(i) * r.width / W) + 12) + "px"; };
+      tip.hidden = false; tip.innerHTML = `<b>${labels[i]}</b>` + data.slice().sort((a, b) => b.v[i] - a.v[i]).map(d => `<span><i style="background:var(--ch-${d.ch.id})"></i>${d.ch.name}<em>${d.v[i].toLocaleString("en-IN")}</em></span>`).join("");
+      tip.style.left = Math.min(rc.width - 180, (x(i) * rc.width / W) + 12) + "px"; };
     svgEl.onpointerleave = () => { tip.hidden = true; hl.style.display = "none"; };
   }
   document.addEventListener("click", e => {
@@ -247,47 +238,42 @@
   const ranges = (() => { try { return JSON.parse(localStorage.getItem("faheen-reach-range") || "{}"); } catch (e) { return {}; } })();
   document.addEventListener("change", e => { const sel = e.target.closest("[data-range]"); if (!sel) return; ranges[sel.dataset.range] = sel.value; try { localStorage.setItem("faheen-reach-range", JSON.stringify(ranges)); } catch (er) {} render(); });
   const prof = S.get("profile", {});
-  $("meName").textContent = prof.name || (S.guest ? "Mariam Parvez" : "You");
+  $("meName").textContent = prof.name || (S.guest ? "John Doe" : "You");
+  $("findBtn").onclick = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
   $("meAv").textContent = ($("meName").textContent.split(" ").map(w => w[0]).slice(0, 2).join("") || "Y").toUpperCase();
   $("meBtn").onclick = () => { const open = $("meMenu").hidden; $("meMenu").hidden = !open; $("meBtn").setAttribute("aria-expanded", String(open)); };
   document.addEventListener("click", e => { if (!e.target.closest(".me")) { $("meMenu").hidden = true; $("meBtn").setAttribute("aria-expanded", "false"); } });
   $("meOut").onclick = e => { e.preventDefault(); const b = document.getElementById("signOut"); if (b) b.click(); else location.assign("signed-out.html"); };
-
-  const modes = (() => { try { return JSON.parse(localStorage.getItem("faheen-reach-mode") || "{}"); } catch (e) { return {}; } })();
-  const mode = i => modes[i] || "bars";
-  document.addEventListener("click", e => { const b = e.target.closest("[data-mode-set]"); if (!b) return; const [i, m] = b.dataset.modeSet.split(":"); modes[i] = m;
-    try { localStorage.setItem("faheen-reach-mode", JSON.stringify(modes)); } catch (er) {} render(); const nb = document.querySelector(`[data-mode-set="${i}:${m}"]`); if (nb) nb.focus(); });
 
   function render() {
     const list = C.all(), sample = C.isSample();
     
     $("campaigns").innerHTML = list.map(c => {
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
-      return `<article class="panel camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
+      return `<article class="card camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
         <div class="camp-name"><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"}${live ? ` · ${live} live` : ""}</p></div>
         <div class="kebab"><button type="button" class="kebab-btn" aria-label="More for ${esc(c.name)}" aria-haspopup="true" aria-expanded="false" data-kebab="${esc(c.name)}">⋯</button>
           <div class="kebab-menu" hidden><a href="files.html?campaign=${encodeURIComponent(c.name)}">Open files</a><button type="button" data-rename="${esc(c.name)}">Rename</button><button type="button" data-delcamp="${esc(c.name)}" class="danger-txt">Delete campaign</button></div></div></div>
-        <div class="camp-foot"><span title="People reached this month"><b>${k(reached)}</b> reached</span><a class="btn sm new-file" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">+ New file</a></div></article>`;
-    }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b></button>`;
+        <div class="camp-foot"><span><b>${k(reached)}</b>reached this month</span><a class="btn new-file" href="flow.html?step=1&campaign=${encodeURIComponent(c.name)}">${svg('<path d="M12 5v14M5 12h14"/>')}New file</a></div></article>`;
+    }).join("") + `<button class="new-camp" type="button" id="addCamp"><i aria-hidden="true">+</i><b>Create a campaign</b><span>Group flows for sales, OTP, alerts or any goal</span></button>`;
     $("addCamp").onclick = () => { pendingCamp = null; $("campName").value = ""; $("newCampTitle").textContent = "Create a campaign"; $("campOk").textContent = "Create campaign"; $("newCamp").showModal(); };
 
     $("reach").innerHTML = list.slice(0, 2).map((c, i) => {
-      const rows = C.CHANNELS.map(ch => ({ ch, v: (c.reach || {})[ch.id] || 0 })), max = Math.max(1, ...rows.map(r => r.v)), top = Math.max(...rows.map(r => r.v)), m = mode(i);
-      return `<section class="panel" aria-labelledby="reach${i}" data-mode="${m}"><div class="panel-head"><div><h2 id="reach${i}" title="${esc(c.name)} reach by channel">${esc(c.name)}</h2><p>${m === "bars" ? "Reach by channel, this month" : (RANGES[ranges[i] || "d30"].unit === "day" ? "Reach by channel, each day" : "Reach by channel, each month")}</p></div>
-        <div class="head-ctl"><div class="seg" role="group" aria-label="Chart type"><button type="button" data-mode-set="${i}:bars" aria-pressed="${m === "bars"}">Bars</button><button type="button" data-mode-set="${i}:lines" aria-pressed="${m === "lines"}">Lines</button></div></div></div>
-        ${m === "bars" ? `<ul class="bars">${rows.map(r => `<li class="${r.v && r.v === top ? "top" : ""}"><span class="lab">${C.icon(r.ch.id)}${r.ch.name}</span><span class="track" role="img" aria-label="${r.ch.name}: ${r.v.toLocaleString("en-IN")} people"><i style="width:${r.v / max * 100}%"></i></span><span class="val">${k(r.v)}</span></li>`).join("")}</ul>`
-        : `<div class="chart" data-chart="${i}"></div><div class="chart-foot"><div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.name}</button>`).join("")}</div><select class="range" data-range="${i}" aria-label="Time range">${Object.entries({ d7: "Last 7 days", d30: "Last 30 days", m3: "Last 3 months", m6: "Last 6 months" }).map(([v, l]) => `<option value="${v}"${(ranges[i] || "d30") === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>`}</section>`;
+      const key = ranges[i] || "m6", nf = c.flows.length;
+      return `<section class="card reach" aria-labelledby="reach${i}"><div class="reach-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2><p>Unique users across ${nf} ${esc(c.name.toLowerCase())} ${nf === 1 ? "file" : "files"}</p></div>
+        <select class="range" data-range="${i}" aria-label="Time range">${Object.entries({ m6: "Last 6 months", m3: "Last 3 months", d30: "Last 30 days", d7: "Last 7 days" }).map(([v, l]) => `<option value="${v}"${key === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.id === "messaging" ? "Messaging" : ch.name}</button>`).join("")}</div>
+        <div class="chart" data-chart="${i}"></div></section>`;
     }).join("");
-    // Redraw each line chart whenever its box changes size, so it always fits its panel exactly.
     list.slice(0, 2).forEach((c, i) => { const box = $("reach").querySelector(`[data-chart="${i}"]`); if (!box) return; let last = "";
-      new ResizeObserver(() => { const k2 = box.clientWidth + "x" + box.clientHeight; if (k2 === last) return; last = k2; const rs = $("reach").querySelector(`[data-range="${i}"]`); drawLines(box, c, rs ? rs.value : "d30"); }).observe(box); });
+      new ResizeObserver(() => { const k2 = box.clientWidth + "x" + box.clientHeight; if (k2 === last) return; last = k2; drawLines(box, c, ranges[i] || "m6"); }).observe(box); });
     const behind = list.flatMap(c => c.flows.filter(f => f.status === "Live" && f.goal && f.rate < f.goal).map(f => Object.assign({ campaign: c.name }, f)));
-    $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length;
+    $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length; $("bellDot").hidden = !behind.length;
     $("attn").innerHTML = behind.map(f => {
-      const low = f.rate < f.goal * 0.7, ch = C.CHANNELS.find(x => x.id === f.channel) || C.CHANNELS[3];
+      const low = f.goal - f.rate > 28, ch = C.CHANNELS.find(x => x.id === f.channel) || C.CHANNELS[3];
       return `<li><a href="flow.html?id=${encodeURIComponent(f.id)}"><span class="ic">${C.icon(f.channel)}</span><span><b>${esc(f.name)}</b><small>${ch.name} · ${esc(f.campaign)}</small></span>
         <span class="meter${low ? " low" : ""}" role="img" aria-label="${f.rate}% ${f.metric}, goal ${f.goal}%"><i style="width:${f.rate}%"></i><u style="left:${f.goal}%"></u></span>
-        <span class="rate">${f.rate}% ${esc(f.metric)}<small class="muted">Goal ${f.goal}%</small></span>${svg('<path d="m9 6 6 6-6 6"/>').replace("<svg", '<svg class="chev"')}</a></li>`;
+        <span class="rate${low ? " low" : ""}">${f.rate}% ${esc(f.metric)}<small>Goal ${f.goal}%</small></span>${svg('<path d="m9 6 6 6-6 6"/>').replace("<svg", '<svg class="chev"')}</a></li>`;
     }).join("");
     $("attnEmpty").hidden = behind.length > 0; $("attn").hidden = !behind.length;
   }

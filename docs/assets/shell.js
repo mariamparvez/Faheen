@@ -71,6 +71,7 @@
     out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
     ds: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   };
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const page = document.body.dataset.page || "";
@@ -87,10 +88,8 @@
   side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
   side.innerHTML = `
     <div class="side-top"><a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a><button class="side-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="chev" d="M15.5 10 13.5 12l2 2"/></svg></button></div>
-    <button class="side-search" type="button" aria-keyshortcuts="Control+K Meta+K">Search<kbd>Ctrl K</kbd></button>
     <nav class="side-nav" aria-label="Main">
-      ${link(overview, "overview", "home", "Dashboard")}
-      ${link("files.html", "files", "flow", "All files")}
+      ${link(overview, "overview", "grid", "Dashboard")}
     </nav>
     <p class="side-label">Channels</p>
     <nav class="side-nav" aria-label="Channels">
@@ -98,14 +97,7 @@
       ${link("chatbot.html", "chatbot", "bot", "AI chatbot")}
       ${chan("rcm", "plug", "RCM integration")}
     </nav>
-    <p class="side-label">Audience</p>
-    <nav class="side-nav" aria-label="Audience">
-      ${link("crm.html", "crm", "crm", "Customers", newLeads ? `<span class="count" aria-label="${newLeads} new">${newLeads}</span>` : "")}
-      ${chan("numbers", "phone", "Phone numbers")}
-    </nav>
     <div class="side-foot">
-      <nav class="side-nav" aria-label="Workspace">${link("settings.html", "settings", "settings", "Settings")}</nav>
-      <a class="ai-pill${ai ? " on" : ""}" href="settings.html"><i></i>${ai ? `<span><b>${ai}</b> connected</span>` : "<span>AI not connected</span>"}</a>
       <button class="side-out" type="button" id="signOut">${svg(I.out)}<span>${guest ? "Leave demo" : "Sign out"}</span></button>
     </div>`;
 
@@ -189,7 +181,7 @@
     input.value = ""; paint(); qs.hidden = false; input.focus();
     document.addEventListener("keydown", keys, true);
   }
-  side.querySelector(".side-search").onclick = () => { close(); openSearch(); };
+  const ss = side.querySelector(".side-search"); if (ss) ss.onclick = () => { close(); openSearch(); };
   document.addEventListener("keydown", e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable;
     if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) { if (qs && !qs.hidden) return; e.preventDefault(); openSearch(); }

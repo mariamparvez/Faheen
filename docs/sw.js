@@ -2,7 +2,7 @@
 // Pages: network first, so a new release shows as soon as it's online; the cached copy is the fallback.
 // CSS, JS, fonts and images: served from cache at once and refreshed in the background.
 // Never cached: anything that isn't a GET to Faheen itself (Gemini, Claude, Google sign-in, Firebase).
-const VERSION = "faheen-v13";
+const VERSION = "faheen-v14";
 const SHELL = ["index.html", "signed-out.html", "onboarding.html", "dashboard.html", "files.html", "flow.html", "channel.html", "chatbot.html", "builder.html", "install.html", "crm.html", "settings.html",
   "assets/faheen.css", "assets/auth.css", "assets/shell.js", "assets/campaigns.js", "assets/charts.js", "assets/search.js",
   "assets/account.js", "assets/portal-auth.js", "assets/firebase-config.js", "assets/logo.svg", "widget.js"];
