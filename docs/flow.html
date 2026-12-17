@@ -43,6 +43,10 @@
   body[data-page="flow"] main:has(#step2:not([hidden])) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
   .canvas { position: relative; flex: 1; min-height: 360px; overflow: hidden; background-color: var(--bg-page); background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 24px 24px; cursor: grab; touch-action: none; }
   .canvas.panning { cursor: grabbing; }
+  /* Dragging steps or the canvas never selects text; typing areas stay selectable */
+  .canvas { -webkit-user-select: none; user-select: none; }
+  .canvas textarea, .canvas [contenteditable], .canvas input, .canvas select { -webkit-user-select: text; user-select: text; }
+  .canvas.dragging, .canvas.dragging * { -webkit-user-select: none !important; user-select: none !important; }
   .canvas.commenting, .canvas.commenting .fnode { cursor: crosshair; }
   .canvas-title { position: absolute; top: 24px; left: 32px; z-index: 5; pointer-events: none; }
   .canvas-title p { margin: 0; font-size: var(--t-sm); color: var(--text-secondary); }
@@ -506,14 +510,14 @@
     else if (selected) { selected = null; $("world").querySelectorAll(".fnode.sel").forEach(x => x.classList.remove("sel")); wires(); }
     if (head && el) { const n = find(flow.root, el.dataset.id).n; drag = { kind: "node", n, el, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y }; }
     else if (!el) { drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y }; $("canvas").classList.add("panning"); }
-    if (drag) $("canvas").setPointerCapture(e.pointerId);
+    if (drag) { e.preventDefault(); window.getSelection().removeAllRanges(); $("canvas").classList.add("dragging"); $("canvas").setPointerCapture(e.pointerId); }
   });
   $("canvas").addEventListener("pointermove", e => {
     if (!drag) return;
     if (drag.kind === "pan") { view.x = drag.vx + e.clientX - drag.sx; view.y = drag.vy + e.clientY - drag.sy; applyView(); }
     else { drag.n.x = Math.round((drag.ox + (e.clientX - drag.sx) / view.k) / 8) * 8; drag.n.y = Math.round((drag.oy + (e.clientY - drag.sy) / view.k) / 8) * 8; drag.el.style.left = drag.n.x + "px"; drag.el.style.top = drag.n.y + "px"; wires(); }
   });
-  $("canvas").addEventListener("pointerup", () => { if (!drag) return; if (drag.kind === "pan") saveView(); else draft(); drag = null; $("canvas").classList.remove("panning"); });
+  $("canvas").addEventListener("pointerup", () => { if (!drag) return; if (drag.kind === "pan") saveView(); else draft(); drag = null; $("canvas").classList.remove("panning", "dragging"); });
 
   $("world").addEventListener("click", e => {
     const add = e.target.closest("[data-add-to]"); if (add) return addKid(find(flow.root, add.dataset.addTo).n);
