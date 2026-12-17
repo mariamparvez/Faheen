@@ -188,7 +188,7 @@
   const k = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(n);
   const hr = new Date().getHours(), first = (S.get("profile", {}).name || "").split(" ")[0];
   const who = S.get("profile", {}).name || (S.guest ? "John Doe" : "");
-  $("hello").textContent = `Hey ${who || "there"}, happy ${hr < 12 ? "morning" : hr < 17 ? "afternoon" : "evening"}!`;
+  $("hello").textContent = `Hey ${who.split(" ")[0] || "there"}, happy ${hr < 12 ? "morning" : hr < 17 ? "afternoon" : "evening"}!`;
   const ICONS = { "Marketing": '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1ZM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>', "Customer support": '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/>' };
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
