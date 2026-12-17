@@ -190,17 +190,30 @@
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
   // Reach by channel as lines, one per channel (the wireframe). Click a legend item to hide or show a line.
-  const hidden = new Set(), MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const series = (c, ch) => { const end = (c.reach || {})[ch] || 0, seed = ch.length * 7 + c.name.length; return MONTHS.map((_, m) => m === 5 ? end : Math.round(end * (0.5 + m * 0.09 + Math.sin(seed + m * 1.7) * 0.06))); };
-  function drawLines(box, c, n) {
+  const hidden = new Set();
+  // Time ranges: days by default, months as an option. Labels are real dates counted back from today.
+  const RANGES = { d7: { n: 7, unit: "day" }, d30: { n: 30, unit: "day" }, m3: { n: 3, unit: "month" }, m6: { n: 6, unit: "month" } };
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const labelsFor = r => { const now = new Date(); return Array.from({ length: r.n }, (_, i) => { const back = r.n - 1 - i;
+    if (r.unit === "day") { const d = new Date(now); d.setDate(now.getDate() - back); return d.getDate() + " " + MON[d.getMonth()]; }
+    const d = new Date(now.getFullYear(), now.getMonth() - back, 1); return MON[d.getMonth()]; }); };
+  const series = (c, ch, r) => { const month = (c.reach || {})[ch] || 0, seed = ch.length * 7 + c.name.length, per = r.unit === "day" ? month / 30 : month;
+    return Array.from({ length: r.n }, (_, m) => { const t = r.n === 1 ? 1 : m / (r.n - 1); return Math.max(0, Math.round(per * (0.55 + t * 0.45 + Math.sin(seed + m * 1.7) * 0.08))); }); };
+  function drawLines(box, c, key) {
+    const r = RANGES[key] || RANGES.d30, n = r.n;
     const W = Math.max(240, (box.clientWidth || 520) - 24), H = Math.max(64, (box.clientHeight || 200) - 8), L = 40, B = 24, T = 8, R = 12;
-    const months = MONTHS.slice(6 - n), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
-    const data = chans.map(ch => ({ ch, v: series(c, ch.id).slice(6 - n) }));
-    const max = Math.max(1, ...data.flatMap(d => d.v)), mag = Math.pow(10, Math.floor(Math.log10(max))), step = mag * (max / mag > 5 ? 2 : max / mag > 2 ? 1 : .5), top0 = Math.ceil(max / step) * step, step2 = (top0 / step) > (H - 32) / 28 ? step * 2 : step, top = Math.ceil(max / step2) * step2;
+    const months = labelsFor(r), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
+    const data = chans.map(ch => ({ ch, v: series(c, ch.id, r) }));
+    // Whole-number ticks only, never repeated: 1, 2, 5 × 10^k, at least 1.
+    const max = Math.max(1, ...data.flatMap(d => d.v)), rows = Math.max(2, Math.floor((H - T - B) / 28));
+    let step = 1; for (const m of [1, 2, 5]) { const mag = Math.pow(10, Math.floor(Math.log10(max / rows))); const s2 = Math.max(1, m * mag); if (max / s2 <= rows) { step = s2; break; } step = Math.max(1, 10 * mag); }
+    while (max / step > rows) step *= 2;
+    const step2 = step, top = Math.max(step, Math.ceil(max / step) * step);
     const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - v / top);
     let g = "";
     for (let t = 0; t <= top + 1e-9; t += step2) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="gl"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${k(Math.round(t))}</text>`;
-    months.forEach((m, i) => g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${m}</text>`);
+    const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 56))));
+    months.forEach((m, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${m}</text>`; });
     data.forEach(d => { g += `<polyline points="${d.v.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" style="stroke:var(--ch-${d.ch.id})"/><circle cx="${x(n - 1)}" cy="${y(d.v[n - 1])}" r="4" style="stroke:var(--ch-${d.ch.id})"/>`; });
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} reach by channel, ${months[0]} to ${months[n - 1]}">${g}<line class="hover" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/></svg><div class="tip" hidden></div>`;
     const svgEl = box.querySelector("svg"), tip = box.querySelector(".tip"), hl = box.querySelector(".hover");
@@ -222,7 +235,8 @@
     const rn = e.target.closest("[data-rename]"); if (rn) { pendingCamp = rn.dataset.rename; $("campName").value = pendingCamp; $("newCampTitle").textContent = "Rename campaign"; $("campOk").textContent = "Rename"; $("newCamp").showModal(); }
     const dl = e.target.closest("[data-delcamp]"); if (dl) { pendingCamp = dl.dataset.delcamp; $("delCampName").textContent = pendingCamp; $("delCamp").showModal(); }
   });
-  document.addEventListener("change", e => { const sel = e.target.closest("[data-range]"); if (sel) drawLines($("reach").querySelector(`[data-chart="${sel.dataset.range}"]`), C.all()[+sel.dataset.range], +sel.value); });
+  const ranges = (() => { try { return JSON.parse(localStorage.getItem("faheen-reach-range") || "{}"); } catch (e) { return {}; } })();
+  document.addEventListener("change", e => { const sel = e.target.closest("[data-range]"); if (!sel) return; ranges[sel.dataset.range] = sel.value; try { localStorage.setItem("faheen-reach-range", JSON.stringify(ranges)); } catch (er) {} render(); });
   const prof = S.get("profile", {});
   $("meName").textContent = prof.name || (S.guest ? "Mariam Parvez" : "You");
   $("meAv").textContent = ($("meName").textContent.split(" ").map(w => w[0]).slice(0, 2).join("") || "Y").toUpperCase();
@@ -250,14 +264,14 @@
 
     $("reach").innerHTML = list.slice(0, 2).map((c, i) => {
       const rows = C.CHANNELS.map(ch => ({ ch, v: (c.reach || {})[ch.id] || 0 })), max = Math.max(1, ...rows.map(r => r.v)), top = Math.max(...rows.map(r => r.v)), m = mode(i);
-      return `<section class="panel" aria-labelledby="reach${i}" data-mode="${m}"><div class="panel-head"><div><h2 id="reach${i}" title="${esc(c.name)} reach by channel">${esc(c.name)}</h2><p>${m === "bars" ? "Reach by channel, this month" : "Reach by channel, each month"}</p></div>
+      return `<section class="panel" aria-labelledby="reach${i}" data-mode="${m}"><div class="panel-head"><div><h2 id="reach${i}" title="${esc(c.name)} reach by channel">${esc(c.name)}</h2><p>${m === "bars" ? "Reach by channel, this month" : (RANGES[ranges[i] || "d30"].unit === "day" ? "Reach by channel, each day" : "Reach by channel, each month")}</p></div>
         <div class="head-ctl"><div class="seg" role="group" aria-label="Chart type"><button type="button" data-mode-set="${i}:bars" aria-pressed="${m === "bars"}">Bars</button><button type="button" data-mode-set="${i}:lines" aria-pressed="${m === "lines"}">Lines</button></div></div></div>
         ${m === "bars" ? `<ul class="bars">${rows.map(r => `<li class="${r.v && r.v === top ? "top" : ""}"><span class="lab">${C.icon(r.ch.id)}${r.ch.name}</span><span class="track" role="img" aria-label="${r.ch.name}: ${r.v.toLocaleString("en-IN")} people"><i style="width:${r.v / max * 100}%"></i></span><span class="val">${k(r.v)}</span></li>`).join("")}</ul>`
-        : `<div class="chart" data-chart="${i}"></div><div class="chart-foot"><div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.name}</button>`).join("")}</div><select class="range" data-range="${i}" aria-label="Time range"><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>`}</section>`;
+        : `<div class="chart" data-chart="${i}"></div><div class="chart-foot"><div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.name}</button>`).join("")}</div><select class="range" data-range="${i}" aria-label="Time range">${Object.entries({ d7: "Last 7 days", d30: "Last 30 days", m3: "Last 3 months", m6: "Last 6 months" }).map(([v, l]) => `<option value="${v}"${(ranges[i] || "d30") === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>`}</section>`;
     }).join("");
     // Redraw each line chart whenever its box changes size, so it always fits its panel exactly.
     list.slice(0, 2).forEach((c, i) => { const box = $("reach").querySelector(`[data-chart="${i}"]`); if (!box) return; let last = "";
-      new ResizeObserver(() => { const k2 = box.clientWidth + "x" + box.clientHeight; if (k2 === last) return; last = k2; const rs = $("reach").querySelector(`[data-range="${i}"]`); drawLines(box, c, rs ? +rs.value : 6); }).observe(box); });
+      new ResizeObserver(() => { const k2 = box.clientWidth + "x" + box.clientHeight; if (k2 === last) return; last = k2; const rs = $("reach").querySelector(`[data-range="${i}"]`); drawLines(box, c, rs ? rs.value : "d30"); }).observe(box); });
     const behind = list.flatMap(c => c.flows.filter(f => f.status === "Live" && f.goal && f.rate < f.goal).map(f => Object.assign({ campaign: c.name }, f)));
     $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length;
     $("attn").innerHTML = behind.map(f => {
