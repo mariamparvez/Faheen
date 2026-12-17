@@ -121,6 +121,9 @@
   .chart svg { display: block; overflow: visible; }
   .chart text { font: 11px var(--font-ui); fill: var(--text-secondary); }
   .chart .gl { stroke: var(--border); }
+  .chart .ytitle { font-size: 11px; fill: var(--text-secondary); }
+  .chart .endlab { font: 500 11px var(--font-ui); fill: var(--text); }
+  .chart .endlab .ev { font-weight: 700; }
   .chart polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
   .chart circle { fill: var(--bg-surface); stroke-width: 2; }
   .chart .hover { stroke: var(--text-secondary); stroke-dasharray: 3 3; }
@@ -201,7 +204,7 @@
     return Array.from({ length: r.n }, (_, m) => { const t = r.n === 1 ? 1 : m / (r.n - 1); return Math.max(0, Math.round(per * (0.55 + t * 0.45 + Math.sin(seed + m * 1.7) * 0.08))); }); };
   function drawLines(box, c, key) {
     const r = RANGES[key] || RANGES.d30, n = r.n;
-    const W = Math.max(240, (box.clientWidth || 520) - 24), H = Math.max(64, (box.clientHeight || 200) - 8), L = 40, B = 24, T = 8, R = 12;
+    const W = Math.max(240, (box.clientWidth || 520) - 24), H = Math.max(64, (box.clientHeight || 200) - 8), L = 52, B = 24, T = 8, R = 118;
     const months = labelsFor(r), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
     const data = chans.map(ch => ({ ch, v: series(c, ch.id, r) }));
     // Whole-number ticks only, never repeated: 1, 2, 5 × 10^k, at least 1.
@@ -215,6 +218,12 @@
     const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 56))));
     months.forEach((m, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${m}</text>`; });
     data.forEach(d => { g += `<polyline points="${d.v.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" style="stroke:var(--ch-${d.ch.id})"/><circle cx="${x(n - 1)}" cy="${y(d.v[n - 1])}" r="4" style="stroke:var(--ch-${d.ch.id})"/>`; });
+    // Y-axis title + each channel's latest number labelled at the end of its line (spread so labels never overlap)
+    g += `<text class="ytitle" transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">People reached</text>`;
+    const ends = data.map(d => ({ d, v: d.v[n - 1], y: y(d.v[n - 1]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    const over = ends.length ? ends[ends.length - 1].y - (H - B) : 0; if (over > 0) ends.forEach(e => e.y -= over);
+    ends.forEach(e => { g += `<circle cx="${W - R + 12}" cy="${e.y}" r="3.5" style="fill:var(--ch-${e.d.ch.id});stroke:none"/><text class="endlab" x="${W - R + 20}" y="${e.y + 4}"><tspan class="ev">${k(e.v)}</tspan> ${e.d.ch.name}</text>`; });
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} reach by channel, ${months[0]} to ${months[n - 1]}">${g}<line class="hover" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/></svg><div class="tip" hidden></div>`;
     const svgEl = box.querySelector("svg"), tip = box.querySelector(".tip"), hl = box.querySelector(".hover");
     svgEl.onpointermove = e => { const r = svgEl.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width, i = Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, n - 1)))));
