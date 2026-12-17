@@ -29,10 +29,10 @@
   .me-menu a:hover { background: var(--bg-hover); }
   .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
   .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
-  .grid-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.06fr); gap: 24px; align-items: stretch; }
+  .grid-bottom { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(0, 2fr); gap: 24px; align-items: stretch; }
   @media (max-width: 1200px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2, .grid-bottom { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .grid3 { grid-template-columns: minmax(0, 1fr); } }
-  .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; }
+  .dcard { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; }
   /* Campaign cards */
   .camp { position: relative; padding: 24px; display: flex; flex-direction: column; transition: border-color var(--fast); }
   .camp:hover { border-color: var(--border-strong); }
@@ -120,7 +120,11 @@
   .attn .rate small { display: block; font-weight: 400; color: var(--text-secondary); }
   .attn .chev { width: 18px; height: 18px; color: var(--text-secondary); }
   @media (max-width: 760px) { .attn li a { grid-template-columns: 44px minmax(0, 1fr) 110px; } .attn .meter, .attn .chev { display: none; } }
-  .empty { padding: 16px 0; color: var(--text-secondary); } .empty b { display: block; color: var(--text); }
+  .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 24px 0 40px; color: var(--text-secondary); font-size: var(--t-md); }
+  .empty[hidden] { display: none; }
+  .empty i { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-wash); color: var(--accent); display: grid; place-items: center; margin-bottom: 10px; }
+  .empty i svg { width: 24px; height: 24px; }
+  .empty b { color: var(--text); font: 600 var(--t-lg)/1.3 var(--font-ui); }
   dialog form { display: grid; gap: var(--s-3); padding: var(--s-6); }
   dialog .field { margin: 0; }
 </style>
@@ -142,17 +146,17 @@
   <div class="grid2" id="reach"></div>
 
   <div class="grid-bottom">
-    <section class="card buy" aria-labelledby="buyTitle">
+    <section class="dcard buy" aria-labelledby="buyTitle">
       <div class="camp-top"><span class="camp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
         <div><h2 id="buyTitle">Buy a phone number</h2><p>Local, toll-free and mobile</p></div></div>
       <p>Get a number in minutes and connect it to any campaign for calls and messages.</p>
       <div class="chips"><span>+91 India</span><span>+1 US</span><span>+44 UK</span></div>
       <a class="btn primary" href="channel.html?c=numbers">Browse numbers</a>
     </section>
-    <section class="card attn-card" aria-labelledby="attnTitle">
+    <section class="dcard attn-card" aria-labelledby="attnTitle">
       <div class="attn-head"><div><h2 id="attnTitle">Needs attention <span class="count-dot" id="attnCount"></span></h2><p>Campaigns running below their goal this week</p></div><a class="view-all" href="files.html">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>
       <ul class="attn" id="attn"></ul>
-      <div class="empty" id="attnEmpty" hidden><b>Everything is on track</b>Flows that fall below their goal show up here.</div>
+      <div class="empty" id="attnEmpty" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i><b>Everything is on track</b>Flows that fall below their goal show up here.</div>
     </section>
   </div>
 </main>
@@ -250,7 +254,7 @@
     
     $("campaigns").innerHTML = list.map(c => {
       const live = c.flows.filter(f => f.status === "Live").length, reached = Object.values(c.reach || {}).reduce((a, b) => a + b, 0);
-      return `<article class="card camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
+      return `<article class="dcard camp"><div class="camp-top"><span class="camp-ic">${svg(ICONS[c.name] || '<path d="M4 6h16M4 12h16M4 18h10"/>')}</span>
         <div class="camp-name"><h2><a href="files.html?campaign=${encodeURIComponent(c.name)}">${esc(c.name)}</a></h2><p>${c.flows.length} ${c.flows.length === 1 ? "file" : "files"}${live ? ` · ${live} live` : ""}</p></div>
         <div class="kebab"><button type="button" class="kebab-btn" aria-label="More for ${esc(c.name)}" aria-haspopup="true" aria-expanded="false" data-kebab="${esc(c.name)}">⋯</button>
           <div class="kebab-menu" hidden><a href="files.html?campaign=${encodeURIComponent(c.name)}">Open files</a><button type="button" data-rename="${esc(c.name)}">Rename</button><button type="button" data-delcamp="${esc(c.name)}" class="danger-txt">Delete campaign</button></div></div></div>
@@ -260,7 +264,7 @@
 
     $("reach").innerHTML = list.slice(0, 2).map((c, i) => {
       const key = ranges[i] || "m6", nf = c.flows.length;
-      return `<section class="card reach" aria-labelledby="reach${i}"><div class="reach-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2></div>
+      return `<section class="dcard reach" aria-labelledby="reach${i}"><div class="reach-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2></div>
         <select class="range" data-range="${i}" aria-label="Time range">${Object.entries({ m6: "Last 6 months", m3: "Last 3 months", d30: "Last 30 days", d7: "Last 7 days" }).map(([v, l]) => `<option value="${v}"${key === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
         <div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.id === "messaging" ? "Messaging" : ch.name}</button>`).join("")}</div>
         <div class="chart" data-chart="${i}"></div></section>`;
