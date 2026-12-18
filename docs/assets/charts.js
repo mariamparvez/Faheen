@@ -34,10 +34,13 @@
   // Stacked bars by day with hover tooltip, legend and a table fallback.
   function stackedBars(host, days, opts = {}) {
     host.innerHTML = ""; host.classList.add("chart");
-    const H = opts.height || 220, W = Math.max(320, host.clientWidth || 640), pad = { t: 12, r: 8, b: 26, l: 30 };
+    const H = opts.height || 220, W = Math.max(320, host.clientWidth || 640), pad = { t: 12, r: 8, b: 26, l: 0 };
     const series = SERIES.filter(s => days.some(d => d[s.type] > 0)).length ? SERIES.filter(s => days.some(d => d[s.type] > 0)) : SERIES.slice(0, 3);
     const totals = days.map(d => series.reduce((t, s) => t + d[s.type], 0));
     const max = Math.max(4, ...totals), step = Math.ceil(max / 4), top = step * 4;
+    // Axis column = widest tick label + 8px, so labels start flush with the card content edge
+    const ctx = (stackedBars.cv ||= document.createElement("canvas")).getContext("2d"); ctx.font = "500 11px " + (css("--font-ui") || "sans-serif");
+    pad.l = Math.ceil(Math.max(...[0, 1, 2, 3, 4].map(i => ctx.measureText(String(step * i)).width))) + 8;
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label || "Activity by day" }, host);
     const ih = H - pad.t - pad.b, iw = W - pad.l - pad.r, bw = iw / days.length, gap = Math.max(2, bw * .28);
     const g = el("g", { class: "grid" }, svg), ax = el("g", { class: "axis" }, svg);
@@ -55,7 +58,7 @@
         const isTop = series.slice(k + 1).every(s2 => !d[s2.type]);
         el("rect", { x, y: y + (isTop ? 0 : 1), width: w, height: Math.max(1, h - (isTop ? 0 : 1)), rx: isTop ? Math.min(4, w / 2) : 0, fill: css(s.color) }, svg);
       });
-      if (i % Math.ceil(days.length / 7) === 0 || i === days.length - 1) el("text", { x: x + w / 2, y: H - 6, "text-anchor": "middle" }, ax).textContent = fmt(d.day);
+      if (i % Math.ceil(days.length / 7) === 0 || i === days.length - 1) el("text", { x: i === 0 ? pad.l : i === days.length - 1 ? W - pad.r : x + w / 2, y: H - 6, "text-anchor": i === 0 ? "start" : i === days.length - 1 ? "end" : "middle" }, ax).textContent = fmt(d.day);
     });
     // hover layer
     const tip = document.createElement("div"); tip.className = "chart-tip"; tip.hidden = true; host.append(tip);
