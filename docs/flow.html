@@ -48,10 +48,6 @@
   .canvas textarea, .canvas [contenteditable], .canvas input, .canvas select { -webkit-user-select: text; user-select: text; }
   .canvas.dragging, .canvas.dragging * { -webkit-user-select: none !important; user-select: none !important; }
   .canvas.commenting, .canvas.commenting .fnode { cursor: crosshair; }
-  .canvas-title { position: absolute; top: 24px; left: 32px; z-index: 5; pointer-events: none; }
-  .canvas-title p { margin: 0; font-size: var(--t-sm); color: var(--text-secondary); }
-  .canvas-title p:first-child { font-size: var(--t-md); color: var(--text); font-weight: 600; margin-bottom: 4px; }
-  .canvas-title p:first-child span { font-weight: 400; color: var(--text-secondary); font-size: var(--t-sm); margin-left: 6px; }
   .world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
   .wires path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
@@ -250,7 +246,7 @@
   <section class="step" id="step2" aria-labelledby="s2t" hidden>
     <h1 id="s2t" class="sr-only">Build flow</h1>
     <div class="canvas" id="canvas">
-      <div class="canvas-title"><p><b id="canvasName"></b><span id="canvasState"></span></p><p id="hint">Pick a channel from the toolbar, write the prompt, then link each answer path.</p></div>
+      <p id="hint" class="sr-only" role="status"></p>
       <div class="world" id="world"><svg class="wires" id="wires" width="1" height="1" aria-hidden="true"></svg></div>
       <div class="zoom" aria-label="Zoom"><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zFit" aria-label="Fit to screen">100%</button><button type="button" id="zIn" aria-label="Zoom in">+</button></div>
       <div class="tools" role="toolbar" aria-label="Add a step: click to add under the selected step, or drag onto a step" id="tools"></div>
@@ -336,7 +332,7 @@
   const STEPS = ["Details", "Build flow", "Audience", "Review & launch"];
   const WHEN = ["Wants the offer", "Has a question", "No reply in 24 h", "Offer not used in 48 h", "Replied STOP", "Not delivered", "Answered the call", "Cut the call or busy", "Didn't pick up", "Clicked the link"];
   // Toolbar order matches the design: Call, WhatsApp, Email, SMS, AI chatbot, RCM
-  const FLOW_CHANNELS = ["call", "whatsapp", "email", "messaging", "ai", "rcm"].map(id => C.CHANNELS.find(c => c.id === id)).filter(Boolean);
+  const FLOW_CHANNELS = ["call", "whatsapp", "messaging", "email"].map(id => C.CHANNELS.find(c => c.id === id)).filter(Boolean);
   const TITLE = { whatsapp: "WhatsApp message", call: "Call", email: "Email", messaging: "SMS", ai: "AI chatbot", rcm: "RCM update" };
   const SUB = { whatsapp: "Send a WhatsApp message", call: "Team calls them back", email: "Send an email", messaging: "Send a text message", ai: "Answer product questions", rcm: "Update the billing record" };
   const node = (channel, text = "", sub) => ({ id: uid(), channel, sub: sub || SUB[channel] || "", text, kids: [] });
@@ -346,9 +342,10 @@
   if (!flow || !flow.root) flow = Object.assign({ id: "F" + uid(), name: (flow && flow.name) || "", campaign: url.get("campaign") || "Marketing", metric: "read rate", goal: 60, audience: [], status: "Draft",
     root: Object.assign(node(url.get("channel") || (flow && flow.channel) || "whatsapp", "How should we win back shoppers who left items in their cart before the Diwali sale?"), { title: "Question asked by client", kids: [
       { when: "Wants the offer", node: Object.assign(node("whatsapp", "Hi {first_name}, your cart is waiting. Use DIWALI20 for 20% off today.", "Send the festive offer"), { kids: [{ when: "Offer not used in 48 h", node: node("call", "Office hours · 10 AM to 7 PM", "Sales team calls back with the offer") }] }) },
-      { when: "Has a question", node: node("ai", "Trained on your catalogue, sizes and return policy. Hands off to an agent.", "Answer product questions") },
+      { when: "Has a question", node: node("messaging", "Hi {first_name}, reply with your question and our team will answer within an hour.", "Text them for their question") },
       { when: "No reply in 24 h", node: Object.assign(node("email", "Subject: You left something behind\nShows cart items and a checkout link.", "Send a cart reminder"), { comment: { by: "Aisha K", text: "Can we add a Hindi version of this reply?", at: Date.now() - 5 * 60000, open: true } }) } ] }) },
     flow && !flow.root ? { name: flow.name, campaign: flow.campaign, metric: flow.metric, goal: flow.goal, status: flow.status } : {});
+  { const ok = new Set(FLOW_CHANNELS.map(c => c.id)), fix = n => { if (!n) return; if (!ok.has(n.channel)) n.channel = "messaging"; (n.kids || []).forEach(k => fix(k.node)); }; fix(flow.root); }
   let step = Math.min(4, Math.max(1, Number(url.get("step")) || 1));
   let savedAt = Date.now();
   const draft = () => { S.set("flowDraft", flow); savedAt = Date.now(); stamp(); };
@@ -414,7 +411,7 @@
   const PEN = '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/>';
   function canvas() {
     layout();
-    $("canvasName").textContent = flow.name || "New flow"; stamp();
+    stamp();
     const world = $("world");
     world.querySelectorAll(".fnode").forEach(e => e.remove());
     walk(flow.root, n => {
@@ -545,7 +542,7 @@
     if (e.target.matches("[data-cmttext]")) { n.comment.text = e.target.value; grow(e.target); draft(); }
     if (e.target.matches("[data-sub]")) { n.sub = e.target.textContent.trim(); wires(); draft(); }
   });
-  function toggleComment(on) { commenting = on; $("commentBtn").setAttribute("aria-pressed", String(on)); $("canvas").classList.toggle("commenting", on); $("hint").textContent = on ? "Click a step to leave a comment on it. Press Esc to stop." : "Pick a channel from the toolbar, write the prompt, then link each answer path."; }
+  function toggleComment(on) { commenting = on; $("commentBtn").setAttribute("aria-pressed", String(on)); $("canvas").classList.toggle("commenting", on); $("hint").textContent = on ? "Click a step to leave a comment on it. Press Esc to stop." : ""; }
   $("commentBtn").onclick = () => { if (step !== 2) { go(2); toggleComment(true); } else toggleComment(!commenting); };
   $("meAv").textContent = initials(S.get("profile", {}).name || (S.guest ? "John Doe" : "You"));
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-sub]")) { e.preventDefault(); e.target.blur(); }

@@ -206,10 +206,12 @@
   // Smooth line through points (Catmull-Rom as cubic Béziers)
   const smooth = pts => pts.map((p, i) => { if (!i) return `M${p[0]},${p[1]}`; const p0 = pts[i - 2] || pts[i - 1], p1 = pts[i - 1], p3 = pts[i + 1] || p; const c1 = [p1[0] + (p[0] - p0[0]) / 6, p1[1] + (p[1] - p0[1]) / 6], c2 = [p[0] - (p3[0] - p1[0]) / 6, p[1] - (p3[1] - p1[1]) / 6]; return `C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p[0]},${p[1]}`; }).join(" ");
   const tick = v => v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0).replace(/\.0$/, "") + "k" : String(v);
+  // Flows send on these four channels; the chatbot and RCM are not flow steps
+  const REACH = ["call", "whatsapp", "messaging", "email"].map(id => C.CHANNELS.find(c => c.id === id)).filter(Boolean);
   function drawLines(box, c, key) {
     const r = RANGES[key] || RANGES.m6, n = r.n;
     const W = Math.max(240, box.clientWidth || 520), H = Math.max(120, box.clientHeight || 200), B = 32, T = 8, R = 8;
-    const labels = labelsFor(r), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
+    const labels = labelsFor(r), chans = REACH.filter(ch => !hidden.has(ch.id));
     const data = chans.map(ch => ({ ch, v: series(c, ch.id, r) }));
     // Ticks: 4 even steps of a round number (0, 2.5k, 5k, 7.5k, 10k), whole numbers only, never repeated
     const max = Math.max(1, ...data.flatMap(d => d.v)); let step = 1;
@@ -235,7 +237,7 @@
     svgEl.onpointerleave = () => { tip.hidden = true; hl.style.display = "none"; };
   }
   document.addEventListener("click", e => {
-    const b = e.target.closest(".legend [data-ch]"); if (b) { const id = b.dataset.ch; hidden.has(id) ? hidden.delete(id) : hidden.add(id); if (hidden.size === C.CHANNELS.length) hidden.delete(id); render(); }
+    const b = e.target.closest(".legend [data-ch]"); if (b) { const id = b.dataset.ch; hidden.has(id) ? hidden.delete(id) : hidden.add(id); if (hidden.size === REACH.length) hidden.delete(id); render(); }
   });
   // Campaign card menu: open files, rename, delete
   let pendingCamp = null;
@@ -273,7 +275,7 @@
       const key = ranges[i] || "m6", nf = c.flows.length;
       return `<section class="dcard reach" aria-labelledby="reach${i}"><div class="reach-head"><div><h2 id="reach${i}">${esc(c.name)} reach by channel</h2></div>
         <select class="range" data-range="${i}" aria-label="Time range">${Object.entries({ m6: "Last 6 months", m3: "Last 3 months", d30: "Last 30 days", d7: "Last 7 days" }).map(([v, l]) => `<option value="${v}"${key === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
-        <div class="legend" role="group" aria-label="Show or hide channels">${C.CHANNELS.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.id === "messaging" ? "Messaging" : ch.name}</button>`).join("")}</div>
+        <div class="legend" role="group" aria-label="Show or hide channels">${REACH.map(ch => `<button type="button" aria-pressed="${!hidden.has(ch.id)}" data-ch="${ch.id}"><i style="background:var(--ch-${ch.id})"></i>${ch.id === "messaging" ? "Messaging" : ch.name}</button>`).join("")}</div>
         <div class="chart" data-chart="${i}"></div></section>`;
     }).join("");
     list.slice(0, 2).forEach((c, i) => { const box = $("reach").querySelector(`[data-chart="${i}"]`); if (!box) return; let last = "";
