@@ -208,7 +208,7 @@
   const tick = v => v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0).replace(/\.0$/, "") + "k" : String(v);
   function drawLines(box, c, key) {
     const r = RANGES[key] || RANGES.m6, n = r.n;
-    const W = Math.max(240, box.clientWidth || 520), H = Math.max(120, box.clientHeight || 200), L = 40, B = 32, T = 8, R = 16;
+    const W = Math.max(240, box.clientWidth || 520), H = Math.max(120, box.clientHeight || 200), B = 32, T = 8, R = 8;
     const labels = labelsFor(r), chans = C.CHANNELS.filter(ch => !hidden.has(ch.id));
     const data = chans.map(ch => ({ ch, v: series(c, ch.id, r) }));
     // Ticks: 4 even steps of a round number (0, 2.5k, 5k, 7.5k, 10k), whole numbers only, never repeated
@@ -216,6 +216,10 @@
     const mag = Math.pow(10, Math.floor(Math.log10(max / 4))); for (const m of [1, 2, 2.5, 5, 10]) { const s2 = Math.max(1, m * mag); if (s2 * 4 >= max && Number.isInteger(s2)) { step = s2; break; } }
     while (step * 4 < max) step *= 2;
     const top = step * 4;
+    // Axis column = widest tick label + 8px gap, so the labels start flush with the card content (title, legend)
+    const ctx = (drawLines.cv ||= document.createElement("canvas")).getContext("2d"); ctx.font = `400 13px ${getComputedStyle(box).getPropertyValue("--font-ui") || "sans-serif"}`;
+    let lw = 0; for (let t = 0; t <= top + 1e-9; t += step) lw = Math.max(lw, ctx.measureText(tick(t)).width);
+    const L = Math.ceil(lw) + 8;
     const x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - v / top);
     let g = "";
     for (let t = 0; t <= top + 1e-9; t += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="${t ? "gl" : "base"}"/><text x="${L - 8}" y="${y(t)}" text-anchor="end" dominant-baseline="middle">${tick(t)}</text>`;
