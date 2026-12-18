@@ -1,6 +1,6 @@
 /* Faheen design system — one stylesheet for every page.
    Primitives (by hue) → semantic tokens (by role) → components.
-   Components only ever use semantic tokens. Living reference: design-system.html */
+   Components only ever use semantic tokens. Living reference: the Faheen Figma file */
 
 @import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap");
 
