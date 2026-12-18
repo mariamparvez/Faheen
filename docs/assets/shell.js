@@ -73,6 +73,18 @@
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   };
+  // Light / dark theme: stored per device, otherwise follows the system setting
+  const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>';
+  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const theme = () => document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const syncTheme = () => document.querySelectorAll("[data-theme-toggle]").forEach(b => {
+    const next = theme() === "dark" ? "light" : "dark";
+    b.setAttribute("aria-label", `Switch to ${next} mode`); b.title = `Switch to ${next} mode`;
+    const l = b.querySelector(".theme-label"); if (l) l.textContent = next === "dark" ? "Dark mode" : "Light mode";
+  });
+  const setTheme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem("faheen-theme", t); } catch (e) {} syncTheme(); document.dispatchEvent(new CustomEvent("faheen:theme", { detail: t })); };
+  window.FaheenTheme = { get: theme, set: setTheme, toggle: () => setTheme(theme() === "dark" ? "light" : "dark") };
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-theme-toggle]")) window.FaheenTheme.toggle(); });
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const page = document.body.dataset.page || "";
   const newLeads = S.get("crm", []).filter(r => r.status === "New" && (r.type === "Lead" || r.type === "Order" || r.type === "Booking")).length;
@@ -98,9 +110,12 @@
       ${chan("rcm", "plug", "RCM integration")}
     </nav>
     <div class="side-foot">
+      ${document.querySelector("[data-theme-slot]") ? "" : `<button class="side-out" type="button" data-theme-toggle>${svg(MOON).replace("<svg", '<svg class="moon"')}${svg(SUN).replace("<svg", '<svg class="sun"')}<span class="theme-label">Dark mode</span></button>`}
       <button class="side-out" type="button" id="signOut">${svg(I.out)}<span>${guest ? "Leave demo" : "Sign out"}</span></button>
     </div>`;
 
+
+  document.querySelectorAll("[data-theme-slot]").forEach(slot => slot.insertAdjacentHTML("afterbegin", `<button class="theme-btn" type="button" data-theme-toggle>${svg(MOON).replace("<svg", '<svg class="moon"')}${svg(SUN).replace("<svg", '<svg class="sun"')}</button>`));
 
   const bar = document.createElement("header");
   bar.className = "mobile-bar";
@@ -122,6 +137,8 @@
   main.parentNode.insertBefore(app, main);
   if (bare) { app.classList.add("bare"); col.append(main); app.append(col); }
   else { col.append(bar, main); app.append(side, col); }
+
+  syncTheme();
 
   // Desktop collapse toggle: icon-only rail, remembered on this device
   const tgl = side.querySelector(".side-toggle");

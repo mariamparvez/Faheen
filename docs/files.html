@@ -6,8 +6,10 @@
 <title>All files · Faheen</title>
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/faheen.css">
+<script>try{var t=localStorage.getItem("faheen-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <style>
   /* All files: no sidebar. Everything on the 8 px grid, 8 px corners, no pill shapes. */
+  .files-acts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .files-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 40px; border-bottom: 1px solid var(--border); background: var(--bg-surface); position: sticky; top: 0; z-index: 10; }
   .crumbs ol { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; font-weight: 600; }
   .crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--text-placeholder); font-weight: 400; }
@@ -61,7 +63,7 @@
 <main>
   <header class="files-top">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="dashboard.html">Dashboard</a></li><li aria-current="page">All files</li></ol></nav>
-    <div class="new-in" id="newIn" role="group" aria-label="Start a new file"><span>New file in</span></div>
+    <div class="files-acts" data-theme-slot><div class="new-in" id="newIn" role="group" aria-label="Start a new file"><span>New file in</span></div></div>
   </header>
   <div class="files">
     <h1>All files</h1>
