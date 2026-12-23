@@ -1,5 +1,5 @@
-node_modules/
-data/
+.DS_Store
 .env
 .env.*
-.DS_Store
+data/
+node_modules/

@@ -405,6 +405,11 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
       this.history.push({ role: "assistant", content, show: false });
       return { text: content.filter(b => b.type === "text").map(b => b.text).join("").trim(), calls: content.filter(b => b.type === "tool_use").map(b => ({ id: b.id, name: b.name, input: b.input || {} })) };
     }
+    // Activity count for the Faheen admin: just "one more reply", never the conversation.
+    count(type) {
+      const api = this.cfg.admin, owner = this.cfg.owner; if (!api || !owner || !/^https:\/\//i.test(api)) return;
+      try { fetch(api.replace(/\/$/, "") + "/v1/events", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ business: owner, events: [{ type, channel: "ai" }] }) }); } catch {}
+    }
     // ₹150/month plan: on a business's website, ask the billing server whether its chatbot is switched on (cached per page).
     async planActive() {
       const api = this.cfg.billing, owner = this.cfg.owner;
@@ -453,6 +458,7 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
         const answered = spoken;
         if (!spoken) { spoken = "Sorry, I didn't catch that. Could you say it again?"; this.bubble("a", spoken); }
         if (cacheKey && !usedTools && answered) answers.put(cacheKey, answered);
+        if (answered && !this.inline) this.count("bot_reply"); if (usedTools && !this.inline) this.count("lead_captured");
         this.busy = false; this.save(); this.speak(spoken);
       } catch (e) {
         if (dots.isConnected) dots.remove();

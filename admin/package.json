@@ -1,0 +1,8 @@
+{
+  "name": "faheen-admin",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "test": "node test.mjs" },
+  "dependencies": { "@google-cloud/firestore": "^9.4.1" }
+}

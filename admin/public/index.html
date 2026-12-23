@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Faheen · Super admin</title>
+<link rel="icon" href="https://mariamparvez.github.io/Faheen/assets/logo.svg">
+<link rel="stylesheet" href="https://mariamparvez.github.io/Faheen/assets/faheen.css">
+<style>
+  body { background: var(--bg-page); }
+  main { max-width: 1280px; margin: 0 auto; padding: 32px 40px 48px; display: grid; gap: 16px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+  .top h1 { margin: 0; font-size: 28px; } .top p { margin: 4px 0 0; color: var(--text-secondary); }
+  .acts { display: flex; gap: 8px; align-items: center; }
+  .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
+  .card h2 { margin: 0 0 4px; font-size: var(--t-md); } .card .sub { margin: 0 0 16px; color: var(--text-secondary); font-size: var(--t-sm); }
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .kpi span { color: var(--text-secondary); font-size: var(--t-sm); } .kpi b { display: block; font-size: 28px; font-weight: 700; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .chg { font-size: var(--t-sm); font-weight: 600; } .chg.up { color: var(--accent-text); } .chg.down { color: var(--danger-text); } .chg.flat { color: var(--text-secondary); }
+  .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; } .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; font-size: 12px; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .chart { height: 220px; } .chart.sm { height: 160px; }
+  .chart text { font: 400 12px var(--font-ui); fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .chart .gl { stroke: var(--border); stroke-dasharray: 3 4; } .chart .base { stroke: var(--border-strong); }
+  .chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; } th { color: var(--text-secondary); font-weight: 500; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .wrap { overflow-x: auto; }
+  .gate { max-width: 420px; margin: 20vh auto; text-align: center; display: grid; gap: 16px; justify-items: center; }
+  .err { color: var(--danger-text); }
+  .chans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .chans .card b { font-size: 20px; }
+  @media (max-width: 1000px) { .kpis, .chans { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2, .grid3 { grid-template-columns: 1fr; } main { padding: 24px 16px; } }
+</style>
+<script>try { const t = localStorage.getItem("faheen-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<div class="gate" id="gate">
+  <img src="https://mariamparvez.github.io/Faheen/assets/logo.svg" alt="" width="48" height="48">
+  <h1 style="margin:0">Faheen super admin</h1>
+  <p style="margin:0;color:var(--text-secondary)">Only the Faheen admin account can open this page.</p>
+  <button class="btn primary" id="signin" type="button">Sign in with Google</button>
+  <p class="err" id="gateMsg" role="alert"></p>
+</div>
+
+<main id="app" hidden>
+  <div class="top">
+    <div><h1>Super admin</h1><p>Activity counts only. Message text, contacts and chats stay in each business's own Google account.</p></div>
+    <div class="acts">
+      <select id="range" aria-label="Date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+      <button class="btn ghost" id="out" type="button">Sign out</button>
+    </div>
+  </div>
+
+  <section class="kpis" aria-label="Summary">
+    <div class="card kpi"><span>Businesses</span><b id="kBiz">–</b><span class="chg flat" id="kBizSub"></span></div>
+    <div class="card kpi"><span>Active today</span><b id="kAct">–</b><span class="chg flat" id="kActSub"></span></div>
+    <div class="card kpi"><span>Sign-ups</span><b id="kSign">–</b><span class="chg" id="kSignChg"></span></div>
+    <div class="card kpi"><span>Messages sent</span><b id="kSent">–</b><span class="chg" id="kSentChg"></span></div>
+    <div class="card kpi"><span>Errors</span><b id="kErr">–</b><span class="chg flat" id="kErrSub"></span></div>
+  </section>
+
+  <section class="chans" id="chans" aria-label="Channels"></section>
+
+  <div class="grid2">
+    <section class="card"><h2>Usage by channel</h2><p class="sub">Messages sent per day, and chatbot replies</p><div class="legend" id="lg"></div><div class="chart" id="cUsage"></div></section>
+    <section class="card"><h2>Active businesses</h2><p class="sub">Businesses that used Faheen each day</p><div class="chart" id="cActive"></div></section>
+  </div>
+  <div class="grid3">
+    <section class="card"><h2>Sign-ups</h2><p class="sub">New businesses per day</p><div class="chart sm" id="cSign"></div></section>
+    <section class="card"><h2>Flows launched</h2><p class="sub">Across all channels</p><div class="chart sm" id="cFlows"></div></section>
+    <section class="card"><h2>Errors</h2><p class="sub" id="errSub">Where businesses got stuck</p><div class="chart sm" id="cErr"></div></section>
+  </div>
+
+  <section class="card"><h2>Businesses</h2><p class="sub">Most recently active first</p>
+    <div class="wrap"><table><thead><tr><th>Account</th><th>Workspace</th><th>Joined</th><th>Last active</th><th class="n">Messages</th><th class="n">Bot replies</th><th class="n">Errors</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  import { firebaseConfig } from "https://mariamparvez.github.io/Faheen/assets/firebase-config.js";
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app), $ = id => document.getElementById(id);
+  const CH = [["whatsapp", "WhatsApp", "--ch-whatsapp"], ["call", "Call", "--ch-call"], ["messaging", "SMS", "--ch-messaging"], ["email", "Email", "--ch-email"], ["ai", "AI chatbot", "--ch-ai"]];
+  const fmt = n => Number(n || 0).toLocaleString("en-IN"), day = t => t ? new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "–";
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const chg = (el, c) => { el.textContent = (c > 0 ? "▲ " : c < 0 ? "▼ " : "") + Math.abs(c) + "% vs previous"; el.className = "chg " + (c > 0 ? "up" : c < 0 ? "down" : "flat"); };
+
+  // Line or bar chart, same axis rules as the app: y labels right-aligned in a column as wide as the widest label.
+  const ctx = document.createElement("canvas").getContext("2d");
+  function chart(box, labels, sets, type = "line") {
+    const W = box.clientWidth || 600, H = box.clientHeight || 200, T = 8, B = 28, R = 8;
+    const max = Math.max(4, ...sets.flatMap(s => s.v)); let step = 1; const mag = Math.pow(10, Math.floor(Math.log10(max / 4)));
+    for (const m of [1, 2, 2.5, 5, 10]) { const s = Math.max(1, m * mag); if (s * 4 >= max && Number.isInteger(s)) { step = s; break; } } while (step * 4 < max) step *= 2;
+    const top = step * 4, tick = v => v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "k" : String(v);
+    ctx.font = "400 12px " + (getComputedStyle(document.body).getPropertyValue("--font-ui") || "sans-serif");
+    let lw = 0; for (let t = 0; t <= top; t += step) lw = Math.max(lw, ctx.measureText(tick(t)).width); const L = Math.ceil(lw) + 8;
+    const n = labels.length, x = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - v / top);
+    let g = "";
+    for (let t = 0; t <= top; t += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" class="${t ? "gl" : "base"}"/><text x="${L - 8}" y="${y(t)}" text-anchor="end" dominant-baseline="middle">${tick(t)}</text>`;
+    const every = Math.max(1, Math.ceil(n / Math.floor((W - L - R) / 56)));
+    labels.forEach((l, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${type === "bar" ? L + (W - L - R) * (i + .5) / n : x(i)}" y="${H - 6}" text-anchor="${type === "bar" ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${day(Date.parse(l))}</text>`; });
+    if (type === "bar") { const bw = (W - L - R) / n, w = Math.max(2, bw * .6); sets[0].v.forEach((v, i) => { const h = (H - T - B) * v / top; if (v) g += `<rect x="${L + i * bw + (bw - w) / 2}" y="${y(v)}" width="${w}" height="${h}" rx="${Math.min(4, w / 2)}" style="fill:var(${sets[0].c})"><title>${day(Date.parse(labels[i]))}: ${fmt(v)}</title></rect>`; }); }
+    else sets.forEach(s => { g += `<path class="ln" d="M${s.v.map((v, i) => `${x(i)},${y(v)}`).join("L")}" style="stroke:var(${s.c})"/>`; });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(box.closest("section").querySelector("h2").textContent)}">${g}</svg>`;
+  }
+
+  let data;
+  async function load() {
+    const res = await fetch(`/v1/admin/metrics?days=${$("range").value}`, { headers: { authorization: "Bearer " + await auth.currentUser.getIdToken() } });
+    if (res.status === 403) { await signOut(auth); $("gateMsg").textContent = "That Google account isn't the Faheen admin."; return; }
+    if (!res.ok) { $("gateMsg").textContent = "Couldn't load the numbers. Refresh to try again."; return; }
+    data = await res.json(); paint();
+  }
+  function paint() {
+    const d = data, sent = ["whatsapp", "call", "messaging", "email"];
+    $("kBiz").textContent = fmt(d.businesses.total); $("kBizSub").textContent = `${fmt(d.businesses.joined)} joined in ${d.days} days`;
+    $("kAct").textContent = fmt(d.businesses.activeToday); $("kActSub").textContent = `of ${fmt(d.businesses.total)} businesses`;
+    $("kSign").textContent = fmt(d.signups.total); chg($("kSignChg"), d.signups.change);
+    const tot = sent.reduce((t, c) => t + d.channels[c].total, 0), prev = sent.reduce((t, c) => t + d.channels[c].previous, 0);
+    $("kSent").textContent = fmt(tot); chg($("kSentChg"), prev ? Math.round((tot - prev) / prev * 100) : tot ? 100 : 0);
+    const errs = Object.values(d.errors).reduce((t, n) => t + n, 0); $("kErr").textContent = fmt(errs);
+    const worst = Object.entries(d.errors).sort((a, b) => b[1] - a[1])[0]; $("kErrSub").textContent = errs ? `Most in: ${worst[0]}` : "None";
+    $("errSub").textContent = errs ? `Most in ${worst[0]} (${fmt(worst[1])})` : "No errors reported";
+    $("chans").innerHTML = CH.map(([id, name, c]) => { const m = d.channels[id]; return `<div class="card kpi"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(${c});margin-right:6px"></i>${name}</span><b>${fmt(m.total)}</b><span class="chg ${m.change > 0 ? "up" : m.change < 0 ? "down" : "flat"}">${m.change > 0 ? "▲ " : m.change < 0 ? "▼ " : ""}${Math.abs(m.change)}%</span></div>`; }).join("");
+    $("lg").innerHTML = CH.map(([, name, c]) => `<span><i style="background:var(${c})"></i>${name}</span>`).join("");
+    chart($("cUsage"), d.labels, CH.map(([id, , c]) => ({ v: d.channels[id].series, c })));
+    chart($("cActive"), d.labels, [{ v: d.businesses.active, c: "--accent" }]);
+    chart($("cSign"), d.labels, [{ v: d.signups.series, c: "--accent" }], "bar");
+    chart($("cFlows"), d.labels, [{ v: d.flows.series, c: "--ch-whatsapp" }], "bar");
+    chart($("cErr"), d.labels, [{ v: d.errorSeries, c: "--danger" }], "bar");
+    $("rows").innerHTML = d.list.length ? d.list.map(b => `<tr><td>${esc(b.email || "–")}</td><td>${esc(b.workspace || "–")}</td><td>${day(b.joinedAt)}</td><td>${day(b.lastSeen)}</td><td class="n">${fmt(b.sent)}</td><td class="n">${fmt(b.botReplies)}</td><td class="n">${fmt(b.errors)}</td></tr>`).join("")
+      : `<tr><td colspan="7" style="color:var(--text-secondary)">No businesses yet.</td></tr>`;
+  }
+  $("range").onchange = load;
+  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => data && paint(), 150); });
+  $("signin").onclick = async () => { $("gateMsg").textContent = ""; try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch { $("gateMsg").textContent = "Google sign-in didn't finish. Try again."; } };
+  $("out").onclick = () => signOut(auth);
+  onAuthStateChanged(auth, async u => { $("gate").hidden = !!u; $("app").hidden = !u; if (u) await load(); });
+</script>
+</body>
+</html>

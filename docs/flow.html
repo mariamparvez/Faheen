@@ -704,6 +704,7 @@
     flow.status = "Ready"; flow.channel = flow.root.channel; flow.rate = 0;
     C.saveFlow(flow); S.set("flowDraft", null);
     const used = []; walk(flow.root, n => used.push(n.channel));
+    S.track("flow_saved"); [...new Set(used)].forEach(c => S.track("flow_launched", c));
     document.querySelector("#step4 .review").hidden = true;
     $("doneText").innerHTML = `<b>${esc(flow.name || "Untitled")}</b> is saved to ${esc(flow.campaign)}.`;
     $("doneChans").innerHTML = `Faheen sends it once these are connected: ${[...new Set(used)].map(c => `<a href="channel.html?c=${c}">${chName(c)}</a>`).join(", ")}.`;

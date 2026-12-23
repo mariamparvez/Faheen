@@ -7,10 +7,14 @@
   // Address of the billing server (server/worker.js) once deployed, e.g. "https://faheen-billing.<you>.workers.dev".
   // Empty = test mode: the ₹150 chatbot plan's trial and AutoPay are simulated in this browser.
   const BILLING_API = "";
+  // Super admin portal on Google Cloud Run (admin/server.js), e.g. "https://faheen-admin-xxxx.a.run.app". Empty = no activity counts are sent.
+  const ADMIN_API = "";
+  // OAuth client ID (Google Cloud → APIs & Services → Credentials) for "Connect your Google account". Empty = connecting is off.
+  const GOOGLE_CLIENT_ID = "";
   const S = {
-    guest, billingApi: BILLING_API,
+    guest, billingApi: BILLING_API, adminApi: ADMIN_API, googleClientId: GOOGLE_CLIENT_ID,
     get(k, d) { if (guest) return d; try { const v = localStorage.getItem("faheen:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { if (guest) return; try { localStorage.setItem("faheen:" + k, JSON.stringify(v)); } catch {} },
+    set(k, v) { if (guest) return; try { localStorage.setItem("faheen:" + k, JSON.stringify(v)); } catch {} syncSoon(k); },
   };
   // The chatbot's settings and how they become widget config (shared by builder, install and overview).
   const BOT_DEFAULTS = { name: "Assistant", business: "", color: "#327a6c", greeting: "Hi! How can I help you today?", sugg: "", info: "", wa: "",
@@ -20,13 +24,33 @@
     const b = S.bot();
     return { name: b.name || "Assistant", business: b.business, color: b.color, greeting: b.greeting, info: b.info,
       suggestions: (b.sugg || "").split(",").map(x => x.trim()).filter(Boolean).slice(0, 4), whatsapp: b.wa,
-      key: withKey ? S.get("key", "") : "", owner: S.get("profile", {}).uid || "", billing: BILLING_API, voice: !!b.fVoice, actions: !!b.fActions, position: b.position, launcher: b.launcher, logo: b.logo };
+      key: withKey ? S.get("key", "") : "", owner: S.get("profile", {}).uid || "", billing: BILLING_API, admin: ADMIN_API, voice: !!b.fVoice, actions: !!b.fActions, position: b.position, launcher: b.launcher, logo: b.logo };
   };
   S.addRecord = rec => {
     const list = S.get("crm", []);
     list.unshift(Object.assign({ id: "R" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), status: "New", notes: "", createdAt: Date.now(), source: "Chatbot", history: [] }, rec));
     S.set("crm", list);
   };
+  // Activity counts for the super admin (never content): S.track("message_sent", "whatsapp", 3)
+  let queue = [], flushT;
+  S.track = (type, channel, n = 1) => {
+    if (guest || !ADMIN_API) return;
+    queue.push(channel ? { type, channel, n } : { type, n }); clearTimeout(flushT); flushT = setTimeout(flush, 3000);
+  };
+  async function flush() {
+    const events = queue.splice(0, 50); if (!events.length) return;
+    try {
+      const { connectAuth } = await import("./portal-auth.js"); const { auth } = await connectAuth(); if (!auth.currentUser) return;
+      await fetch(ADMIN_API.replace(/\/$/, "") + "/v1/events", { method: "POST", keepalive: true, headers: { "content-type": "application/json", authorization: "Bearer " + await auth.currentUser.getIdToken() }, body: JSON.stringify({ events, workspace: (S.get("workspace", {}) || {}).name || "" }) });
+    } catch {}
+    if (queue.length) flush();
+  }
+  addEventListener("pagehide", flush);
+  addEventListener("error", () => S.track("error", "other"));
+  // The business's data is mirrored to its own Firebase once Google is connected
+  const SYNCED = ["workspace", "bot", "crm", "campaigns", "flows", "points"];
+  let syncT; const syncSoon = k => { if (guest || !SYNCED.includes(k)) return; clearTimeout(syncT); syncT = setTimeout(async () => {
+    try { if (!(S.get("google", {}) || {}).connectedAt) return; const m = await import("./google-connect.js"); await m.push([k]); } catch {} }, 1500); };
   window.FaheenStore = S;
 
   // One-time move: records the bot saved before the CRM existed become CRM records.
@@ -230,6 +254,7 @@
       const prof = S.get("profile", {}), role = roleOf(user);
       if (prof.email !== user.email || prof.role !== role || prof.uid !== user.uid) S.set("profile", Object.assign({}, prof, { name: user.displayName || prof.name || "", email: user.email, role, uid: user.uid }));
       document.documentElement.dataset.role = role.toLowerCase();
+      try { if (!sessionStorage.getItem("faheen-seen")) { sessionStorage.setItem("faheen-seen", "1"); S.track(prof.uid ? "login" : "signup"); } } catch {}
       app.hidden = false;
       authStatus.remove();
     }, () => { authStatus.textContent = "Google sign-in is unavailable. Refresh to try again."; });

@@ -26,6 +26,16 @@
   <div class="page-head"><div><h1>Settings</h1><p class="lede">The AI connection, credits and the data stored in this browser.</p></div></div>
 
   <section class="panel">
+    <div class="set" id="google">
+      <div><h2>Google account</h2><p>Faheen runs on your own Google account: email from your Gmail, data in your Firebase, AI on your Gemini.</p></div>
+      <div>
+        <div class="kv"><span>Account</span><b id="gAcct">Not connected</b></div>
+        <div class="kv"><span>Firebase project</span><b id="gProj" class="num">–</b></div>
+        <div class="btn-row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" id="gTest" type="button" hidden>Send me a test email</button><button class="btn primary" id="gGo" type="button">Connect Google account</button></div>
+        <p class="hint" id="gMsg" role="status">Faheen never reads your inbox. The Faheen team only sees counts, never your messages or customers.</p>
+      </div>
+    </div>
+
     <div class="set">
       <div><h2>AI connection</h2><p>The business's own AI account that answers customers.</p></div>
       <div>
@@ -125,8 +135,8 @@
     $("planGo").hidden = s.autopay; $("planStop").hidden = !s.autopay;
     if (!live && !S.guest) $("planMsg").textContent = "Test mode: payments aren't connected yet, so AutoPay is simulated in this browser.";
   }
-  $("planGo").onclick = async () => { $("planGo").disabled = true; $("planMsg").textContent = "Opening Razorpay…"; try { await setUpAutoPay(S.get("profile", {})); $("planMsg").textContent = "AutoPay is on. Your first ₹150 is taken when the trial ends."; } catch (e) { $("planMsg").textContent = e.message; } $("planGo").disabled = false; paint(); };
-  $("planStop").onclick = async () => { try { await stopAutoPay(); $("planMsg").textContent = "AutoPay is off. The chatbot keeps working until the end of what you've paid for."; } catch (e) { $("planMsg").textContent = e.message; } paint(); };
+  $("planGo").onclick = async () => { $("planGo").disabled = true; $("planMsg").textContent = "Opening Razorpay…"; try { await setUpAutoPay(S.get("profile", {})); S.track("autopay_on"); $("planMsg").textContent = "AutoPay is on. Your first ₹150 is taken when the trial ends."; } catch (e) { $("planMsg").textContent = e.message; } $("planGo").disabled = false; paint(); };
+  $("planStop").onclick = async () => { try { await stopAutoPay(); S.track("autopay_off"); $("planMsg").textContent = "AutoPay is off. The chatbot keeps working until the end of what you've paid for."; } catch (e) { $("planMsg").textContent = e.message; } paint(); };
   async function admin() {
     const on = document.documentElement.dataset.role === "admin"; $("earnings").hidden = !on; if (!on) return;
     if (!live) { $("eMsg").textContent = "Totals appear once the billing server is connected."; return; }
@@ -136,6 +146,11 @@
   }
   new MutationObserver(admin).observe(document.documentElement, { attributes: true, attributeFilter: ["data-role"] });
   paint(); admin();
+  // Google account
+  const gPaint = () => { const gg = S.get("google", {}); $("gAcct").textContent = gg.connectedAt ? gg.email : "Not connected"; $("gProj").textContent = gg.projectId || "–"; $("gGo").textContent = gg.connectedAt ? "Reconnect" : "Connect Google account"; $("gTest").hidden = !gg.connectedAt; };
+  $("gGo").onclick = async () => { $("gGo").disabled = true; try { const m = await import("./assets/google-connect.js"); await m.setUp(t => $("gMsg").textContent = t); S.track("google_connected"); $("gMsg").textContent = "Connected. Your workspace is saved in your own Firebase."; } catch (e) { S.track("error", "connect"); $("gMsg").textContent = e.message; } $("gGo").disabled = false; gPaint(); };
+  $("gTest").onclick = async () => { const gg = S.get("google", {}); try { const m = await import("./assets/google-connect.js"); await m.sendEmail({ to: gg.email, subject: "Faheen test email", text: "This email was sent from your own Gmail through Faheen." }); $("gMsg").textContent = `Sent to ${gg.email}. Check your inbox.`; } catch (e) { S.track("error", "send"); $("gMsg").textContent = e.message; } };
+  gPaint();
 </script>
 <script>
 (() => {
