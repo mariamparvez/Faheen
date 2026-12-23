@@ -219,10 +219,14 @@
   authStatus.setAttribute("role", "status");
   authStatus.textContent = "Checking Google sign-in…";
   app.before(authStatus);
-  import("./portal-auth.js").then(async ({ connectAuth, isOwner }) => {
+  import("./portal-auth.js").then(async ({ connectAuth, isGoogle, roleOf }) => {
     const { auth, sdk } = await connectAuth();
     sdk.onAuthStateChanged(auth, user => {
-      if (!isOwner(user)) return location.replace("index.html");
+      if (!isGoogle(user)) return location.replace("index.html");
+      // Keep the signed-in person's name, email and role (Admin or Member) current
+      const prof = S.get("profile", {}), role = roleOf(user);
+      if (prof.email !== user.email || prof.role !== role) S.set("profile", Object.assign({}, prof, { name: user.displayName || prof.name || "", email: user.email, role }));
+      document.documentElement.dataset.role = role.toLowerCase();
       app.hidden = false;
       authStatus.remove();
     }, () => { authStatus.textContent = "Google sign-in is unavailable. Refresh to try again."; });

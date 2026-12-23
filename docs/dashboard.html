@@ -28,6 +28,7 @@
   .me-menu[hidden] { display: none; }
   .me-menu a { padding: 8px 16px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: var(--t-sm); }
   .me-menu a:hover { background: var(--bg-hover); }
+  .me-who { margin: 0 0 4px; padding: 8px 16px; border-bottom: 1px solid var(--border); display: grid; gap: 2px; font-size: var(--t-sm); } .me-who b { color: var(--text); font-weight: 600; } .me-who span { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; }
   .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
   .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
   .grid-bottom { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 2fr); gap: 16px; align-items: stretch; }
@@ -139,7 +140,7 @@
       <button class="sq" type="button" id="findBtn" aria-label="Search (Ctrl K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <a class="sq" href="files.html" aria-label="Notifications: flows that need attention"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="bellDot" hidden></span></a>
       <div class="me"><button class="me-btn" type="button" id="meBtn" aria-haspopup="true" aria-expanded="false" aria-controls="meMenu"><span class="me-av" id="meAv" aria-hidden="true"></span><span id="meName">You</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="me-menu" id="meMenu" hidden><a href="files.html">All files</a><a href="crm.html">Customers</a><a href="settings.html">Settings</a><a href="onboarding.html">Workspace setup</a><a href="signed-out.html" id="meOut">Sign out</a></div></div>
+        <div class="me-menu" id="meMenu" hidden><p class="me-who" id="meWho" hidden></p><a href="files.html">All files</a><a href="crm.html">Customers</a><a href="settings.html">Settings</a><a href="onboarding.html">Workspace setup</a><a href="signed-out.html" id="meOut">Sign out</a></div></div>
     </div>
   </header>
 
@@ -252,6 +253,7 @@
   document.addEventListener("change", e => { const sel = e.target.closest("[data-range]"); if (!sel) return; ranges[sel.dataset.range] = sel.value; try { localStorage.setItem("faheen-reach-range", JSON.stringify(ranges)); } catch (er) {} render(); });
   const prof = S.get("profile", {});
   $("meName").textContent = prof.name || (S.guest ? "John Doe" : "You");
+  if (prof.email) { $("meWho").hidden = false; $("meWho").innerHTML = `<b>${prof.role || "Member"}</b><span>${prof.email.replace(/[<>&"]/g, "")}</span>`; }
   $("findBtn").onclick = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
   $("meAv").textContent = ($("meName").textContent.split(" ").map(w => w[0]).slice(0, 2).join("") || "Y").toUpperCase();
   $("meBtn").onclick = () => { const open = $("meMenu").hidden; $("meMenu").hidden = !open; $("meBtn").setAttribute("aria-expanded", String(open)); };
