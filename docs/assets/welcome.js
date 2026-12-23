@@ -20,8 +20,11 @@
 
   const style = document.createElement("style");
   style.textContent = `
-  #welcome { max-width: 560px; }
-  #welcome .wl { padding: 24px; position: relative; display: grid; gap: 16px; }
+  #welcome { width: min(560px, calc(100% - 32px)); max-width: none; }
+  #welcome .wl { padding: 24px; position: relative; display: flex; flex-direction: column; gap: 16px; height: min(624px, calc(100dvh - 32px)); box-sizing: border-box; }
+  #welcome #wlBody { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
+  #welcome .wl-err:empty { display: none; }
+  @media (max-width: 600px) { #welcome .wl { padding: 16px; } #welcome .wl-foot { gap: 8px; } }
   #welcome .wl-x { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); display: grid; place-items: center; cursor: pointer; }
   #welcome .wl-x:hover { background: var(--bg-hover); color: var(--text); } #welcome .wl-x svg { width: 20px; height: 20px; }
   #welcome h2 { margin: 0; padding-right: 40px; font-size: var(--t-xl); }
