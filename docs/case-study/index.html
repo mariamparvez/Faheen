@@ -133,6 +133,7 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
 .ptree .ver button svg { width: 14px; height: 14px; transition: transform .15s; }
 .ptree .ver button[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .ptree .ver a { flex: 1; }
+.ptree .tagv.fut { background: #e8ecef; color: var(--soft); }
 .ptree .tagv { margin-left: auto; font: 600 11px/1 var(--sans); padding: 4px 6px; border-radius: 4px; background: var(--marker); color: var(--ink); }
 .pages { min-width: 0; padding: 0 24px; }
 .crumbs { font-size: 14px; color: var(--soft); margin-bottom: var(--line); }
@@ -156,6 +157,13 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
   <button class="ptoggle" type="button" aria-expanded="false" aria-controls="ptree">Pages<span aria-hidden="true">▾</span></button>
   <h2>Pages</h2>
   <ul>
+    <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v4" aria-label="Show or hide version 4 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v4" data-v="4">Version 4<span class="tagv fut">Future</span></a></div>
+      <ul id="t-v4"><li><a href="#v4">RCM integration</a></li></ul></li>
+    <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v3" aria-label="Show or hide version 3 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v3" data-v="3">Version 3<span class="tagv fut">Future</span></a></div>
+      <ul id="t-v3">
+        <li><a href="#v3-tree">WhatsApp: where things live</a></li><li><a href="#v3-connect">Connecting WhatsApp</a></li><li><a href="#v3-manage">Using the connection</a></li>
+        <li><a href="#v3-behind">Behind the button</a></li><li><a href="#v3-next">Calls and email</a></li>
+      </ul></li>
     <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v2" aria-label="Show or hide version 2 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v2" data-v="2">Version 2<span class="tagv">Latest</span></a></div>
       <ul id="t-v2">
         <li><a href="#v2-nav">One top bar</a></li><li><a href="#v2-start">Start on the dashboard</a></li><li><a href="#v2-google">Your Google, your data</a></li>
@@ -170,6 +178,88 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
   </ul>
 </aside>
 <div class="pages" id="pagesTop" tabindex="-1">
+<main class="sheet" id="v3" data-version="3" aria-labelledby="v3-title" hidden>
+<article>
+  <header class="entry">
+    <p class="tag" aria-hidden="true">version 3</p>
+    <div class="body">
+      <p class="crumbs">Faheen / Case study / <b>Version 3</b> · future scope</p>
+      <p class="vnote">Future scope. These are designs and plans, not built yet.</p>
+      <h1 id="v3-title"><span class="marker">Faheen</span>, version 3: real WhatsApp, calls and email</h1>
+      <p class="lede">Version 2 lets a business sign up, set up and pay. Version 3 is where messages actually reach customers: WhatsApp first, then phone calls and email, each connected in a few clicks from the business's own accounts.</p>
+      <ol class="index" aria-label="In this version">
+        <li><a href="#v3-tree"><span>WhatsApp: where things live</span><span>structure</span></a></li>
+        <li><a href="#v3-connect"><span>Connecting WhatsApp</span><span>4 screens</span></a></li>
+        <li><a href="#v3-manage"><span>Using the connection</span><span>4 screens</span></a></li>
+        <li><a href="#v3-behind"><span>Behind the button</span><span>how it works</span></a></li>
+        <li><a href="#v3-next"><span>Calls and email</span><span>next</span></a></li>
+      </ol>
+    </div>
+  </header>
+
+  <section class="entry" id="v3-tree" aria-labelledby="h-v3-tree">
+    <p class="tag" aria-hidden="true">structure</p>
+    <div class="body">
+      <h2 id="h-v3-tree">WhatsApp, for someone who has never seen an API</h2>
+      <p class="text">The person connecting WhatsApp is usually the shop owner, not a developer. So everything sits under one entry, Channels › WhatsApp, split into five areas: an overview, connecting, testing, the plan, and fixing things when they break. They should never need a Meta developer app, an API token or a webhook.</p>
+      <figure class="wide"><img class="shot" src="img/v3-wa-tree.webp" alt="Structure of the WhatsApp channel: Overview, Connect and setup, Test and messaging, Subscription, Settings and recovery, with what the business sees and what it never has to do" loading="lazy" data-zoom><figcaption>one entry, five areas</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="entry" id="v3-connect" aria-labelledby="h-v3-connect">
+    <p class="tag" aria-hidden="true">connect</p>
+    <div class="body">
+      <h2 id="h-v3-connect">Connecting: explain first, then let Meta take over</h2>
+      <p class="text">The first screen says what it costs before anything else: 7 days free, then ₹150 a month to Faheen, with Meta's message charges billed by Meta. The next screen lists the three things that will happen. Then Meta opens its own window, where the business signs in, picks its business and verifies the number. Faheen never sees the password. When the window closes, Faheen finishes the setup on its own and shows each step as it completes.</p>
+      <figure class="wide"><img class="shot" src="img/v3-wa-connect.webp" alt="Four screens: WhatsApp not connected with a Connect button, a Connect in a few minutes explainer, Meta's sign-in window, and an automatic setup checklist" loading="lazy" data-zoom><figcaption>entry, explain, Meta's window, automatic setup</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="entry" id="v3-manage" aria-labelledby="h-v3-manage">
+    <p class="tag" aria-hidden="true">use</p>
+    <div class="body">
+      <h2 id="h-v3-manage">Using it: test, watch, pay, recover</h2>
+      <p class="text">Once connected, the same page becomes a small dashboard: the connected number, sent, delivered, read and failed counts, and recent activity. A test message uses an approved template, so the first send can't be rejected for a bad template. When something breaks, like expired permission or a number that needs re-verifying, the page says sending is paused and offers one button to reconnect.</p>
+      <figure class="wide"><img class="shot" src="img/v3-wa-manage.webp" alt="Four screens: send a test message, the connected overview with delivery counts, the WhatsApp plan with Meta billing, and a needs-attention state with reconnect" loading="lazy" data-zoom><figcaption>test, overview, plan, recovery</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="entry" id="v3-behind" aria-labelledby="h-v3-behind">
+    <p class="tag" aria-hidden="true">how</p>
+    <div class="body">
+      <h2 id="h-v3-behind">Behind the Connect WhatsApp button</h2>
+      <p class="text">This uses Meta's Cloud API with Embedded Signup. Faheen registers once as a Meta Tech Provider. After that, every business connects through Meta's window, and a small server swaps the one-time code for a token, registers the number and listens for replies and delivery receipts. Conversations stay in the business's own Firebase where that's possible; the super admin only sees counts and health.</p>
+      <figure class="wide"><img class="shot" src="img/v3-wa-behind.webp" alt="Diagram: what Faheen sets up once, the five steps every business goes through, how messages travel once connected, and the data and cost boundaries" loading="lazy" data-zoom><figcaption>one-time setup, every business, once connected</figcaption></figure>
+      <p class="margin-note">live sends wait for Meta's approvals.</p>
+    </div>
+  </section>
+
+  <section class="entry" id="v3-next" aria-labelledby="h-v3-next">
+    <p class="tag" aria-hidden="true">next</p>
+    <div class="body">
+      <h2 id="h-v3-next">Then calls and email</h2>
+      <ul class="plain">
+        <li><b>Phone calls:</b> connect a calling provider the same way, so flows can place and receive real calls from the business's number.</li>
+        <li><b>Email:</b> send campaigns from the business's own Gmail, using the Google connection from version 2.</li>
+      </ul>
+      <p class="text">Both follow the WhatsApp pattern: explain the cost first, connect through the provider's own window, test, then a small dashboard with a clear way to recover.</p>
+    </div>
+  </section>
+</article>
+</main>
+<main class="sheet" id="v4" data-version="4" aria-labelledby="v4-title" hidden>
+<article>
+  <header class="entry">
+    <p class="tag" aria-hidden="true">version 4</p>
+    <div class="body">
+      <p class="crumbs">Faheen / Case study / <b>Version 4</b> · future scope</p>
+      <p class="vnote">Future scope. Not designed yet.</p>
+      <h1 id="v4-title"><span class="marker">Faheen</span>, version 4: RCM integration</h1>
+      <p class="lede">After WhatsApp, calls and email, Faheen connects to revenue cycle management, so clinics can send appointment reminders, payment nudges and claim updates from the same flows. This page will grow once the design work starts.</p>
+    </div>
+  </header>
+</article>
+</main>
 <main class="sheet" id="v2" data-version="2" aria-labelledby="v2-title">
 <article>
 
@@ -464,13 +554,13 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
 
 
   // Page tree: show the version that holds the target, highlight where you are
-  const V = { 1: $("v1"), 2: $("v2") }, tree = $("ptree");
+  const V = { 1: $("v1"), 2: $("v2"), 3: $("v3"), 4: $("v4") }, tree = $("ptree");
   function route() {
     const id = decodeURIComponent(location.hash.slice(1)) || "v2";
     const el = document.getElementById(id);
     const ver = el && el.closest("[data-version]") ? el.closest("[data-version]").dataset.version : "2";
     Object.entries(V).forEach(([k, m]) => m.hidden = k !== ver);
-    document.title = (ver === "2" ? "Version 2" : "Version 1") + " · Faheen case study · Mariam Parvez";
+    document.title = "Version " + ver + " · Faheen case study · Mariam Parvez";
     tree.querySelectorAll("a[aria-current]").forEach(a => a.removeAttribute("aria-current"));
     const cur = tree.querySelector(`ul a[href="#${CSS.escape(id)}"]`) || tree.querySelector(`a[data-v="${ver}"]`); if (cur) cur.setAttribute("aria-current", "page");
     if (el && !/^v[12]$/.test(id)) requestAnimationFrame(() => el.scrollIntoView()); else scrollTo(0, 0);
