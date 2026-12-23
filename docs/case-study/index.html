@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Faheen · a case study by Mariam Parvez</title>
+<title>Faheen case study · Mariam Parvez</title>
 <meta name="description" content="How Faheen, a workspace for calls, WhatsApp, email, SMS and an AI chatbot, went from a FigJam board and three notebook sketches to a working product.">
 <meta name="author" content="Mariam Parvez">
 <meta property="og:title" content="Faheen · a case study by Mariam Parvez">
@@ -112,16 +112,193 @@ dialog.lightbox img { max-height: 88vh; width: auto; }
 dialog.lightbox form { text-align: right; margin-bottom: 8px; }
 dialog.lightbox button { font: 600 15px/1 var(--sans); background: #fff; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
 footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: var(--soft); font-size: 15px; }
+/* Confluence-style page tree on the left: one space, two versions of the page */
+.space { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+.ptree { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 16px; border-right: 1px solid #e2e2de; background: #fafaf8; font: 400 15px/1.4 var(--sans); }
+.ptree .space-name { display: flex; align-items: center; gap: 8px; padding: 0 8px 16px; margin-bottom: 8px; border-bottom: 1px solid #e2e2de; font-weight: 600; text-decoration: none; }
+.ptree .space-name img { width: 28px; height: 28px; }
+.ptree .space-name small { display: block; font-weight: 400; font-size: 12px; color: var(--soft); }
+.ptree h2 { font: 600 12px/1 var(--sans); color: var(--soft); letter-spacing: 0; margin: 16px 8px 8px; }
+.ptree ul { list-style: none; margin: 0; padding: 0; }
+.ptree ul ul { padding-left: 20px; }
+.ptree li { margin: 0; }
+.ptree a { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; text-decoration: none; color: var(--ink); }
+.ptree a:hover { background: #efefeb; }
+.ptree a[aria-current] { background: #e8ecef; font-weight: 600; box-shadow: inset 3px 0 0 var(--ink); }
+.ptree ul ul a { color: var(--soft); font-size: 14px; padding-top: 4px; padding-bottom: 4px; }
+.ptree ul ul a:hover { color: var(--ink); }
+.ptree .ver { display: flex; align-items: center; gap: 4px; }
+.ptree .ver button { width: 24px; height: 24px; flex: none; border: 0; background: none; border-radius: 4px; cursor: pointer; display: grid; place-items: center; color: var(--soft); }
+.ptree .ver button:hover { background: #efefeb; }
+.ptree .ver button svg { width: 14px; height: 14px; transition: transform .15s; }
+.ptree .ver button[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.ptree .ver a { flex: 1; }
+.ptree .tagv { margin-left: auto; font: 600 11px/1 var(--sans); padding: 4px 6px; border-radius: 4px; background: var(--marker); color: var(--ink); }
+.pages { min-width: 0; padding: 0 24px; }
+.crumbs { font-size: 14px; color: var(--soft); margin-bottom: var(--line); }
+.crumbs b { color: var(--ink); font-weight: 600; }
+.vnote { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: var(--line); padding: 8px 16px; border: 1px solid #e2e2de; border-left: 3px solid var(--ink); border-radius: 0 8px 8px 0; background: #fafaf8; font-size: 15px; line-height: 24px; max-width: 760px; }
+.ptoggle { display: none; }
+@media (max-width: 1100px) {
+  .space { grid-template-columns: minmax(0, 1fr); }
+  .ptree { position: static; height: auto; border-right: 0; border-bottom: 1px solid #e2e2de; padding: 16px; }
+  .ptree:not(.open) > :not(.ptoggle):not(.space-name), .ptree > h2 { display: none; }
+  .ptoggle { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px solid #e2e2de; background: #fff; border-radius: 8px; padding: 8px 12px; font: 600 15px/1.4 var(--sans); cursor: pointer; }
+  .pages { padding: 0; }
+}
 </style>
 </head>
 <body>
-<a class="skip" href="#start">Skip to the case study</a>
-<main class="sheet" id="start">
+<a class="skip" href="#pagesTop">Skip to the case study</a>
+<div class="space">
+<aside class="ptree" id="ptree" aria-label="Case study pages">
+  <a class="space-name" href="#v2"><img src="../assets/logo.svg" alt=""><span>Faheen<small>Case study · Mariam Parvez</small></span></a>
+  <button class="ptoggle" type="button" aria-expanded="false" aria-controls="ptree">Pages<span aria-hidden="true">▾</span></button>
+  <h2>Pages</h2>
+  <ul>
+    <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v2" aria-label="Show or hide version 2 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v2" data-v="2">Version 2<span class="tagv">Latest</span></a></div>
+      <ul id="t-v2">
+        <li><a href="#v2-nav">One top bar</a></li><li><a href="#v2-start">Start on the dashboard</a></li><li><a href="#v2-google">Your Google, your data</a></li>
+        <li><a href="#v2-plan">₹150 after a free week</a></li><li><a href="#v2-admin">Super admin</a></li><li><a href="#v2-flows">Flows on real channels</a></li>
+        <li><a href="#v2-craft">The small things</a></li><li><a href="#v2-open">Still open</a></li>
+      </ul></li>
+    <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v1" aria-label="Show or hide version 1 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v1" data-v="1">Version 1</a></div>
+      <ul id="t-v1">
+        <li><a href="#board">The board</a></li><li><a href="#tree">The tree</a></li><li><a href="#paper">Paper</a></li><li><a href="#wires">Wireframes</a></li>
+        <li><a href="#look">Colour and type</a></li><li><a href="#shipped">Shipped</a></li><li><a href="#open">Still open</a></li>
+      </ul></li>
+  </ul>
+</aside>
+<div class="pages" id="pagesTop" tabindex="-1">
+<main class="sheet" id="v2" data-version="2" aria-labelledby="v2-title">
+<article>
+
+  <header class="entry">
+    <p class="tag" aria-hidden="true">version 2</p>
+    <div class="body">
+      <p class="crumbs">Faheen / Case study / <b>Version 2</b> · updated 23 December 2026</p>
+      <h1 id="v2-title"><span class="marker">Faheen</span>, version 2: from a demo to something a business can run</h1>
+      <p class="lede">Version 1 proved the idea. Version 2 is about trust: a business signs in, connects its own Google account, keeps its own data, and pays a flat ₹150 a month for the chatbot after a free week.</p>
+      <p class="byline"><b>Mariam Parvez</b> · product design and front-end · December 2026 · <a href="../dashboard.html?view=interview">Try the demo</a></p>
+      <ol class="index" aria-label="What changed">
+        <li><a href="#v2-nav"><span>One top bar</span><span>no sidebar</span></a></li>
+        <li><a href="#v2-start"><span>Start on the dashboard</span><span>a five-step pop-up</span></a></li>
+        <li><a href="#v2-google"><span>Your Google, your data</span><span>no middleman</span></a></li>
+        <li><a href="#v2-plan"><span>₹150 after a free week</span><span>pricing</span></a></li>
+        <li><a href="#v2-admin"><span>Super admin</span><span>counts, never content</span></a></li>
+        <li><a href="#v2-flows"><span>Flows on real channels</span><span>cleaner builder</span></a></li>
+        <li><a href="#v2-craft"><span>The small things</span><span>8 px, axes, Figma</span></a></li>
+        <li><a href="#v2-open"><span>Still open</span><span>an honest list</span></a></li>
+      </ol>
+    </div>
+  </header>
+
+  <section class="entry" id="v2-nav" aria-labelledby="h-v2-nav">
+    <p class="tag" aria-hidden="true">nav</p>
+    <div class="body">
+      <h2 id="h-v2-nav">One top bar instead of a sidebar</h2>
+      <p class="text">The dark sidebar listed six channels in a column and took 248 px from every page. Most people only ever use one or two channels, so I grouped Call, WhatsApp, Email and Messaging under one word, <b>Channels</b>, and left three links in the middle of a single top bar: Channels, AI chatbot and RCM integration.</p>
+      <p class="text">Search sits next to the logo as a real field, not a lone icon. Light and dark mode, notifications and the account menu sit on the right, and the account menu is where you add a profile photo. The same bar is on every page, the flow builder included.</p>
+      <figure class="wide"><img class="shot" src="img/v2-topnav.webp" alt="Faheen dashboard with a top bar: logo and search on the left, Channels, AI chatbot and RCM integration in the middle, theme, notifications and account on the right" loading="lazy" data-zoom><figcaption>the dashboard with the new top bar</figcaption></figure>
+      <div class="pair">
+        <figure><img class="shot" src="img/v2-channels-menu.webp" alt="The Channels menu open: Call, WhatsApp, Email and Messaging, each with a one-line description" loading="lazy" data-zoom><figcaption>Channels opens a short menu</figcaption></figure>
+        <figure><img class="shot" src="img/v2-account-menu.webp" alt="The account menu: name, email, add profile photo, all files, customers, settings, workspace setup and sign out" loading="lazy" data-zoom><figcaption>account menu, with the photo upload</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" id="v2-start" aria-labelledby="h-v2-start">
+    <p class="tag" aria-hidden="true">start</p>
+    <div class="body">
+      <h2 id="h-v2-start">Land on the dashboard, set up in a pop-up</h2>
+      <p class="text">In version 1, signing in dropped you on a separate setup page that asked who the campaign was for before you had seen anything. Now sign-in goes straight to the dashboard, and a pop-up called <b>Let's get you started</b> walks through five steps over it: welcome, connect Google, name the workspace, who it's for, and the first channel.</p>
+      <p class="text">Close is top right, Cancel bottom left, Next bottom right (Finish on the last step), and dots in the middle show where you are. Every step is the same size, 560 × 624 on desktop and the full width of a phone, so the buttons never jump.</p>
+      <figure class="wide"><img class="shot" src="img/v2-popup-sizes.webp" alt="All five steps of the get-started pop-up at the same size on desktop, and again on a phone" loading="lazy" data-zoom><figcaption>five steps, one size, desktop and phone</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="entry" id="v2-google" aria-labelledby="h-v2-google">
+    <p class="tag" aria-hidden="true">trust</p>
+    <div class="body">
+      <h2 id="h-v2-google">Your Google, your data</h2>
+      <p class="text">I didn't want Faheen to sit in the middle of anyone's business. So each business connects its own Google account once, and Faheen works inside it: email goes out from their Gmail, their customers, chats and flows are saved in a Firebase project created in their account, and the chatbot's AI runs on a Gemini key in that same account, billed to them.</p>
+      <p class="text">Faheen asks only to <i>send</i> email, never to read the inbox. Reading mail is a restricted permission that needs a paid security audit, and it isn't needed.</p>
+      <div class="pair">
+        <figure><img class="shot" src="img/v2-connect-google.webp" alt="The Connect your Google account step, listing Gmail sending, own Firebase and own Gemini, with a Connect Google account button" loading="lazy" data-zoom><figcaption>step 2 of the pop-up</figcaption></figure>
+        <figure><img class="shot" src="img/v2-google-settings.webp" alt="Settings, Google account section with the connected account, the Firebase project and a send test email button" loading="lazy" data-zoom><figcaption>the same, later, in Settings</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" id="v2-plan" aria-labelledby="h-v2-plan">
+    <p class="tag" aria-hidden="true">pricing</p>
+    <div class="body">
+      <h2 id="h-v2-plan">₹150 a month, after a free week</h2>
+      <p class="text">My first idea was to sell AI credits and keep 35% of every top-up. It fell apart on one fact: Google bills the account that owns the key and doesn't split payments, so taking a cut meant collecting everyone's money and paying Google myself. That is exactly the middleman role I wanted to avoid.</p>
+      <p class="text">So AI usage stays between the business and Google, and Faheen charges a flat ₹150 a month for the chatbot. The first 7 days are free. During the trial the business sets up UPI AutoPay or a card through Razorpay; nothing is taken until the trial ends. If the trial ends without AutoPay, the chatbot pauses on their website and the app says why.</p>
+      <figure class="wide" style="max-width:640px"><img class="shot" src="img/v2-chatbot-plan.webp" alt="Settings, Chatbot plan: free trial, 5 days left, ₹150 a month after the trial, first debit date, Set up AutoPay" loading="lazy" data-zoom><figcaption>the plan in Settings, still in test mode</figcaption></figure>
+      <p class="margin-note">the pivot cost a day. Worth it.</p>
+    </div>
+  </section>
+
+  <section class="entry" id="v2-admin" aria-labelledby="h-v2-admin">
+    <p class="tag" aria-hidden="true">admin</p>
+    <div class="body">
+      <h2 id="h-v2-admin">A super admin view that sees counts, not content</h2>
+      <p class="text">I still need to know whether Faheen is working for people. The super admin portal runs on Google Cloud Run and only my account can open it. It shows businesses, sign-ups, who was active, messages per channel and chatbot replies, flows launched and errors, each against the previous period.</p>
+      <p class="text">The server accepts a fixed list of counts and nothing else, so a message's text can't reach it even by accident.</p>
+      <figure class="wide"><img class="shot" src="img/v2-super-admin.webp" alt="Super admin dashboard with summary numbers, usage per channel, active businesses, sign-ups, flows, errors and a table of businesses" loading="lazy" data-zoom><figcaption>shown with sample numbers; it isn't deployed yet</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="entry" id="v2-flows" aria-labelledby="h-v2-flows">
+    <p class="tag" aria-hidden="true">flows</p>
+    <div class="body">
+      <h2 id="h-v2-flows">Flows only use channels that can send</h2>
+      <p class="text">The flow toolbar offered an AI chatbot step and an RCM update, but neither sends a message to a customer. I took them out, so a flow is built from Call, WhatsApp, SMS and Email. The title that floated over the canvas is gone too; it covered the first node.</p>
+      <p class="text">The builder now keeps the same top bar as every other page. Under it sits one work bar: the breadcrumb on a single line, a stepper with four steps of equal width, and Comment and Share. If you head somewhere else with changes that aren't in a file yet, Faheen offers to save the flow as a draft first, so you can pick up where you left off.</p>
+      <figure class="wide"><img class="shot" src="img/v2-build-flow.webp" alt="The build flow page: the top bar, then a work bar with breadcrumb, a four-step stepper, Comment and Share, then the canvas with four channels in the toolbar" loading="lazy" data-zoom><figcaption>top bar, work bar, canvas</figcaption></figure>
+      <figure class="wide" style="max-width:560px"><img class="shot" src="img/v2-save-draft.webp" alt="A dialog: Save this flow before you go? with Stay here and Save draft and go" loading="lazy" data-zoom><figcaption>leaving with unsaved changes</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="entry" id="v2-craft" aria-labelledby="h-v2-craft">
+    <p class="tag" aria-hidden="true">craft</p>
+    <div class="body">
+      <h2 id="h-v2-craft">The small things</h2>
+      <ul class="plain">
+        <li>Everything on an 8 px grid: 16 px inside every card, 16 px between them, 8 px corners.</li>
+        <li>Chart numbers sit flush with the card's edge, in a column only as wide as the biggest number, and the first and last dates line up with the plot.</li>
+        <li>Dark mode across every page, with a switch in the top bar.</li>
+        <li>A Figma design system with every colour as a light and dark token, every component on its own documented page, and a web app file built only from that library. The whole app is clickable as a prototype; press R anywhere to get back to the dashboard.</li>
+      </ul>
+      <figure class="wide" style="max-width:520px"><img class="shot" src="img/v2-chart-axis.webp" alt="A reach chart whose y-axis numbers line up with the card's title and legend" loading="lazy" data-zoom><figcaption>axis numbers flush with the title</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="entry" id="v2-open" aria-labelledby="h-v2-open">
+    <p class="tag" aria-hidden="true">open</p>
+    <div class="body">
+      <h2 id="h-v2-open">What isn't done</h2>
+      <ul class="plain">
+        <li>Payments run in test mode until the Razorpay account is verified.</li>
+        <li>Connecting Google needs Google's review of the app before more than 100 people can use it.</li>
+        <li>The super admin portal is built and tested but not yet deployed.</li>
+        <li>Messages aren't really sent to customers yet. WhatsApp needs each business's Meta account, and SMS needs DLT registration.</li>
+      </ul>
+    </div>
+  </section>
+
+</article>
+</main>
+
+<main class="sheet" id="v1" data-version="1" hidden>
 <article aria-labelledby="title">
 
   <header class="entry">
-    <p class="tag" aria-hidden="true">case study</p>
+    <p class="tag" aria-hidden="true">version 1</p>
     <div class="body">
+      <p class="vnote">You're reading version 1, from November 2026. <a href="#v2">Version 2 has the latest changes</a></p>
       <h1 id="title"><span class="marker">Faheen</span>: one place for every customer conversation</h1>
       <p class="lede">A business can build one flow for calls, WhatsApp, SMS and email. I designed it and built it, starting on a FigJam board and three pages of a spiral notebook.</p>
       <p class="byline"><b>Mariam Parvez</b> · product design and front-end · November–December 2026 · <a href="../dashboard.html?view=interview">Try the demo</a></p>
@@ -247,7 +424,9 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
 
 </article>
 </main>
-<footer class="end">Mariam Parvez · Chennai · designwithmariam@gmail.com</footer>
+<footer class="end" id="endnote">Mariam Parvez · Chennai · designwithmariam@gmail.com</footer>
+</div>
+</div>
 
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged image"><form method="dialog"><button>Close</button></form><img id="lbImg" alt=""></dialog>
 
@@ -280,6 +459,23 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
   cmp.addEventListener("pointermove", e => drag && at(e));
   cmp.addEventListener("pointerup", () => { drag = false; });
 
+
+  // Page tree: show the version that holds the target, highlight where you are
+  const V = { 1: $("v1"), 2: $("v2") }, tree = $("ptree");
+  function route() {
+    const id = decodeURIComponent(location.hash.slice(1)) || "v2";
+    const el = document.getElementById(id);
+    const ver = el && el.closest("[data-version]") ? el.closest("[data-version]").dataset.version : "2";
+    Object.entries(V).forEach(([k, m]) => m.hidden = k !== ver);
+    document.title = (ver === "2" ? "Version 2" : "Version 1") + " · Faheen case study · Mariam Parvez";
+    tree.querySelectorAll("a[aria-current]").forEach(a => a.removeAttribute("aria-current"));
+    const cur = tree.querySelector(`ul a[href="#${CSS.escape(id)}"]`) || tree.querySelector(`a[data-v="${ver}"]`); if (cur) cur.setAttribute("aria-current", "page");
+    if (el && !/^v[12]$/.test(id)) requestAnimationFrame(() => el.scrollIntoView()); else scrollTo(0, 0);
+    tree.classList.remove("open"); tree.querySelector(".ptoggle").setAttribute("aria-expanded", "false");
+  }
+  addEventListener("hashchange", route); route();
+  tree.querySelectorAll(".ver button").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", String(on)); $(b.getAttribute("aria-controls")).hidden = !on; });
+  tree.querySelector(".ptoggle").onclick = e => { const on = tree.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", String(on)); };
   document.addEventListener("click", e => { const img = e.target.closest("img[data-zoom]"); if (!img) return; $("lbImg").src = img.currentSrc || img.src; $("lbImg").alt = img.alt; $("lightbox").showModal(); });
   $("lightbox").addEventListener("click", e => { if (e.target === $("lightbox")) $("lightbox").close(); });
 })();

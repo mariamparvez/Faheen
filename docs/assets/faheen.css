@@ -68,6 +68,8 @@
   --font-display: "Be Vietnam Pro", system-ui, sans-serif;
   --font-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* One size for every link, button, tab, breadcrumb and menu item */
+  --t-ui: 12px;
   --t-xs: .8125rem; --t-sm: .875rem; --t-md: 1rem; --t-lg: 1.125rem; --t-xl: 1.5rem; --t-2xl: 2rem; --t-3xl: 2.75rem;
 
   /* ---- Space (4px grid), radius, elevation, motion ---- */
@@ -146,17 +148,17 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .logo span { font: 750 1.25rem/1 var(--font-display); letter-spacing: -.02em; }
 .tn-search { position: relative; margin-left: var(--s-4); width: 280px; min-width: 0; }
 .tn-search svg { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
-.topnav .tn-search input { width: 100%; height: 36px; padding: 0 56px 0 36px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-sunken); font: 400 var(--t-sm)/1 var(--font-ui); color: var(--text); }
+.topnav .tn-search input { width: 100%; height: 36px; padding: 0 56px 0 36px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-sunken); font: 400 var(--t-ui)/1 var(--font-ui); color: var(--text); }
 .topnav .tn-search input:focus { background: var(--bg-surface); }
 .tn-search kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font: 600 11px/1 var(--font-ui); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 4px; padding: 3px 5px; }
 .tn-nav { display: flex; align-items: center; gap: var(--s-1); }
-.tn-nav > a, .tn-nav > div > button { display: inline-flex; align-items: center; gap: var(--s-2); height: 36px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-secondary); font: 500 var(--t-sm)/1 var(--font-ui); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.tn-nav > a, .tn-nav > div > button { display: inline-flex; align-items: center; gap: var(--s-2); height: 36px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-secondary); font: 500 var(--t-ui)/1 var(--font-ui); text-decoration: none; cursor: pointer; white-space: nowrap; }
 .tn-nav > a:hover, .tn-nav > div > button:hover { background: var(--bg-hover); color: var(--text); }
 .tn-nav [aria-current], .tn-nav button.current { color: var(--text); font-weight: 600; background: var(--bg-sunken); }
 .tn-nav svg { width: 16px; height: 16px; flex: none; }
 .tn-drop { position: relative; }
 .tn-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 240px; padding: var(--s-1); background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-float); display: grid; z-index: 40; }
-.tn-menu a, .tn-menu button { display: flex; align-items: center; gap: var(--s-3); padding: 8px var(--s-3); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text); font: 500 var(--t-sm)/1.3 var(--font-ui); text-decoration: none; text-align: left; cursor: pointer; width: 100%; }
+.tn-menu a, .tn-menu button { display: flex; align-items: center; gap: var(--s-3); padding: 8px var(--s-3); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text); font: 500 var(--t-ui)/1.3 var(--font-ui); text-decoration: none; text-align: left; cursor: pointer; width: 100%; }
 .tn-menu a:hover, .tn-menu button:hover { background: var(--bg-hover); } .tn-menu [aria-current] { font-weight: 600; background: var(--bg-sunken); }
 .tn-menu a svg, .tn-menu button svg { width: 16px; height: 16px; color: var(--text-secondary); flex: none; }
 .tn-menu small { display: block; color: var(--text-secondary); font-weight: 400; font-size: 12px; }
@@ -165,7 +167,7 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .tn-icon { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); color: var(--text); cursor: pointer; text-decoration: none; }
 .tn-icon:hover { background: var(--bg-hover); } .tn-icon svg { width: 18px; height: 18px; }
 .tn-icon .dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--attention); box-shadow: 0 0 0 2px var(--bg-surface); }
-.tn-me { display: inline-flex; align-items: center; gap: var(--s-2); height: 36px; padding: 0 var(--s-2) 0 4px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); color: var(--text); font: 600 var(--t-sm)/1 var(--font-ui); cursor: pointer; }
+.tn-me { display: inline-flex; align-items: center; gap: var(--s-2); height: 36px; padding: 0 var(--s-2) 0 4px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); color: var(--text); font: 600 var(--t-ui)/1 var(--font-ui); cursor: pointer; }
 .tn-me:hover { background: var(--bg-hover); } .tn-me > svg { width: 16px; height: 16px; color: var(--text-secondary); }
 .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 11px/1 var(--font-ui); overflow: hidden; flex: none; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -187,12 +189,12 @@ code { font: 500 var(--t-xs)/1.4 var(--font-mono); color: var(--text-secondary);
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-6); }
 .page-head .lede { color: var(--text-secondary); max-width: 64ch; margin-top: var(--s-2); }
 .builder-nav { display: flex; flex-wrap: wrap; gap: var(--s-4); margin-bottom: var(--s-6); border-bottom: 1px solid var(--border); }
-.builder-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-2); border-bottom: 2px solid transparent; color: var(--text-secondary); text-decoration: none; font-weight: 600; }
+.builder-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-2); border-bottom: 2px solid transparent; color: var(--text-secondary); text-decoration: none; font-weight: 600; font-size: var(--t-ui); }
 .builder-nav a:hover { color: var(--text); }
 .builder-nav a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--text); }
 
 /* ---------- Buttons ---------- */
-.btn { font: 600 13px/1 var(--font-ui); display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; min-height: 36px; width: auto; padding: 0 16px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background var(--fast), border-color var(--fast), transform var(--fast); }
+.btn { font: 600 var(--t-ui)/1 var(--font-ui); display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; min-height: 36px; width: auto; padding: 0 16px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--bg-surface); color: var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background var(--fast), border-color var(--fast), transform var(--fast); }
 .btn:hover { border-color: var(--text); }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
@@ -447,6 +449,6 @@ mark { background: var(--attention-wash); color: inherit; border-radius: 3px; pa
 [data-theme="dark"] .theme-btn .sun { display: block; }
 [data-theme="light"] .theme-btn .sun { display: none; }
 [data-theme="light"] .theme-btn .moon { display: block; }
-.tn-menu .btnlike { display: flex; align-items: center; gap: var(--s-3); padding: 8px var(--s-3); border-radius: var(--r-sm); color: var(--text); font: 500 var(--t-sm)/1.3 var(--font-ui); cursor: pointer; }
+.tn-menu .btnlike { display: flex; align-items: center; gap: var(--s-3); padding: 8px var(--s-3); border-radius: var(--r-sm); color: var(--text); font: 500 var(--t-ui)/1.3 var(--font-ui); cursor: pointer; }
 .tn-menu .btnlike svg { width: 16px; height: 16px; color: var(--text-secondary); }
 .tn-menu label:hover .btnlike, .tn-menu input:focus-visible + .btnlike { background: var(--bg-hover); }

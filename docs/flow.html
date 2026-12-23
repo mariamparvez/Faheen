@@ -13,19 +13,19 @@
   .ftop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--bg-surface); position: sticky; top: 64px; z-index: 20; }
   body[data-page="flow"] main:has(#step2:not([hidden]), #step3:not([hidden])) .ftop { top: 0; }
   @media (max-width: 1100px) { .ftop { grid-template-columns: 1fr auto; grid-template-areas: "crumbs acts" "steps steps"; row-gap: 10px; } .ftop .crumbs { grid-area: crumbs; } .ftop .arrows { grid-area: steps; } .ftop .top-acts { grid-area: acts; } }
-  .crumbs ol { display: flex; align-items: center; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: var(--t-md); flex-wrap: nowrap; white-space: nowrap; }
+  .crumbs ol { display: flex; align-items: center; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: var(--t-ui); flex-wrap: nowrap; white-space: nowrap; }
   .crumbs li { display: flex; align-items: center; gap: 12px; }
   .crumbs li + li::before { content: ""; width: 7px; height: 7px; border: solid var(--text-secondary); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: 4px; }
   .crumbs a { color: var(--text-secondary); text-decoration: none; }
   .crumbs a:hover { color: var(--text); }
-  .crumbs .home { width: 40px; height: 40px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; color: var(--text); }
+  .crumbs .home { width: 36px; height: 36px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; color: var(--text); }
   .crumbs .home svg { width: 18px; height: 18px; }
   .crumbs [aria-current="page"] { color: var(--text); font-weight: 500; }
   .arrows ol { display: flex; list-style: none; margin: 0; padding: 0; }
   .arrows li { width: 184px; flex: none; } .arrows li a { width: 100%; justify-content: center; padding-left: 24px; padding-right: 24px; }
   @media (max-width: 1240px) { .arrows li { width: 160px; } }
   .arrows li + li { margin-left: -4px; }
-  .arrows a { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 36px 0 40px; font: 500 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); text-decoration: none; white-space: nowrap; background: var(--bg-page); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%); }
+  .arrows a { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 36px 0 40px; font: 500 var(--t-ui)/1 var(--font-ui); color: var(--text-secondary); text-decoration: none; white-space: nowrap; background: var(--bg-page); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%); }
   .arrows li:first-child a { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); border-radius: 8px 0 0 8px; }
   .arrows .num { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font: 600 11px/1 var(--font-ui); flex: none; }
   .arrows a svg { width: 20px; height: 20px; flex: none; }
