@@ -141,7 +141,8 @@
     </nav>
     <div class="tn-right">
       <button class="theme-btn" type="button" data-theme-toggle>${svg(MOON).replace("<svg", '<svg class="moon"')}${svg(SUN).replace("<svg", '<svg class="sun"')}</button>
-      <a class="tn-icon" href="files.html" aria-label="Notifications: flows that need attention">${svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')}<span class="dot" id="bellDot" hidden></span></a>
+      <div class="tn-drop"><button class="tn-icon" type="button" id="tnBell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="tnBellMenu">${svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')}<span class="dot" id="bellDot" hidden></span></button>
+        <div class="tn-menu nt" id="tnBellMenu" hidden></div></div>
       <div class="tn-drop"><button class="tn-me" type="button" id="tnMe" aria-haspopup="true" aria-expanded="false" aria-controls="tnMeMenu">${avatar()}<span class="me-name">${first.replace(/[<>&"]/g, "")}</span>${svg('<path d="m6 9 6 6 6-6"/>')}</button>
         <div class="tn-menu" id="tnMeMenu" hidden>
           <div class="me-card">${avatar("lg")}<div><b>${(prof.name || first).replace(/[<>&"]/g, "")}</b><span>${(prof.email || "").replace(/[<>&"]/g, "")}</span>${prof.role ? `<em>${prof.role}</em>` : ""}</div></div>
@@ -171,13 +172,16 @@
   syncTheme();
 
   // Menus: Channels and the account menu open on click, close on Escape or a click elsewhere
-  const menus = [["tnCh", "tnChMenu"], ["tnMe", "tnMeMenu"]].map(([b, m]) => [nav.querySelector("#" + b), nav.querySelector("#" + m)]);
+  const menus = [["tnCh", "tnChMenu"], ["tnBell", "tnBellMenu"], ["tnMe", "tnMeMenu"]].map(([b, m]) => [nav.querySelector("#" + b), nav.querySelector("#" + m)]);
   const closeMenus = except => menus.forEach(([b, m]) => { if (m !== except) { m.hidden = true; b.setAttribute("aria-expanded", "false"); } });
   menus.forEach(([b, m]) => b.onclick = e => { e.stopPropagation(); const open = m.hidden; closeMenus(m); m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) m.querySelector("a, button, input")?.focus({ preventScroll: true }); });
   document.addEventListener("click", e => { if (!e.target.closest(".tn-drop")) closeMenus(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") { const open = menus.find(([, m]) => !m.hidden); if (open) { closeMenus(); open[0].focus(); } if (nav.querySelector(".tn-nav.open")) { nav.querySelector(".tn-nav").classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } } });
   const burger = nav.querySelector(".tn-burger");
   burger.onclick = () => { const on = nav.querySelector(".tn-nav").classList.toggle("open"); burger.setAttribute("aria-expanded", String(on)); };
+
+  // Notifications (built from the workspace's own data each time the bell opens)
+  { const sc = document.createElement("script"); sc.src = new URL("notifications.js", document.currentScript ? document.currentScript.src : location.href).href; document.body.append(sc); }
 
   // Profile photo: shrunk to 128 px in the browser and kept with the profile (and in the business's own Firebase)
   nav.querySelector("#tnPhoto").onchange = async e => {

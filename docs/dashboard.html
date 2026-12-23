@@ -253,7 +253,7 @@
     list.slice(0, 2).forEach((c, i) => { const box = $("reach").querySelector(`[data-chart="${i}"]`); if (!box) return; let last = "";
       new ResizeObserver(() => { const k2 = box.clientWidth + "x" + box.clientHeight; if (k2 === last) return; last = k2; drawLines(box, c, ranges[i] || "m6"); }).observe(box); });
     const behind = list.flatMap(c => c.flows.filter(f => f.status === "Live" && f.goal && f.rate < f.goal).map(f => Object.assign({ campaign: c.name }, f)));
-    $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length; $("bellDot").hidden = !behind.length;
+    $("attnCount").textContent = behind.length || ""; $("attnCount").hidden = !behind.length;
     $("attn").innerHTML = behind.map(f => {
       const low = f.goal - f.rate > 28, ch = C.CHANNELS.find(x => x.id === f.channel) || C.CHANNELS[3];
       return `<li><a href="flow.html?id=${encodeURIComponent(f.id)}"><span class="ic">${C.icon(f.channel)}</span><span><b>${esc(f.name)}</b><small>${ch.name} · ${esc(f.campaign)}</small></span>
