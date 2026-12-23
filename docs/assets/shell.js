@@ -163,7 +163,7 @@
   const PAGES = [["Dashboard", overview], ["All files", "files.html"], ["New flow", "flow.html?step=1"], ["AI chatbot", "chatbot.html"], ["Chatbot builder", "builder.html"],
     ["Add chatbot to website", "install.html"], ["Call", "channel.html?c=call"], ["WhatsApp", "channel.html?c=whatsapp"], ["Email", "channel.html?c=email"],
     ["Messaging · SMS and RCS", "channel.html?c=messaging"], ["RCM integration", "channel.html?c=rcm"], ["Phone numbers", "channel.html?c=numbers"],
-    ["Customers", "crm.html?view=table&type=All"], ["Settings", "settings.html"], ["Workspace setup", "onboarding.html"], ["Sign out", "signed-out.html"]]
+    ["Customers", "crm.html?view=table&type=All"], ["Settings", "settings.html"], ["Workspace setup", "dashboard.html?setup=1"], ["Sign out", "signed-out.html"]]
     .map(([name, href]) => ({ id: "P" + href, name, href, kind: "Page" }));
   let qs = null;
   const SHELL_SRC = document.currentScript && document.currentScript.src;
