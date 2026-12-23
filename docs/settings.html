@@ -15,6 +15,17 @@
   .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: var(--t-sm); }
   .kv:first-child { border-top: 0; }
   .kv span { color: var(--text-secondary); }
+  .bal { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; }
+  .bal span:first-child { display: block; color: var(--text-secondary); font-size: var(--t-sm); }
+  .bal b { font-size: 24px; font-weight: 700; }
+  .packs { border: 0; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .packs label { margin: 0; } .packs input { position: absolute; opacity: 0; }
+  .packs span { display: grid; place-items: center; height: 40px; border: 1px solid var(--border); border-radius: 8px; font-weight: 600; font-size: var(--t-sm); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .packs input:checked + span { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-text); }
+  .packs input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #hist table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: var(--t-sm); }
+  #hist th, #hist td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--border); } #hist th { color: var(--text-secondary); font-weight: 500; }
+  #hist td.num, #hist th.num { text-align: right; }
 </style>
 </head>
 <body data-page="settings">
@@ -38,14 +49,32 @@
       </div>
     </div>
 
-    <div class="set">
-      <div><h2>AI credits</h2><p>Paid straight to Google. Faheen takes no cut.</p></div>
+    <div class="set" id="credits">
+      <div><h2>AI credits</h2><p>Top up here to keep the chatbot answering. 65% of each top-up becomes AI credits; 35% is the Faheen service fee.</p></div>
       <div>
-        <p style="margin-bottom:12px">Free Gemini use has daily limits. To serve more customers, the business tops up its own Google account from $10, with optional auto top-up. If credits run out, the chatbot tells you so.</p>
-        <div class="btn-row">
-          <a class="btn" href="https://aistudio.google.com/billing" target="_blank" rel="noopener">Top up AI credits</a>
-          <a class="btn ghost" href="https://aistudio.google.com/usage" target="_blank" rel="noopener">See usage on Google</a>
-        </div>
+        <div class="bal"><div><span>Balance</span><b class="num" id="bal">₹0</b></div><span class="badge" id="mode">Test mode</span></div>
+        <fieldset class="packs"><legend class="sr-only">Top-up amount</legend>
+          <label><input type="radio" name="pack" value="500"><span>₹500</span></label>
+          <label><input type="radio" name="pack" value="1000" checked><span>₹1,000</span></label>
+          <label><input type="radio" name="pack" value="2500"><span>₹2,500</span></label>
+          <label><input type="radio" name="pack" value="5000"><span>₹5,000</span></label>
+        </fieldset>
+        <div class="kv"><span>You pay</span><b class="num" id="sPaid"></b></div>
+        <div class="kv"><span>AI credits added</span><b class="num" id="sCred"></b></div>
+        <div class="kv"><span>Faheen service fee (35%)</span><b class="num" id="sFee"></b></div>
+        <div class="btn-row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="pay" type="button">Top up ₹1,000</button></div>
+        <p class="hint" id="payMsg" role="status">Payments aren't connected yet, so a top-up adds test credits only.</p>
+        <div id="hist"></div>
+      </div>
+    </div>
+
+    <div class="set" id="earnings" hidden>
+      <div><h2>Your earnings</h2><p>Admin only. The 35% fee from every top-up.</p></div>
+      <div>
+        <div class="kv"><span>Top-ups</span><b class="num" id="eCount"></b></div>
+        <div class="kv"><span>Paid by businesses</span><b class="num" id="ePaid"></b></div>
+        <div class="kv"><span>Your 35%</span><b class="num" id="eFee"></b></div>
+        <p class="hint">Counts top-ups made in this browser. Totals across all businesses need the payment server.</p>
       </div>
     </div>
 
@@ -109,7 +138,26 @@
   $("wipe").onclick = () => $("confirm").showModal();
   $("cNo").onclick = () => $("confirm").close();
   $("cYes").onclick = () => { Object.keys(localStorage).filter(k => k.startsWith("faheen:")).forEach(k => localStorage.removeItem(k)); location.href = "./"; };
-  ui();
+  // Credits
+  const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+  const pack = () => Number(document.querySelector('[name="pack"]:checked').value);
+  function credits() {
+    const sp = S.split(pack());
+    $("sPaid").textContent = inr(sp.paid); $("sCred").textContent = inr(sp.credits); $("sFee").textContent = inr(sp.fee);
+    $("pay").textContent = "Top up " + inr(sp.paid); $("bal").textContent = inr(S.balance());
+    const L = S.ledger();
+    $("hist").innerHTML = L.length ? `<table><caption class="sr-only">Top-up history</caption><thead><tr><th>Date</th><th class="num">Paid</th><th class="num">Credits</th><th class="num">Fee</th></tr></thead><tbody>${L.slice(0, 8).map(e => `<tr><td>${new Date(e.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}${e.ref === "test" ? " · test" : ""}</td><td class="num">${inr(e.paid)}</td><td class="num">${inr(e.credits)}</td><td class="num">${inr(e.fee)}</td></tr>`).join("")}</tbody></table>` : "";
+    const admin = document.documentElement.dataset.role === "admin";
+    $("earnings").hidden = !admin;
+    if (admin) { $("eCount").textContent = L.length; $("ePaid").textContent = inr(L.reduce((t, e) => t + e.paid, 0)); $("eFee").textContent = inr(L.reduce((t, e) => t + e.fee, 0)); }
+  }
+  document.querySelectorAll('[name="pack"]').forEach(r => r.onchange = credits);
+  $("pay").onclick = () => {
+    if (S.guest) { $("payMsg").textContent = "This is the demo view, so nothing is saved."; return; }
+    const e = S.topUp(pack()); $("payMsg").textContent = `Added ${inr(e.credits)} test credits.`; credits();
+  };
+  new MutationObserver(credits).observe(document.documentElement, { attributes: true, attributeFilter: ["data-role"] });
+  ui(); credits();
 })();
 </script>
 </body>

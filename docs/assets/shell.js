@@ -24,6 +24,12 @@
     list.unshift(Object.assign({ id: "R" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), status: "New", notes: "", createdAt: Date.now(), source: "Chatbot", history: [] }, rec));
     S.set("crm", list);
   };
+  // AI credits: a business tops up in rupees; 35% is Faheen's fee, 65% becomes AI credits the chatbot spends.
+  S.FEE = 0.35;
+  S.split = paid => { const fee = Math.round(paid * S.FEE); return { paid, fee, credits: paid - fee }; };
+  S.ledger = () => S.get("credits", []);
+  S.balance = () => S.ledger().reduce((t, e) => t + (e.credits || 0) - (e.spent || 0), 0);
+  S.topUp = (paid, ref) => { const e = Object.assign({ id: "T" + Date.now().toString(36), at: Date.now(), ref: ref || "test" }, S.split(paid)); S.set("credits", [e, ...S.ledger()]); return e; };
   window.FaheenStore = S;
 
   // One-time move: records the bot saved before the CRM existed become CRM records.
