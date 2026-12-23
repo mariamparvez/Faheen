@@ -63,7 +63,7 @@
 <main>
   <header class="files-top">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="dashboard.html">Dashboard</a></li><li aria-current="page">All files</li></ol></nav>
-    <div class="files-acts" data-theme-slot><div class="new-in" id="newIn" role="group" aria-label="Start a new file"><span>New file in</span></div></div>
+    <div class="files-acts"><div class="new-in" id="newIn" role="group" aria-label="Start a new file"><span>New file in</span></div></div>
   </header>
   <div class="files">
     <h1>All files</h1>
@@ -110,10 +110,10 @@
     else shown.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     $("grid").innerHTML = shown.map(f => `<li class="file">
       <div class="file-body"><div class="file-top"><span class="file-ic" title="${chName(f.channel)}">${C.icon(f.channel)}</span><span class="status${f.status === "Live" ? " live" : ""}">${esc(f.status || "Draft")}</span></div>
-        <h2><a href="flow.html?id=${encodeURIComponent(f.id)}&step=2">${q ? FaheenSearch.highlight(f.name || "Untitled", q) : esc(f.name || "Untitled")}</a></h2>
+        <h2><a href="flow.html?id=${encodeURIComponent(f.id)}&step=${f.resumeStep || 2}">${q ? FaheenSearch.highlight(f.name || "Untitled", q) : esc(f.name || "Untitled")}</a></h2>
         <p class="where">${esc(f.campaign)} · ${chName(f.channel)}</p></div>
       <div class="file-foot"><time datetime="${f.createdAt ? new Date(f.createdAt).toISOString() : ""}">Created ${date(f.createdAt)}</time>
-        <div class="acts"><a class="act" href="flow.html?id=${encodeURIComponent(f.id)}&step=2" aria-label="Edit ${esc(f.name)}">Edit</a><button class="act del" type="button" data-del="${esc(f.id)}" aria-label="Delete ${esc(f.name)}">Delete</button></div></div></li>`).join("")
+        <div class="acts"><a class="act" href="flow.html?id=${encodeURIComponent(f.id)}&step=${f.resumeStep || 2}" aria-label="Edit ${esc(f.name)}">Edit</a><button class="act del" type="button" data-del="${esc(f.id)}" aria-label="Delete ${esc(f.name)}">Delete</button></div></div></li>`).join("")
       + (q ? "" : `<li><a class="new-file" href="flow.html?step=1${camp}"><span aria-hidden="true" style="font-size:24px;line-height:1">+</span>New file<small>${filter === "All" ? "Choose its channels as you build" : "In " + esc(filter)}</small></a></li>`);
     $("none").hidden = !(q && !shown.length); $("none").textContent = `No files match “${q}”.`;
   }

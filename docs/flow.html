@@ -9,10 +9,11 @@
 <script>try{var t=localStorage.getItem("faheen-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <style>
   /* Matches the flow builder and audience wireframes: one top bar (breadcrumb · arrow steps · Comment, Share), then the work area. No sidebar. */
-  body[data-page="flow"] main { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-surface); }
-  .ftop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--bg-surface); position: sticky; top: 0; z-index: 20; }
+  body[data-page="flow"] main { min-height: calc(100vh - 64px); display: flex; flex-direction: column; background: var(--bg-surface); }
+  .ftop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--bg-surface); position: sticky; top: 64px; z-index: 20; }
+  body[data-page="flow"] main:has(#step2:not([hidden]), #step3:not([hidden])) .ftop { top: 0; }
   @media (max-width: 1100px) { .ftop { grid-template-columns: 1fr auto; grid-template-areas: "crumbs acts" "steps steps"; row-gap: 10px; } .ftop .crumbs { grid-area: crumbs; } .ftop .arrows { grid-area: steps; } .ftop .top-acts { grid-area: acts; } }
-  .crumbs ol { display: flex; align-items: center; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: var(--t-md); flex-wrap: wrap; }
+  .crumbs ol { display: flex; align-items: center; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: var(--t-md); flex-wrap: nowrap; white-space: nowrap; }
   .crumbs li { display: flex; align-items: center; gap: 12px; }
   .crumbs li + li::before { content: ""; width: 7px; height: 7px; border: solid var(--text-secondary); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: 4px; }
   .crumbs a { color: var(--text-secondary); text-decoration: none; }
@@ -21,9 +22,11 @@
   .crumbs .home svg { width: 18px; height: 18px; }
   .crumbs [aria-current="page"] { color: var(--text); font-weight: 500; }
   .arrows ol { display: flex; list-style: none; margin: 0; padding: 0; }
+  .arrows li { width: 184px; flex: none; } .arrows li a { width: 100%; justify-content: center; padding-left: 24px; padding-right: 24px; }
+  @media (max-width: 1240px) { .arrows li { width: 160px; } }
   .arrows li + li { margin-left: -4px; }
   .arrows a { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 36px 0 40px; font: 500 var(--t-sm)/1 var(--font-ui); color: var(--text-secondary); text-decoration: none; white-space: nowrap; background: var(--bg-page); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%); }
-  .arrows li:first-child a { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); padding-left: 28px; border-radius: 8px 0 0 8px; }
+  .arrows li:first-child a { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); border-radius: 8px 0 0 8px; }
   .arrows .num { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font: 600 11px/1 var(--font-ui); flex: none; }
   .arrows a svg { width: 20px; height: 20px; flex: none; }
   .arrows a.done { background: var(--accent-wash); color: var(--accent-text); cursor: pointer; }
@@ -40,7 +43,7 @@
   .details { max-width: 640px; }
 
   /* Canvas — matches the Build flow design */
-  body[data-page="flow"] main:has(#step2:not([hidden])) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  body[data-page="flow"] main:has(#step2:not([hidden])) { height: calc(100vh - 64px); height: calc(100dvh - 64px); min-height: 0; overflow: hidden; }
   .canvas { position: relative; flex: 1; min-height: 360px; overflow: hidden; background-color: var(--bg-page); background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 24px 24px; cursor: grab; touch-action: none; }
   .canvas.panning { cursor: grabbing; }
   /* Dragging steps or the canvas never selects text; typing areas stay selectable */
@@ -121,7 +124,7 @@
   body[data-page="flow"] main:has(#step3:not([hidden])) { background: var(--bg-page); }
   body[data-page="flow"] .step.aud { padding: 24px 32px 20px; background: var(--bg-page); }
   /* Audience fits one screen: the list scrolls inside the table, header row stays put */
-  body[data-page="flow"] main:has(#step3:not([hidden])) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  body[data-page="flow"] main:has(#step3:not([hidden])) { height: calc(100vh - 64px); height: calc(100dvh - 64px); min-height: 0; overflow: hidden; }
   #step3 { min-height: 0; }
   .aud-table { flex: 1; min-height: 160px; display: flex; flex-direction: column; }
   .aud-scroll { flex: 1; min-height: 0; overflow: auto; }
@@ -222,9 +225,9 @@
   <header class="ftop">
     <nav class="crumbs" aria-label="Breadcrumb"><ol>
       <li><a href="dashboard.html" class="home" aria-label="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></a></li>
-      <li><a href="files.html" id="crumbCamp">Marketing</a></li><li aria-current="page" id="crumbFlow">New flow</li></ol></nav>
+      <li><a href="files.html" id="crumbCamp" aria-current="page">Marketing</a></li></ol></nav>
     <nav class="arrows" aria-label="Flow steps"><ol id="stepNav"></ol></nav>
-    <div class="top-acts" data-theme-slot><button class="btn" type="button" id="commentBtn" aria-pressed="false"><span class="me-av" id="meAv" aria-hidden="true">JD</span>Comment</button><button class="btn primary" type="button" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span id="shareTxt">Share</span></button></div>
+    <div class="top-acts"><button class="btn" type="button" id="commentBtn" aria-pressed="false"><span class="me-av" id="meAv" aria-hidden="true">JD</span>Comment</button><button class="btn primary" type="button" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span id="shareTxt">Share</span></button></div>
   </header>
 
   <!-- 1 Details -->
@@ -300,6 +303,13 @@
   </section>
 </main>
 
+<dialog id="leaveDlg" aria-labelledby="lvT">
+  <div class="dlg">
+    <h2 id="lvT">Save this flow before you go?</h2>
+    <p>You have changes that aren't saved to a file yet. Save it as a draft and you can carry on from All files whenever you're ready.</p>
+    <div class="foot"><button class="btn" type="button" id="lvStay">Stay here</button><button class="btn primary" type="button" id="lvGo">Save draft and go</button></div>
+  </div>
+</dialog>
 <dialog id="importDlg" aria-labelledby="impT">
   <form method="dialog" class="imp">
     <h2 id="impT">Import contacts</h2>
@@ -348,7 +358,8 @@
   { const ok = new Set(FLOW_CHANNELS.map(c => c.id)), fix = n => { if (!n) return; if (!ok.has(n.channel)) n.channel = "messaging"; (n.kids || []).forEach(k => fix(k.node)); }; fix(flow.root); }
   let step = Math.min(4, Math.max(1, Number(url.get("step")) || 1));
   let savedAt = Date.now();
-  const draft = () => { S.set("flowDraft", flow); savedAt = Date.now(); stamp(); };
+  let dirty = false;
+  const draft = () => { S.set("flowDraft", flow); savedAt = Date.now(); dirty = true; stamp(); };
   const agoMin = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "1 min ago" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; };
   function stamp() { const el = $("canvasState"); if (el) el.textContent = `${flow.status || "Draft"} · saved ${agoMin(savedAt)}`; }
   setInterval(stamp, 30000);
@@ -367,7 +378,7 @@
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if (b) go(+b.dataset.goto); });
   $("stepNav").onclick = e => { const a = e.target.closest("a[data-step]"); if (a && +a.dataset.step < step) { e.preventDefault(); go(+a.dataset.step); } };
-  const crumbs = () => { $("crumbCamp").textContent = flow.campaign; $("crumbCamp").href = "files.html?campaign=" + encodeURIComponent(flow.campaign); $("crumbFlow").textContent = flow.name || "New flow"; document.title = (flow.name || "New flow") + " · Faheen"; };
+  const crumbs = () => { $("crumbCamp").textContent = flow.campaign; $("crumbCamp").href = "files.html?campaign=" + encodeURIComponent(flow.campaign); document.title = (flow.name || "New flow") + " · Faheen"; };
   $("shareBtn").onclick = async () => {
     draft();
     const link = location.origin + location.pathname + `?id=${flow.id}&step=2`;
@@ -700,9 +711,22 @@
     $("problems").textContent = problems.join(" ");
     $("saveFlow").disabled = problems.length > 0;
   }
+  // Leaving with unsaved changes (top bar, breadcrumb, any link): offer to save the flow as a draft first
+  let leaveTo = "";
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]"); if (!a || !dirty || S.guest || a.target === "_blank" || a.dataset.step || a.getAttribute("href").startsWith("#") || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); leaveTo = a.href; $("leaveDlg").showModal(); $("lvGo").focus();
+  }, true);
+  $("lvStay").onclick = () => $("leaveDlg").close();
+  $("lvGo").onclick = () => {
+    if (!flow.name) flow.name = "Untitled flow";
+    flow.status = flow.status === "Ready" ? "Ready" : "Draft"; flow.channel = flow.root.channel; flow.rate = flow.rate || 0; flow.resumeStep = step;
+    C.saveFlow(flow); S.set("flowDraft", null); dirty = false; location.href = leaveTo;
+  };
+  addEventListener("beforeunload", e => { if (dirty && !S.guest) { e.preventDefault(); e.returnValue = ""; } });
   $("saveFlow").onclick = () => {
     flow.status = "Ready"; flow.channel = flow.root.channel; flow.rate = 0;
-    C.saveFlow(flow); S.set("flowDraft", null);
+    C.saveFlow(flow); S.set("flowDraft", null); dirty = false;
     const used = []; walk(flow.root, n => used.push(n.channel));
     S.track("flow_saved"); [...new Set(used)].forEach(c => S.track("flow_launched", c));
     document.querySelector("#step4 .review").hidden = true;

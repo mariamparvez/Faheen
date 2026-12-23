@@ -119,7 +119,7 @@
   const ai = guest ? "Gemini" : key ? (/^sk-ant-/.test(key) ? "Claude" : "Gemini") : "";
   const mainPage = page === "install" || page === "builder" ? "chatbot" : page === "flow" ? "files" : page;
   const channel = new URLSearchParams(location.search).get("c");
-  const bare = document.body.dataset.shell === "bare"; // full-width pages (flow builder, all files) keep their own top bar
+  const bare = document.body.dataset.shell === "bare"; // full-width pages (flow builder, all files): top bar plus their own work bar
   const prof = S.get("profile", {});
   const first = (prof.name || (guest ? "John Doe" : "You")).split(" ")[0];
   const initials = (prof.name || (guest ? "John Doe" : "You")).split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
@@ -153,8 +153,6 @@
       <button class="tn-icon tn-burger" type="button" aria-label="Open menu" aria-controls="tnNav" aria-expanded="false">${svg(I.menu)}</button>
     </div>`;
 
-  document.querySelectorAll("[data-theme-slot]").forEach(slot => slot.insertAdjacentHTML("afterbegin", `<button class="theme-btn" type="button" data-theme-toggle>${svg(MOON).replace("<svg", '<svg class="moon"')}${svg(SUN).replace("<svg", '<svg class="sun"')}</button>`));
-
   const main = document.querySelector("main");
   if (mainPage === "chatbot") {
     const builderNav = document.createElement("nav");
@@ -168,8 +166,8 @@
   }
   const app = document.createElement("div"); app.className = "app";
   main.parentNode.insertBefore(app, main);
-  if (bare) app.classList.add("bare"); else app.append(nav);
-  app.append(main);
+  if (bare) app.classList.add("bare");
+  app.append(nav, main);
   syncTheme();
 
   // Menus: Channels and the account menu open on click, close on Escape or a click elsewhere
