@@ -16,19 +16,6 @@
   .greet h1 { font: 800 44px/1.05 var(--font-display); letter-spacing: -.02em; margin: 0 0 8px; }
   .greet p { color: var(--text-secondary); font-size: var(--t-md); margin: 0; }
   @media (max-width: 700px) { .greet h1 { font-size: var(--t-2xl); } }
-  .top-tools { display: flex; gap: 8px; align-items: center; }
-  .sq { position: relative; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); display: grid; place-items: center; color: var(--text); cursor: pointer; padding: 0; }
-  .sq:hover { background: var(--bg-hover); } .sq svg { width: 16px; height: 16px; }
-  .sq .dot { position: absolute; top: 6px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); border: 2px solid var(--bg-surface); }
-  .me { position: relative; }
-  .me-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface); font: 600 13px/1 var(--font-ui); color: var(--text); cursor: pointer; }
-  .me-btn svg { width: 16px; height: 16px; color: var(--text-secondary); }
-  .me-av { width: 28px; height: 28px; border-radius: 50%; background: var(--teal-700); color: var(--white); display: grid; place-items: center; font: 600 12px/1 var(--font-ui); }
-  .me-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; min-width: 200px; box-shadow: var(--shadow-float); z-index: 20; display: grid; }
-  .me-menu[hidden] { display: none; }
-  .me-menu a { padding: 8px 16px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: var(--t-sm); }
-  .me-menu a:hover { background: var(--bg-hover); }
-  .me-who { margin: 0 0 4px; padding: 8px 16px; border-bottom: 1px solid var(--border); display: grid; gap: 2px; font-size: var(--t-sm); } .me-who b { color: var(--text); font-weight: 600; } .me-who span { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; }
   .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
   .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
   .grid-bottom { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 2fr); gap: 16px; align-items: stretch; }
@@ -114,10 +101,7 @@
   .attn b { display: block; font: 500 var(--t-md)/1.35 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .attn small { display: block; color: var(--text-secondary); font-size: var(--t-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .attn li a > span:nth-child(2) { min-width: 0; }
-  .meter { position: relative; height: 8px; background: var(--bg-sunken); border-radius: 999px; }
-  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--attention); }
   .meter.low i { background: var(--danger); }
-  .meter u { position: absolute; top: -8px; width: 2.5px; height: 24px; background: var(--text); border-radius: 1px; }
   .attn .rate { font: 600 var(--t-md)/1.35 var(--font-ui); color: var(--attention-text); }
   .attn .rate.low { color: var(--danger-text); }
   .attn .rate small { display: block; font-weight: 400; color: var(--text-secondary); }
@@ -136,12 +120,6 @@
 <main class="page">
   <header class="greet">
     <div><h1 id="hello">Hello</h1><p>Explore sample campaign reach across Call, WhatsApp, SMS and Email.</p></div>
-    <div class="top-tools" data-theme-slot>
-      <button class="sq" type="button" id="findBtn" aria-label="Search (Ctrl K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-      <a class="sq" href="files.html" aria-label="Notifications: flows that need attention"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="bellDot" hidden></span></a>
-      <div class="me"><button class="me-btn" type="button" id="meBtn" aria-haspopup="true" aria-expanded="false" aria-controls="meMenu"><span class="me-av" id="meAv" aria-hidden="true"></span><span id="meName">You</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="me-menu" id="meMenu" hidden><p class="me-who" id="meWho" hidden></p><a href="files.html">All files</a><a href="crm.html">Customers</a><a href="settings.html">Settings</a><a href="dashboard.html?setup=1">Workspace setup</a><a href="signed-out.html" id="meOut">Sign out</a></div></div>
-    </div>
   </header>
 
   <section aria-label="Campaigns" class="grid3" id="campaigns"></section>
@@ -251,14 +229,6 @@
   });
   const ranges = (() => { try { return JSON.parse(localStorage.getItem("faheen-reach-range") || "{}"); } catch (e) { return {}; } })();
   document.addEventListener("change", e => { const sel = e.target.closest("[data-range]"); if (!sel) return; ranges[sel.dataset.range] = sel.value; try { localStorage.setItem("faheen-reach-range", JSON.stringify(ranges)); } catch (er) {} render(); });
-  const prof = S.get("profile", {});
-  $("meName").textContent = prof.name || (S.guest ? "John Doe" : "You");
-  if (prof.email) { $("meWho").hidden = false; $("meWho").innerHTML = `<b>${prof.role || "Member"}</b><span>${prof.email.replace(/[<>&"]/g, "")}</span>`; }
-  $("findBtn").onclick = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
-  $("meAv").textContent = ($("meName").textContent.split(" ").map(w => w[0]).slice(0, 2).join("") || "Y").toUpperCase();
-  $("meBtn").onclick = () => { const open = $("meMenu").hidden; $("meMenu").hidden = !open; $("meBtn").setAttribute("aria-expanded", String(open)); };
-  document.addEventListener("click", e => { if (!e.target.closest(".me")) { $("meMenu").hidden = true; $("meBtn").setAttribute("aria-expanded", "false"); } });
-  $("meOut").onclick = e => { e.preventDefault(); const b = document.getElementById("signOut"); if (b) b.click(); else location.assign("signed-out.html"); };
 
   function render() {
     const list = C.all(), sample = C.isSample();

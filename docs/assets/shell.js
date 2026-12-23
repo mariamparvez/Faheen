@@ -48,7 +48,7 @@
   addEventListener("pagehide", flush);
   addEventListener("error", () => S.track("error", "other"));
   // The business's data is mirrored to its own Firebase once Google is connected
-  const SYNCED = ["workspace", "bot", "crm", "campaigns", "flows", "points"];
+  const SYNCED = ["workspace", "profile", "bot", "crm", "campaigns", "flows", "points"];
   let syncT; const syncSoon = k => { if (guest || !SYNCED.includes(k)) return; clearTimeout(syncT); syncT = setTimeout(async () => {
     try { if (!(S.get("google", {}) || {}).connectedAt) return; const m = await import("./google-connect.js"); await m.push([k]); } catch {} }, 1500); };
   window.FaheenStore = S;
@@ -119,34 +119,41 @@
   const ai = guest ? "Gemini" : key ? (/^sk-ant-/.test(key) ? "Claude" : "Gemini") : "";
   const mainPage = page === "install" || page === "builder" ? "chatbot" : page === "flow" ? "files" : page;
   const channel = new URLSearchParams(location.search).get("c");
-  const link = (href, id, icon, label, extra = "") => `<a href="${href}"${mainPage === id ? ` aria-current="${page === id ? "page" : "true"}"` : ""}>${svg(I[icon])}<span>${label}</span>${extra}</a>`;
-
-  const chan = (c, icon, label) => `<a href="channel.html?c=${c}"${page === "channel" && channel === c ? ' aria-current="page"' : ""}>${svg(I[icon])}<span>${label}</span></a>`;
-  const bare = document.body.dataset.shell === "bare"; // full-width pages with a breadcrumb instead of the sidebar
-  const side = document.createElement("aside");
-  side.className = "sidebar"; side.id = "sidebar"; side.setAttribute("aria-label", "Faheen");
-  side.innerHTML = `
-    <div class="side-top"><a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a><button class="side-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="chev" d="M15.5 10 13.5 12l2 2"/></svg></button></div>
-    <nav class="side-nav" aria-label="Main">
-      ${link(overview, "overview", "grid", "Dashboard")}
+  const bare = document.body.dataset.shell === "bare"; // full-width pages (flow builder, all files) keep their own top bar
+  const prof = S.get("profile", {});
+  const first = (prof.name || (guest ? "John Doe" : "You")).split(" ")[0];
+  const initials = (prof.name || (guest ? "John Doe" : "You")).split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  const avatar = (cls = "") => `<span class="avatar ${cls}" aria-hidden="true">${prof.photo ? `<img src="${prof.photo}" alt="">` : initials}</span>`;
+  const CHANNELS = [["call", "call", "Call", "Inbound and outbound calls"], ["whatsapp", "wa", "WhatsApp", "Messages and templates"], ["email", "mail", "Email", "From your own Gmail"], ["messaging", "sms", "Messaging", "SMS and RCS"]];
+  const inChannels = page === "channel" && channel !== "rcm";
+  const nav = document.createElement("header");
+  nav.className = "topnav";
+  nav.innerHTML = `
+    <div class="tn-left">
+      <a class="logo" href="${overview}" aria-label="Faheen, go to dashboard">${LOGO}<span>Faheen</span></a>
+      <form class="tn-search" role="search" onsubmit="return false">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<input type="search" id="tnSearch" placeholder="Search customers, orders, pages" aria-label="Search Faheen" autocomplete="off"><kbd>Ctrl K</kbd></form>
+    </div>
+    <nav class="tn-nav" id="tnNav" aria-label="Main">
+      <div class="tn-drop"><button type="button" id="tnCh" aria-haspopup="true" aria-expanded="false" aria-controls="tnChMenu"${inChannels ? ' class="current"' : ""}>${svg(I.wa)}Channels${svg('<path d="m6 9 6 6 6-6"/>')}</button>
+        <div class="tn-menu" id="tnChMenu" hidden>${CHANNELS.map(([c, icon, label, sub]) => `<a href="channel.html?c=${c}"${page === "channel" && channel === c ? ' aria-current="page"' : ""}>${svg(I[icon])}<span>${label}<small>${sub}</small></span></a>`).join("")}</div></div>
+      <a href="chatbot.html"${mainPage === "chatbot" ? ' aria-current="page"' : ""}>${svg(I.bot)}AI chatbot</a>
+      <a href="channel.html?c=rcm"${page === "channel" && channel === "rcm" ? ' aria-current="page"' : ""}>${svg(I.plug)}RCM integration</a>
     </nav>
-    <p class="side-label">Channels</p>
-    <nav class="side-nav" aria-label="Channels">
-      ${["call:call:Call", "whatsapp:wa:WhatsApp", "email:mail:Email", "messaging:sms:Messaging"].map(x => { const [c, icon, label] = x.split(":"); return chan(c, icon, label); }).join("")}
-      ${link("chatbot.html", "chatbot", "bot", "AI chatbot")}
-      ${chan("rcm", "plug", "RCM integration")}
-    </nav>
-    <div class="side-foot">
-      ${document.querySelector("[data-theme-slot]") ? "" : `<button class="side-out" type="button" data-theme-toggle>${svg(MOON).replace("<svg", '<svg class="moon"')}${svg(SUN).replace("<svg", '<svg class="sun"')}<span class="theme-label">Dark mode</span></button>`}
-      <button class="side-out" type="button" id="signOut">${svg(I.out)}<span>${guest ? "Leave demo" : "Sign out"}</span></button>
+    <div class="tn-right">
+      <button class="theme-btn" type="button" data-theme-toggle>${svg(MOON).replace("<svg", '<svg class="moon"')}${svg(SUN).replace("<svg", '<svg class="sun"')}</button>
+      <a class="tn-icon" href="files.html" aria-label="Notifications: flows that need attention">${svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')}<span class="dot" id="bellDot" hidden></span></a>
+      <div class="tn-drop"><button class="tn-me" type="button" id="tnMe" aria-haspopup="true" aria-expanded="false" aria-controls="tnMeMenu">${avatar()}<span class="me-name">${first.replace(/[<>&"]/g, "")}</span>${svg('<path d="m6 9 6 6 6-6"/>')}</button>
+        <div class="tn-menu" id="tnMeMenu" hidden>
+          <div class="me-card">${avatar("lg")}<div><b>${(prof.name || first).replace(/[<>&"]/g, "")}</b><span>${(prof.email || "").replace(/[<>&"]/g, "")}</span>${prof.role ? `<em>${prof.role}</em>` : ""}</div></div>
+          <label class="tn-photo" style="margin:0"><input type="file" accept="image/*" id="tnPhoto" class="sr-only"><span class="btnlike">${svg('<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>')}${prof.photo ? "Change profile photo" : "Add profile photo"}</span></label>
+          ${prof.photo ? `<button type="button" id="tnPhotoDel">${svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')}Remove photo</button>` : ""}
+          <hr><a href="files.html">${svg(I.grid)}All files</a><a href="crm.html">${svg('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.7"/>')}Customers</a><a href="settings.html"${page === "settings" ? ' aria-current="page"' : ""}>${svg('<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/>')}Settings</a><a href="dashboard.html?setup=1">${svg(I.ds)}Workspace setup</a>
+          <hr><button type="button" id="signOut">${svg(I.out)}${guest ? "Leave demo" : "Sign out"}</button>
+        </div></div>
+      <button class="tn-icon tn-burger" type="button" aria-label="Open menu" aria-controls="tnNav" aria-expanded="false">${svg(I.menu)}</button>
     </div>`;
 
-
   document.querySelectorAll("[data-theme-slot]").forEach(slot => slot.insertAdjacentHTML("afterbegin", `<button class="theme-btn" type="button" data-theme-toggle>${svg(MOON).replace("<svg", '<svg class="moon"')}${svg(SUN).replace("<svg", '<svg class="sun"')}</button>`));
-
-  const bar = document.createElement("header");
-  bar.className = "mobile-bar";
-  bar.innerHTML = `<button class="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">${svg(I.menu)}</button><a class="logo" href="${overview}">${LOGO}<span>Faheen</span></a>`;
 
   const main = document.querySelector("main");
   if (mainPage === "chatbot") {
@@ -160,28 +167,29 @@
     main.prepend(builderNav);
   }
   const app = document.createElement("div"); app.className = "app";
-  const col = document.createElement("div"); col.style.minWidth = "0";
   main.parentNode.insertBefore(app, main);
-  if (bare) { app.classList.add("bare"); col.append(main); app.append(col); }
-  else { col.append(bar, main); app.append(side, col); }
-
+  if (bare) app.classList.add("bare"); else app.append(nav);
+  app.append(main);
   syncTheme();
 
-  // Desktop collapse toggle: icon-only rail, remembered on this device
-  const tgl = side.querySelector(".side-toggle");
-  side.querySelectorAll(".side-nav a, .side-out, .ai-pill, .side-search").forEach(a => a.title = a.textContent.replace(/Ctrl K$/, "").trim());
-  const setRail = on => { app.classList.toggle("collapsed", on); tgl.setAttribute("aria-expanded", String(!on)); tgl.setAttribute("aria-label", on ? "Expand sidebar" : "Collapse sidebar"); try { localStorage.setItem("faheen-rail", on ? "1" : "0"); } catch (e) {} };
-  try { if (localStorage.getItem("faheen-rail") === "1") setRail(true); } catch (e) {}
-  tgl.onclick = () => setRail(!app.classList.contains("collapsed"));
+  // Menus: Channels and the account menu open on click, close on Escape or a click elsewhere
+  const menus = [["tnCh", "tnChMenu"], ["tnMe", "tnMeMenu"]].map(([b, m]) => [nav.querySelector("#" + b), nav.querySelector("#" + m)]);
+  const closeMenus = except => menus.forEach(([b, m]) => { if (m !== except) { m.hidden = true; b.setAttribute("aria-expanded", "false"); } });
+  menus.forEach(([b, m]) => b.onclick = e => { e.stopPropagation(); const open = m.hidden; closeMenus(m); m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) m.querySelector("a, button, input")?.focus({ preventScroll: true }); });
+  document.addEventListener("click", e => { if (!e.target.closest(".tn-drop")) closeMenus(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { const open = menus.find(([, m]) => !m.hidden); if (open) { closeMenus(); open[0].focus(); } if (nav.querySelector(".tn-nav.open")) { nav.querySelector(".tn-nav").classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } } });
+  const burger = nav.querySelector(".tn-burger");
+  burger.onclick = () => { const on = nav.querySelector(".tn-nav").classList.toggle("open"); burger.setAttribute("aria-expanded", String(on)); };
 
-  const btn = bar.querySelector(".menu-btn"); let scrim = null;
-  const close = () => { side.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); if (scrim) { scrim.remove(); scrim = null; } };
-  btn.onclick = () => {
-    side.classList.add("open"); btn.setAttribute("aria-expanded", "true");
-    scrim = document.createElement("div"); scrim.className = "scrim"; scrim.onclick = close; document.body.append(scrim);
-    side.querySelector("a").focus();
+  // Profile photo: shrunk to 128 px in the browser and kept with the profile (and in the business's own Firebase)
+  nav.querySelector("#tnPhoto").onchange = async e => {
+    const f = e.target.files[0]; if (!f || !f.type.startsWith("image/")) return;
+    const img = await createImageBitmap(f).catch(() => null); if (!img) return;
+    const c = document.createElement("canvas"), side = 128, sc = Math.max(side / img.width, side / img.height); c.width = c.height = side;
+    c.getContext("2d").drawImage(img, (side - img.width * sc) / 2, (side - img.height * sc) / 2, img.width * sc, img.height * sc);
+    S.set("profile", Object.assign({}, S.get("profile", {}), { photo: c.toDataURL("image/jpeg", .85) })); location.reload();
   };
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) { close(); btn.focus(); } });
+  const del = nav.querySelector("#tnPhotoDel"); if (del) del.onclick = () => { const p = Object.assign({}, S.get("profile", {})); delete p.photo; S.set("profile", p); location.reload(); };
 
   // Quick search (Ctrl+K or /): customers, orders and pages in one ranked list.
   const PAGES = [["Dashboard", overview], ["All files", "files.html"], ["New flow", "flow.html?step=1"], ["AI chatbot", "chatbot.html"], ["Chatbot builder", "builder.html"],
@@ -191,7 +199,7 @@
     .map(([name, href]) => ({ id: "P" + href, name, href, kind: "Page" }));
   let qs = null;
   const SHELL_SRC = document.currentScript && document.currentScript.src;
-  async function openSearch() {
+  async function openSearch(q0 = "") {
     if (!window.FaheenSearch) { await new Promise((ok, fail) => { const sc = document.createElement("script"); sc.src = new URL("search.js", SHELL_SRC).href; sc.onload = ok; sc.onerror = fail; document.head.append(sc); }); }
     const back = document.activeElement;
     if (!qs) {
@@ -222,10 +230,12 @@
       else if (e.key === "Enter" && hits[at] && document.activeElement === input) { e.preventDefault(); location.href = hits[at].href; }
     };
     input.oninput = () => { at = 0; paint(); };
-    input.value = ""; paint(); qs.hidden = false; input.focus();
+    input.value = q0; paint(); qs.hidden = false; input.focus();
     document.addEventListener("keydown", keys, true);
   }
-  const ss = side.querySelector(".side-search"); if (ss) ss.onclick = () => { close(); openSearch(); };
+  const tns = nav.querySelector("#tnSearch");
+  tns.addEventListener("input", () => { const q = tns.value; tns.value = ""; openSearch(q); });
+  tns.addEventListener("focus", () => { if (!tns.value) { tns.blur(); openSearch(""); } });
   document.addEventListener("keydown", e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable;
     if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) { if (qs && !qs.hidden) return; e.preventDefault(); openSearch(); }
@@ -234,7 +244,7 @@
   // Cache: keeps the app shell fast and usable offline (see sw.js).
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(new URL("../sw.js", SHELL_SRC).href).catch(() => {});
   // Sign out: Google sign-out (or leaving the demo), then the signed-out page.
-  side.querySelector("#signOut").onclick = async () => {
+  nav.querySelector("#signOut").onclick = async () => {
     try { sessionStorage.removeItem("faheen-guest"); } catch {}
     if (!guest) { try { const { connectAuth } = await import("./portal-auth.js"); const { auth, sdk } = await connectAuth(); await sdk.signOut(auth); } catch {} }
     location.assign("signed-out.html");

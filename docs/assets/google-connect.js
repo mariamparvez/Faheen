@@ -7,7 +7,7 @@
 const S = () => window.FaheenStore;
 export const CLIENT_ID = () => (window.FaheenStore && window.FaheenStore.googleClientId) || "";
 export const SCOPES = ["openid", "email", "https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/firebase"];
-const SYNC_KEYS = ["workspace", "bot", "crm", "campaigns", "flows", "points"];
+const SYNC_KEYS = ["workspace", "profile", "bot", "crm", "campaigns", "flows", "points"];
 
 let token = null, tokenExp = 0, client = null;
 const gis = () => window.google?.accounts?.oauth2 ? Promise.resolve() : new Promise((ok, no) => {
