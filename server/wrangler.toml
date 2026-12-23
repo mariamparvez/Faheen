@@ -1,0 +1,20 @@
+name = "faheen-billing"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "faheen-56584"
+ADMIN_EMAIL = "designwithmariam@gmail.com"
+ALLOWED_ORIGINS = "https://mariamparvez.github.io"
+# Fill in after creating the ₹150 monthly plan in the Razorpay dashboard (Subscriptions → Plans)
+RAZORPAY_PLAN_ID = ""
+
+# Create with: npx wrangler kv namespace create SUBS   — then paste the id it prints here
+[[kv_namespaces]]
+binding = "SUBS"
+id = ""
+
+# Secrets, never in this file:
+#   npx wrangler secret put RAZORPAY_KEY_ID
+#   npx wrangler secret put RAZORPAY_KEY_SECRET
+#   npx wrangler secret put RAZORPAY_WEBHOOK_SECRET

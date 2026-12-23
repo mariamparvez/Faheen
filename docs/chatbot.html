@@ -51,6 +51,7 @@
 </head>
 <body data-page="chatbot">
 <main class="page">
+  <div class="note-box" id="planNote" role="status" hidden style="margin-bottom:16px"></div>
   <div class="greet">
     <div><h1 id="hello">AI chatbot</h1><p id="sub">Here's what your chatbots did.</p></div>
     <a class="btn primary" href="builder.html">Open the builder</a>
@@ -109,6 +110,16 @@
 </main>
 <script src="widget.js"></script>
 <script src="assets/shell.js"></script>
+<script type="module">
+  import { status, daysLeft } from "./assets/billing.js";
+  status().then(s => {
+    const n = document.getElementById("planNote"), d = daysLeft(s);
+    if (!s.botActive) n.innerHTML = 'Your chatbot is paused because the free trial has ended. <a href="settings.html#plan">Set up AutoPay</a> (₹150 a month) to switch it back on.';
+    else if (s.state === "trial" && d <= 2) n.innerHTML = `Your free trial ends in ${d} day${d === 1 ? "" : "s"}. <a href="settings.html#plan">Set up AutoPay</a> so the chatbot keeps answering. ₹150 a month, nothing taken until the trial ends.`;
+    else return;
+    n.hidden = false;
+  }).catch(() => {});
+</script>
 <script src="assets/charts.js"></script>
 <script>
 (() => {

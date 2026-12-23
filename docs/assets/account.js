@@ -14,7 +14,7 @@ $("switch").onclick = () => { mode = mode === "signin" ? "signup" : "signin"; la
 label();
 
 const say = (text, err) => { status.textContent = text; status.classList.toggle("err", !!err); };
-const remember = user => { try { localStorage.setItem("faheen:profile", JSON.stringify({ name: user.displayName || "", email: user.email, role: roleOf(user) })); } catch {} };
+const remember = user => { try { localStorage.setItem("faheen:profile", JSON.stringify({ name: user.displayName || "", email: user.email, role: roleOf(user), uid: user.uid })); } catch {} };
 
 connectAuth().then(({ auth, sdk }) => {
   const provider = new sdk.GoogleAuthProvider();

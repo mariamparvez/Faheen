@@ -405,6 +405,16 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
       this.history.push({ role: "assistant", content, show: false });
       return { text: content.filter(b => b.type === "text").map(b => b.text).join("").trim(), calls: content.filter(b => b.type === "tool_use").map(b => ({ id: b.id, name: b.name, input: b.input || {} })) };
     }
+    // ₹150/month plan: on a business's website, ask the billing server whether its chatbot is switched on (cached per page).
+    async planActive() {
+      const api = this.cfg.billing, owner = this.cfg.owner;
+      if (!api || !owner || !/^https:\/\//i.test(api)) return true;
+      if (this._plan === undefined) {
+        try { const r = await fetch(api.replace(/\/$/, "") + "/v1/bot/" + encodeURIComponent(owner)); this._plan = r.ok ? !!(await r.json()).active : true; }
+        catch { this._plan = true; }
+      }
+      return this._plan;
+    }
     async send(text) {
       text = (text || "").trim(); if (!text || this.busy) return;
       const ta = this.$("textarea"); ta.value = ""; ta.style.height = "auto"; this.$(".chips").innerHTML = "";
@@ -413,6 +423,7 @@ ${c.info || "(No details added yet. Tell the visitor the owner is still setting 
       const endpoint = !this.inline && typeof this.cfg.chatEndpoint === "string" && /^https:\/\//i.test(this.cfg.chatEndpoint) ? this.cfg.chatEndpoint : "";
       const useFirebase = !this.inline && !endpoint && Boolean(this.cfg.aiLogic);
       if (!key && !endpoint && !useFirebase) { this.bubble("err", this.inline ? "Connect the AI first: add a Gemini or Claude key in step 1." : "This chatbot isn't connected to its AI yet."); return; }
+      if (!this.inline && !(await this.planActive())) { this.bubble("err", "This chatbot is paused right now. Please contact the business directly."); return; }
       const claude = !useFirebase && !endpoint && isClaude(key), mark = [this.history.length, this.ghist.length];
       const cacheKey = !this.inline && !this.history.some(m => m.role === "user") ? answerKey(this.cfg, text) : "";
       const cached = cacheKey && answers.get(cacheKey);
