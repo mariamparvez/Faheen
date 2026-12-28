@@ -37,6 +37,11 @@
   .wz-rail { border-radius: var(--r-md); background: linear-gradient(90deg, var(--accent-wash), var(--bg-sunken)); padding: var(--s-4) var(--s-5); }
   .rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); position: relative; }
   .rail li { position: relative; color: var(--text-secondary); }
+  .rail:has(> li[hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .em-tick { display: flex; gap: var(--s-2); align-items: flex-start; font: 500 var(--t-ui)/1.4 var(--font-ui); color: var(--text); cursor: pointer; }
+  .em-tick input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+  .em-tick small { display: block; font-weight: 400; color: var(--text-secondary); }
+  .em-tick:has(input:disabled) { cursor: default; opacity: .6; }
   .rail-btn { display: flex; align-items: center; gap: var(--s-3); width: 100%; border: 0; background: none; padding: 0; color: inherit; cursor: pointer; text-align: left; border-radius: var(--r-md); }
   .rail-btn:hover b { color: var(--accent-text); }
   .rail-btn:disabled { cursor: default; } .rail-btn:disabled:hover b { color: inherit; }
@@ -285,6 +290,7 @@
               <div class="em-add" id="emAdd"></div>
               <h3>Brand colour</h3>
               <div class="em-swatches" id="emColors" role="group" aria-label="Brand colour"></div>
+              <label class="em-tick" id="emUseSigRow"><input type="checkbox" id="emUseSig"><span>Use my default signature<small id="emUseSigHint">Skips the Signature step.</small></span></label>
               <button type="button" class="linkbtn" id="emReset">Start from the sample</button>
             </div>
             <div class="em-stage" data-dev="desktop" id="emStage">
@@ -302,6 +308,7 @@
               <label>Company<input id="sgCo" type="text" placeholder="Desniosense"></label>
               <label>Phone<input id="sgPhone" type="tel" placeholder="+91 73584 00469"></label>
               <label class="full">Website<input id="sgWeb" type="url" placeholder="https://desniosense.com"></label>
+              <label class="full em-tick"><input type="checkbox" id="sgDefault"><span>Save as my default signature<small>Next time, tick "Use my default signature" in the newsletter and skip this step.</small></span></label>
               <div class="full em-field"><label for="sgPhoto">Photo (optional)</label><div class="em-photo"><label class="btn sm em-photo-up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload<input type="file" accept="image/*" id="sgPhotoFile" class="sr-only"></label><input id="sgPhoto" type="url" placeholder="or paste a link"></div></div>
             </div>
             <div class="em-stage" data-dev="desktop" id="sgStage">

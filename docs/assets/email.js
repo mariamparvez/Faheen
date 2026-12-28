@@ -27,12 +27,12 @@ const SAMPLE = () => ({
     { type: "text", text: "Reply to this email if you want a size check before you order." },
   ],
 });
-const EMPTY = () => ({ host: null, name: "", addr: "", ...SAMPLE(), sig: { style: "photo", name: "", role: "", co: "", phone: "", web: "", photo: "" }, to: "" });
+const EMPTY = () => ({ host: null, name: "", addr: "", ...SAMPLE(), sig: { style: "photo", name: "", role: "", co: "", phone: "", web: "", photo: "" }, sigDefault: false, useSig: false, to: "" });
 
 let mem = null;
 // The demo (?view=interview) opens filled in, so every step can be tried without typing anything.
 const DEMO = () => ({ host: "gmail", name: "Desniosense", addr: "hello@desniosense.com", to: "priya@example.com\narun@example.com\nfatima@example.com",
-  sig: { style: "photo", name: "Mariam Parvez", role: "Founder", co: "Desniosense", phone: "+91 73584 00469", web: "https://desniosense.com", photo: "" } });
+  sig: { style: "photo", name: "Mariam Parvez", role: "Founder", co: "Desniosense", phone: "+91 73584 00469", web: "https://desniosense.com", photo: "" }, sigDefault: true });
 const load = () => mem || (mem = { ...EMPTY(), ...(S().guest ? DEMO() : {}), ...(S().get("email", null) || {}) });
 const save = () => S().set("email", mem);
 
@@ -74,6 +74,15 @@ export function mount() {
   };
   paintColors();
   $("emColors").onclick = e => { const b = e.target.closest("[data-c]"); if (b) setColor(b.dataset.c); };
+  // A saved default signature lets the newsletter skip the Signature step: its tick hides that step from the stepper.
+  const paintSigDefault = () => {
+    $("emUseSig").disabled = !st.sigDefault; if (!st.sigDefault) st.useSig = false;
+    $("emUseSig").checked = st.useSig; $("sgDefault").checked = st.sigDefault;
+    $("emUseSigHint").textContent = st.sigDefault ? "Skips the Signature step." : "Save one in the Signature step first.";
+    $("emRail").children[2].hidden = st.useSig;
+  };
+  $("emUseSig").onchange = e => { st.useSig = e.target.checked; save(); paintSigDefault(); go(step); };
+  $("sgDefault").onchange = e => { st.sigDefault = e.target.checked; save(); paintSigDefault(); };
   $("emReset").onclick = () => { Object.assign(st, SAMPLE()); save(); $("emSubj").value = st.subject; paper(); };
   $("emSubj").value = st.subject; $("emSubj").oninput = () => { st.subject = $("emSubj").value; save(); ok(); };
 
@@ -274,13 +283,14 @@ Use 4 to 7 blocks: one heading first, short text blocks of 1 to 3 sentences, exa
     ok();
   };
   [...$("emRail").children].forEach((el, i) => el.querySelector("button").onclick = () => go(i + 1));
-  $("emBack").onclick = () => go(step - 1);
+  const skip = n => n === 3 && st.useSig;
+  $("emBack").onclick = () => go(skip(step - 1) ? step - 2 : step - 1);
   $("emNext").onclick = () => {
-    if (step < 4) return go(step + 1);
+    if (step < 4) return go(skip(step + 1) ? step + 2 : step + 1);
     $("emMsg").className = "wa-msg";
     $("emMsg").textContent = "Preview only: nothing was sent. Sending through Gmail turns on with the backend.";
   };
   $("emTo").addEventListener("input", () => { if (step === 4) $("emNext").textContent = `Send to ${people().filter(x => EMAIL_RE.test(x)).length || "…"}`; });
 
-  paintHost(); paper(); sig(); go(1);
+  paintHost(); paper(); sig(); paintSigDefault(); go(1);
 }
