@@ -4,7 +4,8 @@
   const S = window.FaheenStore, C = window.FaheenCampaigns;
   const forced = new URLSearchParams(location.search).get("setup") === "1";
   const ws = S.get("workspace", null), profile = S.get("profile", {});
-  if (!forced && (S.guest || (ws && ws.name) || S.get("welcomeDismissed", false))) return;
+  const hasGoogle = !!(S.get("google", {}) || {}).connectedAt;
+  if (!forced && (S.guest || (ws && ws.name && hasGoogle) || (hasGoogle && S.get("welcomeDismissed", false)))) return;
 
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -21,7 +22,7 @@
   const style = document.createElement("style");
   style.textContent = `
   #welcome { width: min(560px, calc(100% - 32px)); max-width: none; }
-  #welcome .wl { padding: 24px; position: relative; display: flex; flex-direction: column; gap: 16px; min-height: min(624px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; }
+  #welcome .wl { padding: 24px; position: relative; display: flex; flex-direction: column; gap: 16px; min-height: min(520px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; }
   #welcome #wlBody { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
   #welcome .wl-err:empty { display: none; }
   @media (max-width: 600px) { #welcome .wl { padding: 16px; } #welcome .wl-foot { gap: 8px; } }
@@ -40,7 +41,7 @@
   #welcome .wl-ch b { font-size: var(--t-sm); } #welcome .wl-ch span { font-size: var(--t-xs, 12px); color: var(--text-secondary); }
   #welcome .wl-ch .ic { width: 32px; height: 32px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; margin-bottom: 4px; } #welcome .wl-ch .ic svg { width: 16px; height: 16px; }
   #welcome .wl-perm { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  #welcome .wl-perm li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+  #welcome .wl-perm li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
   #welcome .wl-perm .ic { width: 32px; height: 32px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; } #welcome .wl-perm .ic svg { width: 16px; height: 16px; }
   #welcome .wl-perm b { display: block; font-size: var(--t-sm); } #welcome .wl-perm span { font-size: 12px; color: var(--text-secondary); }
   #welcome .wl-g { justify-self: start; } #welcome .wl-g svg { width: 16px; height: 16px; }
@@ -70,30 +71,31 @@
     const tick = svg('<path d="M20 6 9 17l-5-5"/>');
     $("wlErr").textContent = "";
     $("wlBody").innerHTML = [
-      `<h2 id="wlTitle">Let's get you started</h2><p class="wl-lede">A few quick steps and your workspace is ready. You can change any of it later.</p>
+      `<h2 id="wlTitle">Let's get you started</h2><p class="wl-lede">Four quick steps.</p>
        <ul class="wl-hero"><li>${tick}Connect your Google account</li><li>${tick}Name your workspace</li><li>${tick}Choose who it's for</li><li>${tick}Pick your first channel</li></ul>`,
-      `<h2 id="wlTitle">Connect your Google account</h2><p class="wl-lede">Faheen runs on your own Google account, so your data and AI costs stay yours.</p>
+      `<h2 id="wlTitle">Connect your Google account</h2><p class="wl-lede">Your data and AI costs stay in your own account.</p>
        <ul class="wl-perm">
-         <li><span class="ic">${svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')}</span><div><b>Send email from your Gmail</b><span>Campaign emails go out from your address. Faheen never reads your inbox.</span></div></li>
-         <li><span class="ic">${svg('<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>')}</span><div><b>Save your data in your own Firebase</b><span>Customers, chats and flows are kept in a project Faheen creates in your account.</span></div></li>
-         <li><span class="ic">${svg('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>')}</span><div><b>Use Gemini from your account</b><span>The chatbot's AI is billed to your Google account, with free daily use.</span></div></li>
+         <li><span class="ic">${svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')}</span><div><b>Email from your Gmail</b></div></li>
+         <li><span class="ic">${svg('<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>')}</span><div><b>Data in your own Firebase</b></div></li>
+         <li><span class="ic">${svg('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>')}</span><div><b>AI from your own Gemini</b></div></li>
        </ul>
-       ${connected ? `<p class="wl-ok" role="status">✓ Connected as ${esc(connected)}</p>` : `<button class="btn wl-g" type="button" id="wlGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FBBC05" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#EA4335" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#34A853" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#4285F4" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Connect Google account</button><p class="wl-note" id="wlProg" role="status">The Faheen team only sees counts, like how many messages you sent, never what they say.</p>`}`,
-      `<h2 id="wlTitle">Name your workspace</h2><p class="wl-lede">Usually your business name. Customers see it on messages and the chatbot.</p>
+       ${connected ? `<p class="wl-ok" role="status">✓ Connected as ${esc(connected)}</p>` : `<button class="btn wl-g" type="button" id="wlGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FBBC05" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#EA4335" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#34A853" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#4285F4" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Connect Google account</button><p class="wl-note" id="wlProg" role="status"></p>`}`,
+      `<h2 id="wlTitle">Name your workspace</h2><p class="wl-lede">Usually your business name.</p>
        <div class="field"><label for="wlWs">Workspace name</label><input id="wlWs" maxlength="40" placeholder="Desnio Sense" autocomplete="organization" value="${esc(state.name)}"></div>
        <div class="field"><label for="wlYou">Your name</label><input id="wlYou" maxlength="40" autocomplete="name" value="${esc(state.you)}"></div>`,
-      `<h2 id="wlTitle">Who is this for?</h2><p class="wl-lede">Each pick becomes a campaign, so its files and reports stay together. Pick one or more.</p>
+      `<h2 id="wlTitle">Who is this for?</h2><p class="wl-lede">Pick one or more.</p>
        <div class="wl-ch" role="group" aria-label="Goals">${GOALS.map(([n, d, ic]) => `<button type="button" data-goal="${n}" aria-pressed="${state.goals.has(n)}"><span class="ic">${svg(ic)}</span><b>${n}</b><span>${d}</span></button>`).join("")}</div>`,
-      `<h2 id="wlTitle">Pick your first channel</h2><p class="wl-lede">Where should your first flow reach people? You can add the others any time.</p>
+      `<h2 id="wlTitle">Pick your first channel</h2><p class="wl-lede">You can add the others later.</p>
        <div class="wl-ch" role="radiogroup" aria-label="First channel">${CHANS.map(([id, n, d]) => `<button type="button" role="radio" data-ch="${id}" aria-checked="${state.channel === id}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>`,
     ][at];
     dlg.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("on", i === at));
     $("wlNext").textContent = at === SLIDES - 1 ? "Finish" : "Next";
-    const first = $("wlBody").querySelector("input, button"); (first || $("wlNext")).focus();
+    $("wlNext").disabled = at === 1 && !connected; // Google is required
+    const first = $("wlBody").querySelector("input"); if (first) first.focus();
   }
 
   function save() { if (at === 2) { state.name = $("wlWs").value.trim(); state.you = $("wlYou").value.trim(); } }
-  function close() { S.set("welcomeDismissed", true); dlg.close(); if (forced) history.replaceState(null, "", location.pathname); }
+  function close() { if (connected) S.set("welcomeDismissed", true); dlg.close(); if (forced) history.replaceState(null, "", location.pathname); }
 
   $("wlBody").addEventListener("click", async e => {
     if (e.target.closest("#wlGoogle")) {
