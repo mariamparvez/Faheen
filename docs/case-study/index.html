@@ -30,8 +30,9 @@ a:hover { text-decoration-thickness: 2px; }
 h1, h2, h3, p, figure, ul, ol, dl, dd, blockquote { margin: 0; }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 16px; background: var(--ink); color: #fff; padding: 8px 16px; z-index: 9; }
 
-/* The sheet: ruled lines and a red margin rule, the whole way down. The rule is a small repeated tile: one tall tile gets blurred away on long pages like version 2. */
-.sheet { max-width: 1240px; margin: 40px auto 0; background-color: var(--sheet); background-image: linear-gradient(to right, transparent calc(var(--gutter) - 1px), var(--margin) calc(var(--gutter) - 1px), var(--margin) var(--gutter), transparent var(--gutter)), linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px)); background-size: var(--gutter) var(--line), 100% var(--line); background-repeat: repeat-y, repeat; background-position: 0 0, 0 19px; padding: 88px 64px 96px 0; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+/* The sheet: ruled lines, and a red margin rule drawn as its own 1 px line (a gradient rule vanished on long pages like version 2). */
+.sheet { max-width: 1240px; margin: 40px auto 0; background-color: var(--sheet); position: relative; background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px)); background-size: 100% var(--line); background-position: 0 19px; padding: 88px 64px 96px 0; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) - 1px); width: 1px; background: var(--margin); pointer-events: none; }
 @media (max-width: 900px) { :root { --gutter: 24px; } .sheet { margin-top: 0; padding: 48px 20px 64px 0; } }
 
 .entry { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); margin-bottom: calc(var(--line) * 3); }
