@@ -76,13 +76,14 @@
   #idToggle { margin-top: var(--s-3); }
   .linkbtn { border: 0; background: none; padding: 0; font: 600 var(--t-ui)/1.4 var(--font-ui); color: var(--accent-text); text-decoration: underline; cursor: pointer; }
   .wa .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .wa-kpi { flex-direction: row; align-items: center; gap: var(--s-3); padding: var(--s-4); }
-  .wa-kpi > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .wa-kpi { position: relative; flex-direction: row; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-5); }
+  .wa-kpi > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
   .wa-kpi .kpi-value { font-size: var(--t-xl); }
-  .wa-ic { width: 40px; height: 40px; flex: none; border-radius: var(--r-md); display: grid; place-items: center; background: var(--accent-wash); color: var(--accent-text); }
-  .wa-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .wa-kpi.read .wa-ic { background: var(--accent); color: var(--on-accent); }
-  .wa-kpi.bad .wa-ic { background: var(--danger-wash); color: var(--danger-text); }
+  .wa-ic { width: 44px; height: 44px; flex: none; border-radius: var(--r-md); display: grid; place-items: center; background: var(--accent-wash); color: var(--accent-text); }
+  .wa-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wa-rate { flex: none; align-self: flex-start; font: 600 var(--t-xs)/1 var(--font-ui); color: var(--text-secondary); background: var(--bg-sunken); border-radius: 999px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+  .wa-bar { position: absolute; left: var(--s-4); right: var(--s-4); bottom: 10px; height: 4px; border-radius: 999px; background: var(--bg-sunken); overflow: hidden; }
+  .wa-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
   .wa-num { display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4); flex-wrap: wrap; }
   .wa-num .big { font: 700 var(--t-xl)/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
   .wa-test { padding: var(--s-4); display: grid; gap: var(--s-2); border-top: 1px solid var(--border); }
@@ -91,7 +92,7 @@
   .wa-log .muted { font-size: var(--t-xs); }
   .wz-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: 12px var(--s-4) var(--s-4); border-top: 1px solid var(--border); }
   .note-box.ok { border-color: var(--accent-wash-border); background: var(--accent-wash); color: var(--accent-text); }
-  @media (max-width: 860px) { .wa .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wz-card { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  @media (max-width: 860px) { .wa .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wa-rate { display: none; } .wz-card { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .wz-rail { padding: var(--s-4); } .rail { grid-auto-flow: column; gap: var(--s-2); } .rail b { display: none; } .rail li:not(:last-child)::after { display: none; }
     .wz-main { padding: var(--s-2); } .wz-title { font-size: var(--t-2xl); } .phone.big { grid-template-columns: 120px minmax(0, 1fr); } }
 </style>
@@ -342,13 +343,15 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
     $("waQuality").className = "badge " + (a.quality === "GREEN" ? "on" : "attn");
     const c = a.counts || {};
     const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    const sent = c.sent || 0, pct = v => sent ? Math.min(100, Math.round((v || 0) / sent * 100)) : 0;
     $("waKpis").innerHTML = [
-      ["Sent", c.sent, "", '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>'],
-      ["Delivered", c.delivered, "", '<path d="m2 12 5 5L17 7"/><path d="m11 16 1 1L22 7"/>'],
-      ["Read", c.read, "read", '<path d="m2 12 5 5L17 7"/><path d="m11 16 1 1L22 7"/>'],
-      ["Failed", c.failed, "bad", '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'],
-      ["Replies", c.received, "", '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>'],
-    ].map(([l, v, t, d]) => `<div class="kpi wa-kpi ${t}"><span class="wa-ic">${ic(d)}</span><div><span class="kpi-label">${l}</span><span class="kpi-value">${fmt(v)}</span></div></div>`).join("");
+      ["Sent", c.sent, '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>', true],
+      ["Delivered", c.delivered, '<path d="m2 12 5 5L17 7"/><path d="m11 16 1 1L22 7"/>'],
+      ["Read", c.read, '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
+      ["Failed", c.failed, '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'],
+      ["Replies", c.received, '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>'],
+    ].map(([l, v, d, all]) => { const p = all ? (sent ? 100 : 0) : pct(v);
+      return `<div class="kpi wa-kpi"><span class="wa-ic">${ic(d)}</span><div><span class="kpi-label">${l}</span><span class="kpi-value">${fmt(v)}</span></div>${all ? "" : `<span class="wa-rate" title="Share of sent">${p}%</span>`}<span class="wa-bar" aria-hidden="true"><i style="width:${p}%"></i></span></div>`; }).join("");
     const r = a.recent || [];
     $("waLog").innerHTML = r.length ? r.map(x => `<li><span>${x.kind === "reply" ? "Reply from " + x.from : "Test to " + x.to}${x.reason ? " · " + x.reason : ""}<br><span class="muted">${ago(x.at)}</span></span><span class="badge ${x.status === "failed" ? "attn" : "plain"}">${x.status[0].toUpperCase() + x.status.slice(1)}</span></li>`).join("")
       : `<li><span class="muted">No messages yet.</span></li>`;
