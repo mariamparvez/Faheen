@@ -32,14 +32,15 @@ async function api(path, body) {
 
 // Test mode: same shape the server returns
 const empty = { connected: false, state: "not-connected" };
-const local = () => S().get("whatsapp", empty);
-const keep = v => { S().set("whatsapp", v); return v; };
+let mem = null; // guests (read-only demo) keep changes in memory only
+const local = () => mem || S().get("whatsapp", empty);
+const keep = v => { mem = v; S().set("whatsapp", v); return v; };
 const mask = n => { const d = String(n).replace(/\D/g, ""); return "+" + d.slice(0, 2) + " ••••• " + d.slice(-4); };
 
 export async function status() {
-  if (S().guest) return { connected: true, state: "connected", number: "+91 98765 43210", name: "Desnio Sense", quality: "GREEN", test: true,
+  if (S().guest) return mem ? { ...mem, test: true } : keep({ connected: true, state: "connected", number: "+91 98765 43210", name: "Desnio Sense", quality: "GREEN", test: true,
     counts: { sent: 1284, delivered: 1251, read: 1032, failed: 9, received: 214 },
-    recent: [{ kind: "reply", from: "+91 ••••• 5678", status: "received", at: Date.now() - 6e5 }, { kind: "test", to: "+91 ••••• 3210", template: "hello_world", status: "read", at: Date.now() - 36e5 }] };
+    recent: [{ kind: "reply", from: "+91 ••••• 5678", status: "received", at: Date.now() - 6e5 }, { kind: "test", to: "+91 ••••• 3210", template: "hello_world", status: "read", at: Date.now() - 36e5 }] });
   return live() ? api("/v1/whatsapp/status") : { ...local(), test: true };
 }
 
