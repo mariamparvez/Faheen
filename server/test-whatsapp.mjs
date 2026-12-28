@@ -32,7 +32,7 @@ const fetcher = async (url, init = {}) => {
     if (t === SYSU) return new Response(JSON.stringify({ data: { is_valid: true, scopes: ["whatsapp_business_messaging", "whatsapp_business_management"], granular_scopes: [{ scope: "whatsapp_business_management" }] } }));
     if (t === NOSCOPE) return new Response(JSON.stringify({ data: { is_valid: true, scopes: ["whatsapp_business_messaging"] } }));
     return new Response(JSON.stringify({ data: { is_valid: false } })); }
-  if (p === "me/businesses") return new Response(JSON.stringify({ data: [{ id: "777" }] }));
+  if (p === "me/businesses") return new Response(JSON.stringify({ error: { message: "Missing business_management", code: 200 } }), { status: 403 });
   if (p === "777/owned_whatsapp_business_accounts") return new Response(JSON.stringify({ data: [{ id: "4440009" }] }));
   if (p === "777/client_whatsapp_business_accounts") return new Response(JSON.stringify({ data: [] }));
   if (p === "4440009/phone_numbers") return new Response(JSON.stringify({ data: [{ id: "5550009", display_phone_number: "+91 73584 00469", verified_name: "Desnio Sense", ...meta }] }));

@@ -123,15 +123,17 @@ export async function route(req, env, path, auth, fetcher) {
         for (const w of list) if (!wabas.includes(w.id)) wabas.push(w.id);
       }
     }
-    if (!wabas.length) throw new HttpError(400, "This token can't see any WhatsApp Business account. Give the system user full control of your WhatsApp account, then generate the token again.");
     let found = null, wabaId = null;
+    // Last resort with a Phone Number ID: ask Meta for that number directly (works with whatsapp_business_management alone).
+    if (!wabas.length && pnid) found = await graph(env, pnid, { token: t, query: { fields: PHONE_FIELDS } }, fetcher).catch(() => null);
+    if (!wabas.length && !found) throw new HttpError(400, pnid ? "This token can't see that Phone Number ID. Check the system user has full control of the WhatsApp account, then generate the token again." : "This token can't see any WhatsApp Business account. Use your Phone Number ID instead, or give the system user full control of your WhatsApp account and generate the token again.");
     for (const w of wabas) {
       const list = (await graph(env, `${w}/phone_numbers`, { token: t, query: { fields: PHONE_FIELDS } }, fetcher)).data || [];
       const hit = list.find(p => pnid ? p.id === pnid : digits(p.display_phone_number) === num || digits(p.display_phone_number).endsWith(num.slice(-10)) && num.length >= 10);
       if (hit) { found = hit; wabaId = w; break; }
     }
     if (!found) throw new HttpError(400, pnid ? "This token can't see that Phone Number ID. Check you copied the ID for the same app." : `+${num} isn't on the WhatsApp account this token belongs to. Check the number, or add it in WhatsApp Manager first.`);
-    try { await graph(env, `${wabaId}/subscribed_apps`, { token: t, method: "POST" }, fetcher); } catch {}
+    if (wabaId) try { await graph(env, `${wabaId}/subscribed_apps`, { token: t, method: "POST" }, fetcher); } catch {}
     const old = await load(env, user.uid);
     if (old && old.phoneNumberId !== found.id) await env.SUBS.delete(P(old.phoneNumberId));
     const c = checksOf(found);
@@ -184,7 +186,7 @@ export async function route(req, env, path, auth, fetcher) {
   }
 
   if (path === "/v1/whatsapp/disconnect" && req.method === "POST") {
-    try { await graph(env, `${a.wabaId}/subscribed_apps`, { token: await open(env, a.token), method: "DELETE" }, fetcher); } catch {}
+    if (a.wabaId) try { await graph(env, `${a.wabaId}/subscribed_apps`, { token: await open(env, a.token), method: "DELETE" }, fetcher); } catch {}
     await env.SUBS.delete(P(a.phoneNumberId)); await env.SUBS.delete(K(user.uid));
     return json(view(null));
   }
