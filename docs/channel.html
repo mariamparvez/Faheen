@@ -192,11 +192,16 @@
   .em-ai { display: grid; gap: var(--s-2); padding: var(--s-3); border-radius: var(--r-md); background: linear-gradient(160deg, var(--accent-wash), var(--bg-sunken)); border: 1px solid var(--border); }
   .em-ai h3 { display: flex; align-items: center; gap: 6px; color: var(--accent-text); }
   .em-ai h3 svg { width: 16px; height: 16px; fill: currentColor; }
-  .em-ai textarea { min-height: 72px; font-size: var(--t-sm); resize: vertical; }
+  .em-ai textarea { min-height: 116px; font-size: var(--t-sm); resize: vertical; padding-right: 44px; }
+  .em-ai-in { position: relative; }
+  .em-mic { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-surface); color: var(--accent-text); display: grid; place-items: center; cursor: pointer; }
+  .em-mic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .em-mic[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; animation: wa-pulse 1.2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .em-mic[aria-pressed="true"] { animation: none; } }
   .em-ai .em-styles button { height: 26px; padding: 0 8px; }
   .em-ai .btn { justify-self: start; }
   .em-models { display: grid; gap: 6px; }
-  .em-models button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); color: var(--text); font: inherit; cursor: pointer; }
+  .em-models button { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); color: var(--text); font: inherit; cursor: pointer; }
   .em-models button[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .em-models b { font: 600 var(--t-ui)/1.3 var(--font-ui); } .em-models i { font-style: normal; font: 600 11px/1.3 var(--font-ui); color: var(--accent-text); text-align: right; }
   .em-models small { grid-column: 1 / -1; font-size: 11px; color: var(--text-secondary); line-height: 1.35; }
@@ -262,12 +267,12 @@
               <div class="em-ai">
                 <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Write with Gemini</h3>
                 <label class="sr-only" for="aiAbout">What is this email about?</label>
-                <textarea id="aiAbout" rows="3" placeholder="e.g. New winter caps, 6 colours, free delivery in Chennai this week"></textarea>
+                <div class="em-ai-in"><textarea id="aiAbout" rows="5" placeholder="Type or speak: what's this email about?"></textarea><button type="button" class="em-mic" id="aiMic" aria-pressed="false" aria-label="Speak instead of typing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
                 <div class="em-styles" role="group" aria-label="Tone" id="aiTone" style="margin:0"><button type="button" data-t="friendly" aria-pressed="true">Friendly</button><button type="button" data-t="formal" aria-pressed="false">Formal</button><button type="button" data-t="excited" aria-pressed="false">Excited</button></div>
                 <div class="em-models" role="radiogroup" aria-label="AI model" id="aiModel"></div>
                 <button class="btn primary sm" type="button" id="aiGo">Write it</button>
                 <p class="wa-msg" id="aiMsg" role="status" style="margin:0"></p>
-                <p class="em-bill">Runs on your own Google key. Google bills you directly, Faheen adds nothing. <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Google's live prices</a></p>
+                <p class="em-bill">Billed by Google, not Faheen. <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Prices ↗</a></p>
               </div>
               <h3>Add a block</h3>
               <div class="em-add" id="emAdd"></div>

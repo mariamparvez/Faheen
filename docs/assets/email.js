@@ -123,18 +123,30 @@ export function mount() {
 
   // Write with AI: the business's own Gemini key (Settings › AI) drafts the subject and blocks.
   // Tries the chosen model first; if it isn't available on the key (e.g. Neon without billing), falls back to Hydrogen, then Flash.
-  // Two Gemini models, cheapest first. Prices are Google's Gemini API rates (checked 29 Dec 2026); Google bills the business directly.
-  // A draft is roughly 500 tokens in and 700 out, so the per-draft cost is worked out from the per-million rates.
+  // Two Gemini models: Hydrogen has a free tier; Neon (paid, $3/$15 per 1M tokens, ~₹1 a draft on 29 Dec 2026) writes best. Google bills the business.
   const MODELS = [
-    { id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", tag: "Free tier", inp: 1.5, out: 7.5, note: "Free on Google's free tier (with daily limits). Good everyday writing." },
-    { id: "gemini-4-neon", name: "Gemini 4 Neon", tag: "Best writing", inp: 3, out: 15, note: "Needs Google billing turned on." },
+    { id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", tag: "Free" },
+    { id: "gemini-4-neon", name: "Gemini 4 Neon", tag: "~₹1 a draft" },
   ];
-  const USD_INR = 85, perDraft = m => (500 * m.inp + 700 * m.out) / 1e6 * USD_INR;
   let model = S().get("emailModel", MODELS[0].id);
-  const paintModels = () => { $("aiModel").innerHTML = MODELS.map(m => `<button type="button" role="radio" aria-checked="${m.id === model}" data-m="${m.id}"><b>${m.name}</b><i>${m.tag}</i>
-    <small>${m.note} Paid rate about ₹${perDraft(m).toFixed(2)} a draft ($${m.inp} in, $${m.out} out per 1M tokens).</small></button>`).join(""); };
+  const paintModels = () => { $("aiModel").innerHTML = MODELS.map(m => `<button type="button" role="radio" aria-checked="${m.id === model}" data-m="${m.id}"><b>${m.name}</b><i>${m.tag}</i></button>`).join(""); };
   paintModels();
   $("aiModel").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; model = b.dataset.m; S().set("emailModel", model); paintModels(); };
+  // Speak instead of typing: the browser's own speech recognition fills the box (Chrome, Edge, Safari).
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    let rec = null;
+    $("aiMic").hidden = false;
+    $("aiMic").onclick = () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = true;
+      const before = $("aiAbout").value.trim();
+      rec.onresult = e => { const said = [...e.results].map(r => r[0].transcript).join(" ").trim(); $("aiAbout").value = (before ? before + " " : "") + said; };
+      rec.onerror = e => aiSay(e.error === "not-allowed" ? "Allow the microphone to speak." : "Couldn't hear that. Try again.", true);
+      rec.onend = () => { rec = null; $("aiMic").setAttribute("aria-pressed", "false"); $("aiMic").setAttribute("aria-label", "Speak instead of typing"); };
+      rec.start(); $("aiMic").setAttribute("aria-pressed", "true"); $("aiMic").setAttribute("aria-label", "Stop listening"); aiSay("");
+    };
+  }
   let tone = "friendly";
   $("aiTone").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; tone = b.dataset.t; [...$("aiTone").children].forEach(x => x.setAttribute("aria-pressed", String(x === b))); };
   const aiSay = (t, bad) => { $("aiMsg").innerHTML = t; $("aiMsg").className = "wa-msg" + (bad ? " bad" : ""); };
