@@ -10,14 +10,6 @@ const API = () => (S().waApi || "").replace(/\/$/, "");
 export const live = () => Boolean(S().waApi) && !S().guest;
 export const facebookLive = () => live() && Boolean(S().metaAppId && S().waConfigId);
 
-// Where Faheen's own Meta app stands (admin only). Needed later for one-click Embedded Signup.
-export const META_STEPS = [
-  { id: "app", title: "Faheen's Meta app", text: "A Business app on developers.facebook.com with the WhatsApp product added.", done: false },
-  { id: "verify", title: "Business verification", text: "Meta checks the business behind Faheen. Usually 2 to 10 working days.", done: false },
-  { id: "access", title: "Advanced access", text: "App review for whatsapp_business_management and whatsapp_business_messaging. Usually 3 to 14 days.", done: false },
-  { id: "tech", title: "Tech Provider", text: "Lets Faheen onboard businesses in one click through Embedded Signup.", done: false },
-];
-
 export const TOKEN_RE = /^EAA[A-Za-z0-9]{40,}$/;
 
 async function idToken() {
@@ -77,14 +69,6 @@ export async function connectFacebook() {
     return await api("/v1/whatsapp/connect", { code, wabaId: session.data.waba_id, phoneNumberId: session.data.phone_number_id });
   } finally { window.removeEventListener("message", onMsg); }
 }
-// Preview of the same thing: the page shows a stand-in for Facebook's window, where the business's own number is picked.
-export async function previewFacebook(number, business) {
-  const num = String(number || "").replace(/\D/g, "");
-  await new Promise(r => setTimeout(r, 900));
-  return { ...keep({ connected: false, state: "waiting", via: "facebook", number: pretty(num), name: business || "Your business", since: Date.now(),
-    checks: { token: true, found: true, verified: false, name: false, live: false }, counts: { sent: 0, delivered: 0, read: 0, failed: 0, received: 0 }, recent: [] }), preview: true };
-}
-
 export async function connectToken(token, number) {
   const t = String(token || "").trim(), num = String(number || "").replace(/\D/g, "");
   if (!TOKEN_RE.test(t)) throw new Error("That isn't a Meta access token. It starts with EAA and has no spaces.");
