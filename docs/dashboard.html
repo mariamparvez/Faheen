@@ -10,7 +10,8 @@
 <script>try{var t=localStorage.getItem("faheen-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <style>
   /* Dashboard — matches the Dashboard design */
-  body[data-page="overview"] main.page { background: var(--bg-surface); padding: 32px 40px 40px; max-width: none; min-height: 100vh; }
+  body[data-page="overview"] { --page-max: 100vw; --page-pad: 40px; }
+  body[data-page="overview"] main.page { background: var(--bg-surface); padding-top: 32px; padding-bottom: 40px; min-height: 100vh; }
   body[data-page="overview"] { background: var(--bg-surface); }
   .greet { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
   .greet h1 { font: 800 44px/1.05 var(--font-display); letter-spacing: -.02em; margin: 0 0 8px; }

@@ -30,7 +30,10 @@ const SAMPLE = () => ({
 const EMPTY = () => ({ host: null, name: "", addr: "", ...SAMPLE(), sig: { style: "photo", name: "", role: "", co: "", phone: "", web: "", photo: "" }, to: "" });
 
 let mem = null;
-const load = () => mem || (mem = { ...EMPTY(), ...(S().get("email", null) || {}) });
+// The demo (?view=interview) opens filled in, so every step can be tried without typing anything.
+const DEMO = () => ({ host: "gmail", name: "Desniosense", addr: "hello@desniosense.com", to: "priya@example.com\narun@example.com\nfatima@example.com",
+  sig: { style: "photo", name: "Mariam Parvez", role: "Founder", co: "Desniosense", phone: "+91 73584 00469", web: "https://desniosense.com", photo: "" } });
+const load = () => mem || (mem = { ...EMPTY(), ...(S().guest ? DEMO() : {}), ...(S().get("email", null) || {}) });
 const save = () => S().set("email", mem);
 
 const STEPS = [
@@ -119,6 +122,19 @@ export function mount() {
   });
 
   // Write with AI: the business's own Gemini key (Settings › AI) drafts the subject and blocks.
+  // Tries the chosen model first; if it isn't available on the key (e.g. Neon without billing), falls back to Hydrogen, then Flash.
+  // Two Gemini models, cheapest first. Prices are Google's Gemini API rates (checked 29 Dec 2026); Google bills the business directly.
+  // A draft is roughly 500 tokens in and 700 out, so the per-draft cost is worked out from the per-million rates.
+  const MODELS = [
+    { id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", tag: "Free tier", inp: 1.5, out: 7.5, note: "Free on Google's free tier (with daily limits). Good everyday writing." },
+    { id: "gemini-4-neon", name: "Gemini 4 Neon", tag: "Best writing", inp: 3, out: 15, note: "Needs Google billing turned on." },
+  ];
+  const USD_INR = 85, perDraft = m => (500 * m.inp + 700 * m.out) / 1e6 * USD_INR;
+  let model = S().get("emailModel", MODELS[0].id);
+  const paintModels = () => { $("aiModel").innerHTML = MODELS.map(m => `<button type="button" role="radio" aria-checked="${m.id === model}" data-m="${m.id}"><b>${m.name}</b><i>${m.tag}</i>
+    <small>${m.note} Paid rate about ₹${perDraft(m).toFixed(2)} a draft ($${m.inp} in, $${m.out} out per 1M tokens).</small></button>`).join(""); };
+  paintModels();
+  $("aiModel").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; model = b.dataset.m; S().set("emailModel", model); paintModels(); };
   let tone = "friendly";
   $("aiTone").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; tone = b.dataset.t; [...$("aiTone").children].forEach(x => x.setAttribute("aria-pressed", String(x === b))); };
   const aiSay = (t, bad) => { $("aiMsg").innerHTML = t; $("aiMsg").className = "wa-msg" + (bad ? " bad" : ""); };
@@ -129,7 +145,7 @@ export function mount() {
     if (S().guest) { aiSay("Writing…"); await new Promise(r => setTimeout(r, 700)); return useDraft(demoDraft(about)); }
     if (!/^AIza/.test(key)) return aiSay('Add your free Gemini key in <a href="settings.html">Settings › AI connection</a> first.', true);
     $("aiGo").disabled = true; aiSay("Writing…");
-    try { useDraft(await gemini(key, about, tone)); }
+    try { useDraft(await gemini(key, about, tone, model)); }
     catch (e) { aiSay(e.message, true); }
     finally { $("aiGo").disabled = false; }
   };
@@ -145,16 +161,16 @@ export function mount() {
   const demoDraft = about => ({ subject: about.split(/[,.]/)[0].slice(0, 60), blocks: [
     { type: "heading", text: about.split(/[,.]/)[0] }, { type: "text", text: "Here's what's new this week, picked just for you. " + about + "." },
     { type: "button", text: "Take a look" }, { type: "divider" }, { type: "text", text: "Questions? Just reply to this email." }] });
-  async function gemini(key, about, tone) {
+  async function gemini(key, about, tone, first) {
     const prompt = `Write a short marketing email for a small business. Topic: ${about}\nTone: ${tone}. Sender name: ${st.name || "the business"}.
 Reply with JSON only: {"subject": "under 60 characters", "blocks": [{"type": "heading"|"text"|"button"|"divider", "text": "..."}]}
 Use 4 to 7 blocks: one heading first, short text blocks of 1 to 3 sentences, exactly one button with a 2 to 4 word label. No emojis, no made-up prices or dates.`;
     const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 1200, responseMimeType: "application/json" } });
     let last = 0;
-    for (const m of ["gemini-flash-latest", "gemini-flash-lite-latest"]) {
+    for (const m of [first, "gemini-4-hydrogen", "gemini-flash-latest"].filter((x, i, a) => a.indexOf(x) === i)) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body, signal: AbortSignal.timeout(60000) }).catch(() => null);
       if (!r) continue;
-      if (!r.ok) { last = r.status; if (last === 400 || last === 401 || last === 403) break; continue; }
+      if (!r.ok) { last = r.status; if (last === 401 || (last === 400 && m !== first)) break; continue; }
       const c = ((await r.json()).candidates || [])[0] || {};
       const text = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
       const m2 = text.replace(/```json|```/g, "").match(/\{[\s\S]*\}/); if (m2) return JSON.parse(m2[0]);

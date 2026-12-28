@@ -128,7 +128,19 @@
 <script>
 (() => {
   const S = window.FaheenStore, C = window.FaheenCharts, $ = id => document.getElementById(id);
-  const crm = S.get("crm", []), bot = S.bot(), key = S.get("key", ""), points = S.get("points", []);
+  // Demo for recruiters (?view=interview): sample customers so the page shows what a running chatbot looks like.
+  const demoCrm = () => { const n = Date.now(), H = 36e5, D = 864e5; return [
+    { type: "Lead", status: "New", name: "Priya S.", interest: "Wants 20 caps for a college fest", createdAt: n - 2 * H },
+    { type: "Order", status: "New", name: "Arun K.", items: [{ product: "Winter cap, olive", quantity: 2 }], total: 1198, createdAt: n - 5 * H },
+    { type: "Booking", status: "New", name: "Fatima R.", when: "Sat 11 am", interest: "Custom embroidery call", createdAt: n - D },
+    { type: "Order", status: "Confirmed", name: "Rahul M.", items: [{ product: "Snapback, black", quantity: 1 }], total: 649, createdAt: n - 2 * D },
+    { type: "Lead", status: "Contacted", name: "Sneha P.", interest: "Bulk order for a café team", createdAt: n - 3 * D },
+    { type: "Order", status: "Confirmed", name: "Vikram T.", items: [{ product: "Bucket hat", quantity: 3 }], total: 1797, createdAt: n - 4 * D },
+    { type: "Booking", status: "Confirmed", name: "Ananya D.", when: "Mon 4 pm", interest: "Store visit", createdAt: n - 6 * D },
+    { type: "Lead", status: "New", name: "Karthik V.", interest: "Asked about delivery to Bangalore", createdAt: n - 8 * D },
+    { type: "Order", status: "Confirmed", name: "Meera J.", items: [{ product: "Winter cap, rust", quantity: 1 }], total: 599, createdAt: n - 11 * D },
+  ].map(r => ({ ...r, sample: true })); };
+  const crm = S.guest ? demoCrm() : S.get("crm", []), bot = S.bot(), key = S.get("key", ""), points = S.get("points", []);
   const money = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const newLeads = crm.filter(r => r.type === "Lead" && r.status === "New").length;
@@ -185,6 +197,7 @@
     { done: crm.some(r => !r.sample), t: "Test it like a customer", d: "Ask a question or place an order in the preview.", href: "builder.html" },
     { done: !!S.get("copiedCode", false), t: "Add it to a website", d: "Copy the one line of code into the site.", href: "install.html" },
   ];
+  if (S.guest) steps.forEach(s => s.done = true); // the demo chatbot is fully set up
   const done = steps.filter(s => s.done).length;
   $("setupCount").textContent = `${done} of ${steps.length} done`; $("setupBar").style.width = done / steps.length * 100 + "%";
   steps.forEach(s => {
@@ -217,6 +230,12 @@
     });
     $("botName").textContent = "Mariam";
     $("botBiz").textContent = "Mariam Parvez";
+    // A real chatbot, live on this page: the floating button bottom right answers with Gemini (Faheen's own demo AI).
+    window.Faheen.mount(document.body, { name: "Faheen assistant", business: "Faheen demo", color: "#2e7a62",
+      greeting: "Hi! I'm a Faheen chatbot. Ask me what Faheen does, or try ordering a cap from the demo shop.",
+      suggestions: ["What can Faheen do?", "Order 2 winter caps", "Book a call"],
+      info: "Faheen is a workspace for small businesses: calls, WhatsApp, email, SMS and an AI chatbot, built by Mariam Parvez (product designer and front-end developer, Chennai). Businesses connect their own Google, Gemini and WhatsApp accounts, so their data and AI bills stay with them. The chatbot costs ₹150 a month after a 7-day free trial. This is a demo for recruiters, so play along as the chatbot for Desniosense, a streetwear shop: winter caps ₹599 (olive, rust, black), snapbacks ₹649, bucket hats ₹599; free delivery in Chennai and Bangalore; custom embroidery on request. Take orders and bookings as a demo; say no real payment happens.",
+      voice: true, actions: true, position: "right" });
   }
 })();
 </script>

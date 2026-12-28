@@ -195,6 +195,12 @@
   .em-ai textarea { min-height: 72px; font-size: var(--t-sm); resize: vertical; }
   .em-ai .em-styles button { height: 26px; padding: 0 8px; }
   .em-ai .btn { justify-self: start; }
+  .em-models { display: grid; gap: 6px; }
+  .em-models button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); color: var(--text); font: inherit; cursor: pointer; }
+  .em-models button[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .em-models b { font: 600 var(--t-ui)/1.3 var(--font-ui); } .em-models i { font-style: normal; font: 600 11px/1.3 var(--font-ui); color: var(--accent-text); text-align: right; }
+  .em-models small { grid-column: 1 / -1; font-size: 11px; color: var(--text-secondary); line-height: 1.35; }
+  .em-bill { margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.4; } .em-bill a { color: var(--accent-text); }
   .em-photo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); align-items: center; }
   .em-photo-up { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; height: 36px; cursor: pointer; white-space: nowrap; }
   .em .em-tools { top: 72px; }
@@ -254,12 +260,14 @@
           <div class="em-build">
             <div class="em-tools">
               <div class="em-ai">
-                <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Write with AI</h3>
+                <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Write with Gemini</h3>
                 <label class="sr-only" for="aiAbout">What is this email about?</label>
                 <textarea id="aiAbout" rows="3" placeholder="e.g. New winter caps, 6 colours, free delivery in Chennai this week"></textarea>
                 <div class="em-styles" role="group" aria-label="Tone" id="aiTone" style="margin:0"><button type="button" data-t="friendly" aria-pressed="true">Friendly</button><button type="button" data-t="formal" aria-pressed="false">Formal</button><button type="button" data-t="excited" aria-pressed="false">Excited</button></div>
+                <div class="em-models" role="radiogroup" aria-label="AI model" id="aiModel"></div>
                 <button class="btn primary sm" type="button" id="aiGo">Write it</button>
                 <p class="wa-msg" id="aiMsg" role="status" style="margin:0"></p>
+                <p class="em-bill">Runs on your own Google key. Google bills you directly, Faheen adds nothing. <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Google's live prices</a></p>
               </div>
               <h3>Add a block</h3>
               <div class="em-add" id="emAdd"></div>
@@ -475,10 +483,11 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
     step = n; const [t, l, b] = STEPS[n - 1];
     $("wzStep").textContent = `Step ${n} of 4`; $("wzTitle").textContent = t; $("wzLead").textContent = l; $("wzNext").textContent = b;
     [1, 2, 3, 4].forEach(i => $("wz" + i).hidden = i !== n);
-    [...$("rail").children].forEach((el, i) => { el.classList.toggle("done", i + 1 < n); const b = el.querySelector("button"); i + 1 === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); b.disabled = i === 3 && !waiting; });
+    [...$("rail").children].forEach((el, i) => { el.classList.toggle("done", i + 1 < n); const b = el.querySelector("button"); i + 1 === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); b.disabled = i === 3 && !waiting && !S.guest; });
     $("wzBack").hidden = n === 1; $("wzBack").textContent = n === 4 ? "← Change number or token" : "← Back";
     $("wzNext").disabled = n === 2 ? !numOk() : n === 3 ? !tokOk() : false;
     $("waAttn").hidden = true;
+    if (n === 4 && !waiting) { recs({ checks: { token: true, found: true } }); $("wzLead").textContent = "Demo: this is what Meta's checks look like. Paste a token in step 3 to watch them run."; $("wzNext").textContent = "Paste your token"; $("wzBack").textContent = "← Back"; }
     if (n === 2) (useId ? $("mId") : $("mTo")).focus(); if (n === 3) $("waTok").focus();
   };
   $("waTok").oninput = () => {
@@ -487,15 +496,15 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
     const ok = tokOk(); $("wzNext").disabled = !ok;
     say("tokMsg", !clean || ok ? "" : clean.startsWith("EAA") ? "This looks cut short. Copy the whole token." : "A Meta token starts with EAA.", !ok && clean);
   };
-  // Rail steps are clickable. Step 4 opens only once Faheen is waiting on Meta.
   let waiting = false;
-  [...$("rail").children].forEach((el, i) => el.querySelector("button").onclick = () => { if (i < 3 || waiting) go(i + 1); });
+  // Rail steps are clickable. Meta's approval opens only once Faheen is waiting on Meta (always in the demo).
+  [...$("rail").children].forEach((el, i) => el.querySelector("button").onclick = () => { if (i < 3 || waiting || S.guest) go(i + 1); });
   $("tokShow").onclick = () => { const show = $("waTok").type === "password"; $("waTok").type = show ? "text" : "password"; $("tokShow").textContent = show ? "Hide" : "Show"; $("tokShow").setAttribute("aria-pressed", show); };
   const fail = e => { $("waAttn").hidden = false; $("waAttn").textContent = e.message; };
   $("wzBack").onclick = async () => { if (step === 4) { clearInterval(poll); paint(await W.disconnect()); return go(2); } go(step - 1); };
   $("wzNext").onclick = async () => {
     if (step < 3) return go(step + 1);
-    if (step === 4) return refresh();
+    if (step === 4) return waiting ? refresh() : go(3);
     const b = $("wzNext"); b.disabled = true; b.textContent = "Checking with Meta…"; $("waAttn").hidden = true;
     try { const a = await W.connectToken($("waTok").value, useId ? "" : master.read(true), useId ? idVal() : ""); $("waTok").value = ""; S.track?.("whatsapp_connected"); paint(a); }
     catch (e) {
