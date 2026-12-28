@@ -515,3 +515,6 @@ mark { background: var(--attention-wash); color: inherit; border-radius: 3px; pa
 .act-tag { font: 600 var(--t-ui)/1 var(--font-ui); color: var(--accent-text); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--accent); }
 .act-empty { padding: var(--s-6) var(--s-4); text-align: center; color: var(--text-secondary); font-size: var(--t-sm); }
 .act-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: 12px var(--s-4); border-top: 1px solid var(--border); font-size: var(--t-xs); color: var(--text-secondary); }
+
+/* The paper-plane "send" icon is heavy at its tip (top right): nudge it so it looks centred in round and square chips */
+svg:has(> path[d^="M22 2 11 13"]) { transform: translate(-1px, 1px); }

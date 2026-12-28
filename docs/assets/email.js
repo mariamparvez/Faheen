@@ -97,12 +97,12 @@ export function mount() {
     if (t.dataset.href) { st.blocks[+t.dataset.href].href = t.value.trim(); save(); }
   });
   // Uploaded images are shrunk to 1200 px wide and kept in the browser until the backend hosts them.
-  const shrink = file => new Promise((ok, no) => {
+  function shrink(file, max = 1200) { return new Promise((ok, no) => {
     const img = new Image(); img.onerror = no;
-    img.onload = () => { const w = Math.min(1200, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth), c = document.createElement("canvas");
+    img.onload = () => { const w = Math.min(max, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth), c = document.createElement("canvas");
       c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h); URL.revokeObjectURL(img.src); ok(c.toDataURL("image/jpeg", 0.82)); };
     img.src = URL.createObjectURL(file);
-  });
+  }); }
   $("emPaper").addEventListener("change", async e => {
     const t = e.target; if (!t.dataset.up || !t.files[0]) return;
     if (!t.files[0].type.startsWith("image/")) return;
@@ -118,16 +118,66 @@ export function mount() {
     save(); paper();
   });
 
+  // Write with AI: the business's own Gemini key (Settings › AI) drafts the subject and blocks.
+  let tone = "friendly";
+  $("aiTone").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; tone = b.dataset.t; [...$("aiTone").children].forEach(x => x.setAttribute("aria-pressed", String(x === b))); };
+  const aiSay = (t, bad) => { $("aiMsg").innerHTML = t; $("aiMsg").className = "wa-msg" + (bad ? " bad" : ""); };
+  $("aiGo").onclick = async () => {
+    const about = $("aiAbout").value.trim();
+    if (about.length < 8) return aiSay("Say a little about the email first.", true);
+    const key = S().get("key", "");
+    if (S().guest) { aiSay("Writing…"); await new Promise(r => setTimeout(r, 700)); return useDraft(demoDraft(about)); }
+    if (!/^AIza/.test(key)) return aiSay('Add your free Gemini key in <a href="settings.html">Settings › AI connection</a> first.', true);
+    $("aiGo").disabled = true; aiSay("Writing…");
+    try { useDraft(await gemini(key, about, tone)); }
+    catch (e) { aiSay(e.message, true); }
+    finally { $("aiGo").disabled = false; }
+  };
+  const useDraft = d => {
+    if (!d || !Array.isArray(d.blocks) || !d.blocks.length) return aiSay("That didn't come out right. Try again.", true);
+    st.subject = String(d.subject || st.subject).slice(0, 120); $("emSubj").value = st.subject;
+    const keepImg = st.blocks.filter(b => b.type === "image" && b.src);
+    st.blocks = d.blocks.filter(b => ["heading", "text", "button", "divider"].includes(b.type)).slice(0, 10)
+      .map(b => b.type === "button" ? { type: "button", text: String(b.text || "Learn more").slice(0, 40), href: "https://" } : b.type === "divider" ? { type: "divider" } : { type: b.type, text: String(b.text || "").slice(0, 600) });
+    if (keepImg.length) st.blocks.splice(1, 0, ...keepImg);
+    save(); paper(); aiSay("Done. Edit anything you like, or write it again.");
+  };
+  const demoDraft = about => ({ subject: about.split(/[,.]/)[0].slice(0, 60), blocks: [
+    { type: "heading", text: about.split(/[,.]/)[0] }, { type: "text", text: "Here's what's new this week, picked just for you. " + about + "." },
+    { type: "button", text: "Take a look" }, { type: "divider" }, { type: "text", text: "Questions? Just reply to this email." }] });
+  async function gemini(key, about, tone) {
+    const prompt = `Write a short marketing email for a small business. Topic: ${about}\nTone: ${tone}. Sender name: ${st.name || "the business"}.
+Reply with JSON only: {"subject": "under 60 characters", "blocks": [{"type": "heading"|"text"|"button"|"divider", "text": "..."}]}
+Use 4 to 7 blocks: one heading first, short text blocks of 1 to 3 sentences, exactly one button with a 2 to 4 word label. No emojis, no made-up prices or dates.`;
+    const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 1200, responseMimeType: "application/json" } });
+    let last = 0;
+    for (const m of ["gemini-flash-latest", "gemini-flash-lite-latest"]) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body, signal: AbortSignal.timeout(60000) }).catch(() => null);
+      if (!r) continue;
+      if (!r.ok) { last = r.status; if (last === 400 || last === 401 || last === 403) break; continue; }
+      const c = ((await r.json()).candidates || [])[0] || {};
+      const text = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
+      const m2 = text.replace(/```json|```/g, "").match(/\{[\s\S]*\}/); if (m2) return JSON.parse(m2[0]);
+    }
+    throw new Error(last === 400 || last === 401 || last === 403 ? "That Gemini key isn't working. Check it in Settings." : last === 429 ? "The free Gemini limit is used up for now. Try again in a minute." : "Gemini is busy right now. Try again in a minute.");
+  }
+
+  // Desktop / tablet / phone preview for the newsletter and the signature
+  document.querySelectorAll(".em-dev").forEach(g => g.onclick = e => { const b = e.target.closest("[data-dev]"); if (!b) return;
+    [...g.children].forEach(x => x.setAttribute("aria-pressed", String(x === b))); $(g.dataset.devFor).dataset.dev = b.dataset.dev; });
+
   // Step 3: signature
   const SIG = { sgName: "name", sgRole: "role", sgCo: "co", sgPhone: "phone", sgWeb: "web", sgPhoto: "photo" };
-  Object.entries(SIG).forEach(([id, k]) => { $(id).value = st.sig[k]; $(id).oninput = () => { st.sig[k] = $(id).value.trim(); save(); sig(); }; });
+  Object.entries(SIG).forEach(([id, k]) => { $(id).value = k === "photo" && /^data:/.test(st.sig[k]) ? "" : st.sig[k]; $(id).oninput = () => { st.sig[k] = $(id).value.trim(); save(); sig(); }; });
+  $("sgPhotoFile").onchange = async e => { const f = e.target.files[0]; if (!f || !f.type.startsWith("image/")) return;
+    try { st.sig.photo = await shrink(f, 240); $("sgPhoto").value = ""; save(); sig(); } catch { alert("That file couldn't be opened as an image. Try a JPG or PNG."); } };
   $("sgStyles").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; st.sig.style = b.dataset.s; save(); sig(); };
   function sigHtml() {
     const g = st.sig, name = g.name || st.name || "Your name";
     const init = name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
-    const photo = /^https:\/\//.test(g.photo) ? `background-image:url('${esc(g.photo)}');` : `background-color:${st.color};`;
+    const pic = /^(https:\/\/|data:image\/)/.test(g.photo), photo = pic ? `background-image:url('${esc(g.photo)}');` : `background-color:${st.color};`;
     const web = g.web ? `<a href="${esc(g.web)}">${esc(g.web.replace(/^https?:\/\//, ""))}</a>` : "";
-    return `<div class="em-sig ${g.style}" style="--sig:${st.color}"><span class="ph" style="${photo}">${/^https:\/\//.test(g.photo) ? "" : esc(init)}</span>
+    return `<div class="em-sig ${g.style}" style="--sig:${st.color}"><span class="ph" style="${photo}">${pic ? "" : esc(init)}</span>
       <span><b>${esc(name)}</b><small>${esc([g.role, g.co].filter(Boolean).join(", ") || "Role, company")}</small><small>${[esc(g.phone), web].filter(Boolean).join(" · ")}</small></span></div>`;
   }
   function sig() {
@@ -177,7 +227,7 @@ export function mount() {
   function ok() { $("emNext").disabled = !valid(step); }
   const go = n => {
     step = n; const [t, l, b] = STEPS[n - 1];
-    $("emStep").textContent = `Step ${n} of 4`; $("emTitle").textContent = t; $("emLead").textContent = l; $("emNext").textContent = b;
+    $("emTitle").textContent = t; $("emLead").textContent = l; $("emNext").textContent = b;
     [1, 2, 3, 4].forEach(i => $("em" + i).hidden = i !== n);
     [...$("emRail").children].forEach((el, i) => { el.classList.toggle("done", i + 1 < n); const btn = el.querySelector("button"); i + 1 === n ? btn.setAttribute("aria-current", "step") : btn.removeAttribute("aria-current"); });
     $("emBack").hidden = n === 1; $("emFlow").hidden = n !== 4;

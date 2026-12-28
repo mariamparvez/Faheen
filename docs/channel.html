@@ -167,6 +167,40 @@
   .em-sum small { display: block; color: var(--text-secondary); font: 600 var(--t-ui)/1.4 var(--font-ui); }
   .em-sum b { display: block; font: 600 var(--t-md)/1.4 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 860px) { .em-hosts, .em-sum { grid-template-columns: minmax(0, 1fr); } .em-form, .em-sig-grid, .em-build { grid-template-columns: minmax(0, 1fr); } .em-tools { position: static; } .em-add { grid-template-columns: repeat(3, 1fr); } .em-paper { padding: 16px; } }
+  /* Email: compact header with actions on the right, device preview, nothing that makes the page scroll long */
+  .em .wz-main { gap: var(--s-3); padding-top: var(--s-4); }
+  .em .wz-pane { margin-top: 0; }
+  .em-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+  .em-head .wz-title { font-size: var(--t-xl); }
+  .em-head .wz-lead { font-size: var(--t-sm); margin-top: 2px; }
+  .em-acts { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+  .em-bar { display: flex; gap: var(--s-3); align-items: center; margin-bottom: var(--s-3); flex-wrap: wrap; }
+  .em-bar .em-subject { flex: 1; min-width: 200px; margin: 0; }
+  .em-dev { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); }
+  .em-dev button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--text-secondary); font: 600 var(--t-ui)/1 var(--font-ui); cursor: pointer; }
+  .em-dev button[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent-text); }
+  .em-dev svg, .em-photo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .em-scroll { max-height: calc(100dvh - 330px); min-height: 320px; overflow: auto; border-radius: var(--r-md); }
+  .em-stage .em-paper { transition: max-width .2s ease; }
+  .em-stage[data-dev="tablet"] .em-paper { max-width: 480px; }
+  .em-stage[data-dev="phone"] .em-paper { max-width: 340px; padding: 16px; font-size: 14px; }
+  .em-stage[data-dev="phone"] .em-blk h2 { font-size: 21px; }
+  .em-stage[data-dev="phone"] .em-blk .em-cta { display: block; text-align: center; }
+  .em-stage[data-dev="phone"] .em-sig { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .em-stage[data-dev="phone"] .em-paper, .em-stage[data-dev="tablet"] .em-paper { border: 8px solid #1f2328; border-radius: 24px; }
+  @media (prefers-reduced-motion: reduce) { .em-stage .em-paper { transition: none; } }
+  .em-ai { display: grid; gap: var(--s-2); padding: var(--s-3); border-radius: var(--r-md); background: linear-gradient(160deg, var(--accent-wash), var(--bg-sunken)); border: 1px solid var(--border); }
+  .em-ai h3 { display: flex; align-items: center; gap: 6px; color: var(--accent-text); }
+  .em-ai h3 svg { width: 16px; height: 16px; fill: currentColor; }
+  .em-ai textarea { min-height: 72px; font-size: var(--t-sm); resize: vertical; }
+  .em-ai .em-styles button { height: 26px; padding: 0 8px; }
+  .em-ai .btn { justify-self: start; }
+  .em-photo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); align-items: center; }
+  .em-photo-up { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; height: 36px; cursor: pointer; white-space: nowrap; }
+  .em .em-tools { top: 72px; }
+  .em .em-add { grid-template-columns: repeat(3, 1fr); gap: 6px; } .em .em-add button { padding: 6px 2px; font-size: 11px; }
+  .em .em-tools { gap: var(--s-2); }
+  @media (max-width: 860px) { .em-scroll { max-height: none; } .em-dev span { display: none; } }
 </style>
 </head>
 <body data-page="channel">
@@ -188,7 +222,6 @@
     </div>
   </div>
   <div class="em" id="em" hidden>
-    <div class="note-box" role="status" style="margin-bottom:16px">Preview only. Sending turns on once Gmail is connected for real.</div>
     <section class="wz-card" aria-labelledby="emTitle">
       <aside class="wz-rail" aria-label="Steps">
         <ol class="rail" id="emRail">
@@ -199,9 +232,10 @@
         </ol>
       </aside>
       <div class="wz-main">
-        <p class="wz-step" id="emStep">Step 1 of 4</p>
-        <h2 class="wz-title" id="emTitle">Who is it from?</h2>
-        <p class="wz-lead" id="emLead">Emails go out from your own inbox.</p>
+        <div class="em-head">
+          <div><h2 class="wz-title" id="emTitle">Who is it from?</h2><p class="wz-lead" id="emLead">Emails go out from your own inbox.</p></div>
+          <div class="em-acts"><span class="badge plain" title="Sending turns on once Gmail is connected for real">Preview</span><button class="btn quiet" type="button" id="emBack" hidden>← Back</button><a class="btn" id="emFlow" href="flow.html?step=1" hidden>Use in a flow</a><button class="btn primary" type="button" id="emNext">Continue</button></div>
+        </div>
 
         <div class="wz-pane" id="em1">
           <div class="em-hosts" role="group" aria-label="Email provider">
@@ -219,15 +253,23 @@
         <div class="wz-pane" id="em2" hidden>
           <div class="em-build">
             <div class="em-tools">
+              <div class="em-ai">
+                <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Write with AI</h3>
+                <label class="sr-only" for="aiAbout">What is this email about?</label>
+                <textarea id="aiAbout" rows="3" placeholder="e.g. New winter caps, 6 colours, free delivery in Chennai this week"></textarea>
+                <div class="em-styles" role="group" aria-label="Tone" id="aiTone" style="margin:0"><button type="button" data-t="friendly" aria-pressed="true">Friendly</button><button type="button" data-t="formal" aria-pressed="false">Formal</button><button type="button" data-t="excited" aria-pressed="false">Excited</button></div>
+                <button class="btn primary sm" type="button" id="aiGo">Write it</button>
+                <p class="wa-msg" id="aiMsg" role="status" style="margin:0"></p>
+              </div>
               <h3>Add a block</h3>
               <div class="em-add" id="emAdd"></div>
               <h3>Brand colour</h3>
               <div class="em-swatches" id="emColors" role="group" aria-label="Brand colour"></div>
               <button type="button" class="linkbtn" id="emReset">Start from the sample</button>
             </div>
-            <div class="em-stage">
-              <div class="em-subject"><label class="sr-only" for="emSubj">Subject</label><input id="emSubj" type="text" placeholder="Subject line"></div>
-              <div class="em-paper" id="emPaper"></div>
+            <div class="em-stage" data-dev="desktop" id="emStage">
+              <div class="em-bar"><div class="em-dev" role="group" aria-label="Preview size" data-dev-for="emStage"><button type="button" data-dev="desktop" aria-pressed="true" title="Desktop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Desktop</span></button><button type="button" data-dev="tablet" aria-pressed="false" title="Tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Tablet</span></button><button type="button" data-dev="phone" aria-pressed="false" title="Phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Phone</span></button></div><div class="em-subject"><label class="sr-only" for="emSubj">Subject</label><input id="emSubj" type="text" placeholder="Subject line"></div></div>
+              <div class="em-scroll"><div class="em-paper" id="emPaper"></div></div>
             </div>
           </div>
         </div>
@@ -240,17 +282,18 @@
               <label>Company<input id="sgCo" type="text" placeholder="Desniosense"></label>
               <label>Phone<input id="sgPhone" type="tel" placeholder="+91 73584 00469"></label>
               <label class="full">Website<input id="sgWeb" type="url" placeholder="https://desniosense.com"></label>
-              <label class="full">Photo link (optional)<input id="sgPhoto" type="url" placeholder="https://…/me.jpg"></label>
+              <div class="full em-field"><label for="sgPhoto">Photo (optional)</label><div class="em-photo"><label class="btn sm em-photo-up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload<input type="file" accept="image/*" id="sgPhotoFile" class="sr-only"></label><input id="sgPhoto" type="url" placeholder="or paste a link"></div></div>
             </div>
-            <div class="em-stage">
+            <div class="em-stage" data-dev="desktop" id="sgStage">
+              <div class="em-bar"><div class="em-dev" role="group" aria-label="Preview size" data-dev-for="sgStage"><button type="button" data-dev="desktop" aria-pressed="true" title="Desktop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Desktop</span></button><button type="button" data-dev="tablet" aria-pressed="false" title="Tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Tablet</span></button><button type="button" data-dev="phone" aria-pressed="false" title="Phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Phone</span></button></div></div>
               <div class="em-styles" role="group" aria-label="Signature style" id="sgStyles"><button type="button" data-s="photo" aria-pressed="true">With photo</button><button type="button" data-s="bar" aria-pressed="false">Colour bar</button><button type="button" data-s="plain" aria-pressed="false">Plain</button></div>
-              <div class="em-paper"><p style="margin:0 0 16px;color:#6b7270">Thanks,</p><div id="sgOut"></div></div>
+              <div class="em-scroll"><div class="em-paper"><p style="margin:0 0 16px;color:#6b7270">Thanks,</p><div id="sgOut"></div></div></div>
             </div>
           </div>
         </div>
 
         <div class="wz-pane" id="em4" hidden>
-          <div class="em-styles" role="group" aria-label="Where the list comes from" id="emSrc"><button type="button" data-src="type" aria-pressed="true">Type emails</button><button type="button" data-src="file" aria-pressed="false">Excel or CSV</button><button type="button" data-src="sheet" aria-pressed="false">Google Sheet</button></div>
+          <div class="em-styles" role="group" aria-label="Where the list comes from" id="emSrc"><button type="button" data-src="type" aria-pressed="true">Type addresses</button><button type="button" data-src="file" aria-pressed="false">Excel or CSV</button><button type="button" data-src="sheet" aria-pressed="false">Google Sheet</button></div>
           <div class="em-import" id="emFile" hidden><input type="file" id="emFileIn" accept=".csv,text/csv"><small>In Excel: File › Save as › CSV. Faheen picks out every email address.</small></div>
           <div class="em-import" id="emSheet" hidden><div class="tok"><input type="url" id="emSheetIn" placeholder="https://docs.google.com/spreadsheets/d/…"><button class="btn" type="button" id="emSheetLoad">Load</button></div><small>Share the sheet as "Anyone with the link can view".</small></div>
           <div class="em-to">
@@ -262,7 +305,6 @@
           <p class="wa-msg" id="emMsg" role="status"></p>
         </div>
 
-        <div class="wz-actions"><button class="btn quiet" type="button" id="emBack" hidden>← Back</button><button class="btn primary" type="button" id="emNext">Continue</button><a class="btn" id="emFlow" href="flow.html?step=1" hidden>Use in a flow</a></div>
       </div>
     </section>
   </div>
