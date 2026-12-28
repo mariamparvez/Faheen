@@ -115,6 +115,14 @@ export async function route(req, env, path, auth, fetcher) {
     const need = ["whatsapp_business_messaging", "whatsapp_business_management"].filter(x => !(dbg.scopes || []).includes(x));
     if (need.length) throw new HttpError(400, "This token is missing permission for " + need.join(" and ") + ". Tick both when you generate it.");
     const wabas = [...new Set((dbg.granular_scopes || []).filter(g => /^whatsapp_business_(management|messaging)$/.test(g.scope)).flatMap(g => g.target_ids || []))];
+    // System-user tokens often list no target_ids: find the WhatsApp accounts through the businesses the token can see.
+    if (!wabas.length) {
+      const bizs = await graph(env, "me/businesses", { token: t, query: { fields: "id" } }, fetcher).then(r => r.data || [], () => []);
+      for (const b of bizs) for (const edge of ["owned_whatsapp_business_accounts", "client_whatsapp_business_accounts"]) {
+        const list = await graph(env, `${b.id}/${edge}`, { token: t, query: { fields: "id" } }, fetcher).then(r => r.data || [], () => []);
+        for (const w of list) if (!wabas.includes(w.id)) wabas.push(w.id);
+      }
+    }
     if (!wabas.length) throw new HttpError(400, "This token can't see any WhatsApp Business account. Give the system user full control of your WhatsApp account, then generate the token again.");
     let found = null, wabaId = null;
     for (const w of wabas) {

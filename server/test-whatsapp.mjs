@@ -18,7 +18,7 @@ const store = new Map();
 const KV = { get: async k => store.get(k) ?? null, put: async (k, v) => void store.set(k, v), delete: async k => void store.delete(k), list: async ({ prefix }) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) };
 const env = { SUBS: KV, FIREBASE_PROJECT_ID: PID, META_APP_ID: "111", META_APP_SECRET: "appsecret", WA_VERIFY_TOKEN: "verify-me", WA_ENC_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"), GRAPH_VERSION: "v23.0", ALLOWED_ORIGINS: "https://mariamparvez.github.io" };
 const calls = []; let expired = false;
-const GOOD = "EAA" + "x".repeat(60), NOSCOPE = "EAA" + "y".repeat(60);
+const GOOD = "EAA" + "x".repeat(60), SYSU = "EAA" + "z".repeat(60), NOSCOPE = "EAA" + "y".repeat(60);
 let meta = { code_verification_status: "VERIFIED", name_status: "PENDING_REVIEW", status: "PENDING", quality_rating: "UNKNOWN" };
 const fetcher = async (url, init = {}) => {
   if (url.includes("googleapis.com")) return new Response(JSON.stringify({ keys: [jwk] }));
@@ -29,8 +29,12 @@ const fetcher = async (url, init = {}) => {
   if (p.endsWith("/register")) return new Response(JSON.stringify({ success: true }));
   if (p === "debug_token") { const t = u.searchParams.get("input_token");
     if (t === GOOD) return new Response(JSON.stringify({ data: { is_valid: true, scopes: ["whatsapp_business_messaging", "whatsapp_business_management"], granular_scopes: [{ scope: "whatsapp_business_management", target_ids: ["4440009"] }] } }));
+    if (t === SYSU) return new Response(JSON.stringify({ data: { is_valid: true, scopes: ["whatsapp_business_messaging", "whatsapp_business_management"], granular_scopes: [{ scope: "whatsapp_business_management" }] } }));
     if (t === NOSCOPE) return new Response(JSON.stringify({ data: { is_valid: true, scopes: ["whatsapp_business_messaging"] } }));
     return new Response(JSON.stringify({ data: { is_valid: false } })); }
+  if (p === "me/businesses") return new Response(JSON.stringify({ data: [{ id: "777" }] }));
+  if (p === "777/owned_whatsapp_business_accounts") return new Response(JSON.stringify({ data: [{ id: "4440009" }] }));
+  if (p === "777/client_whatsapp_business_accounts") return new Response(JSON.stringify({ data: [] }));
   if (p === "4440009/phone_numbers") return new Response(JSON.stringify({ data: [{ id: "5550009", display_phone_number: "+91 73584 00469", verified_name: "Desnio Sense", ...meta }] }));
   if (p === "5550009") return new Response(JSON.stringify({ id: "5550009", display_phone_number: "+91 73584 00469", verified_name: "Desnio Sense", ...meta }));
   if (p === "5550001" && expired) return new Response(JSON.stringify({ error: { message: "Session expired", code: 190 } }), { status: 401 });
@@ -102,6 +106,7 @@ assert.match((await tok({ token: NOSCOPE, number: "917358400469" })).body.error,
 assert.match((await tok({ token: GOOD, number: "919999999999" })).body.error, /isn't on the WhatsApp account/);
 assert.match((await tok({ token: GOOD, phoneNumberId: "999999999" })).body.error, /can't see that Phone Number ID/);
 r = await tok({ token: GOOD, phoneNumberId: "5550009" }); assert.equal(r.status, 200); assert.equal(r.body.phoneNumberId, "5550009");
+r = await tok({ token: SYSU, phoneNumberId: "5550009" }); assert.equal(r.status, 200, r.text); assert.equal(r.body.phoneNumberId, "5550009");
 r = await tok({ token: GOOD, number: "+91 73584 00469" });
 assert.equal(r.status, 200); assert.equal(r.body.state, "waiting"); assert.equal(r.body.number, "+91 73584 00469"); assert.equal(r.body.checks.verified, true); assert.equal(r.body.checks.name, false); assert.equal(r.body.via, "token");
 assert.ok(!store.get("wa:bizUid0003").includes(GOOD), "token stored encrypted");
