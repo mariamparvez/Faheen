@@ -41,12 +41,12 @@ h1, h2, h3, p, figure, ul, ol, dl, dd, blockquote { margin: 0; }
 .text { max-width: 640px; }
 .text + .text { margin-top: var(--line); }
 
-h1 { font-size: 56px; line-height: 64px; font-weight: 700; letter-spacing: -.025em; max-width: 900px; }
+h1 { font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -.025em; max-width: 900px; }
 h1 .marker { background: linear-gradient(100deg, transparent 2px, var(--marker) 6px, var(--marker) calc(100% - 8px), transparent calc(100% - 2px)) 0 70% / 100% 60% no-repeat; padding: 0 4px; }
-@media (max-width: 700px) { h1 { font-size: 40px; line-height: 48px; } }
-h2 { font-size: 28px; line-height: var(--line); font-weight: 600; letter-spacing: -.01em; margin-bottom: var(--line); }
+@media (max-width: 700px) { h1 { font-size: 30px; line-height: 40px; } }
+h2 { font-size: 22px; line-height: var(--line); font-weight: 600; letter-spacing: -.01em; margin-bottom: var(--line); }
 h3 { font-size: 18px; line-height: var(--line); font-weight: 600; }
-.lede { font-size: 22px; line-height: var(--line); font-weight: 300; color: var(--soft); margin-top: var(--line); max-width: 640px; }
+.lede { font-size: 19px; line-height: var(--line); font-weight: 300; color: var(--soft); margin-top: var(--line); max-width: 640px; }
 .byline { margin-top: var(--line); color: var(--soft); font-size: 16px; }
 .byline b { color: var(--ink); font-weight: 600; }
 
@@ -147,6 +147,37 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
   .ptoggle { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px solid #e2e2de; background: #fff; border-radius: 8px; padding: 8px 12px; font: 600 15px/1.4 var(--sans); cursor: pointer; }
   .pages { padding: 0; }
 }
+
+/* Version 3: numbers, a clickable step rail, two columns. Less reading, more looking. */
+.v3-stats { list-style: none; padding: 0; margin-top: var(--line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 820px; }
+.v3-stats li { background: #f6faf8; border: 1px solid #dfe9e4; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; }
+.v3-stats b { font: 700 40px/48px var(--sans); color: #2e7a62; letter-spacing: -.02em; }
+.v3-stats span { font-size: 15px; line-height: 24px; color: var(--soft); }
+.v3-rail { list-style: none; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; counter-reset: s; }
+.v3-rail button { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 8px; border: 1.5px solid #e2e2de; border-radius: 999px; background: #fff; font: 600 16px/1 var(--sans); color: var(--soft); cursor: pointer; }
+.v3-rail i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #eef5f1; color: #2e7a62; }
+.v3-rail svg, .v3-next svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.v3-rail button:hover { border-color: var(--ink); color: var(--ink); }
+.v3-rail button[aria-selected="true"] { border-color: #2e7a62; color: var(--ink); background: #f6faf8; }
+.v3-rail button[aria-selected="true"] i { background: #2e7a62; color: #fff; }
+.v3-split { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; max-width: 760px; }
+.v3-col { border-radius: 8px; padding: 16px 24px; }
+.v3-col h3 { margin-bottom: 8px; }
+.v3-col ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.v3-col li { font-size: 15px; line-height: 24px; padding: 4px 12px; border-radius: 999px; }
+.v3-col.off { background: #fafaf8; border: 1px dashed #cfcfca; }
+.v3-col.off li { background: #fff; color: var(--pencil); text-decoration: line-through; }
+.v3-col.on { background: #f6faf8; border: 1px solid #dfe9e4; }
+.v3-col.on li { background: #2e7a62; color: #fff; }
+.v3-arrow { font-size: 32px; color: #2e7a62; }
+.v3-next { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 820px; }
+.v3-next li { border: 1px solid #e2e2de; border-radius: 8px; padding: 16px; background: #fff; }
+.v3-next b { display: flex; align-items: center; gap: 8px; }
+.v3-next b svg { width: 32px; height: 32px; padding: 7px; border-radius: 8px; background: #eef5f1; color: #2e7a62; }
+.v3-next span { display: block; font-size: 15px; line-height: 24px; color: var(--soft); }
+#v3 .entry { margin-bottom: calc(var(--line) * 2); }
+#v3 h2 { margin-bottom: 16px; }
+@media (max-width: 760px) { .v3-rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .v3-rail button { white-space: nowrap; } .v3-stats, .v3-next { grid-template-columns: repeat(2, minmax(0, 1fr)); } .v3-split { grid-template-columns: 1fr; } .v3-arrow { transform: rotate(90deg); justify-self: center; } }
 </style>
 </head>
 <body>
@@ -159,10 +190,9 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
   <ul>
     <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v4" aria-label="Show or hide version 4 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v4" data-v="4">Version 4<span class="tagv fut">Future</span></a></div>
       <ul id="t-v4"><li><a href="#v4">RCM integration</a></li></ul></li>
-    <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v3" aria-label="Show or hide version 3 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v3" data-v="3">Version 3<span class="tagv fut">Future</span></a></div>
+    <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v3" aria-label="Show or hide version 3 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v3" data-v="3">Version 3<span class="tagv">Live</span></a></div>
       <ul id="t-v3">
-        <li><a href="#v3-tree">WhatsApp: where things live</a></li><li><a href="#v3-connect">Connecting WhatsApp</a></li><li><a href="#v3-manage">Using the connection</a></li>
-        <li><a href="#v3-behind">Behind the button</a></li><li><a href="#v3-next">Calls and email</a></li>
+        <li><a href="#v3-connect">Four steps</a></li><li><a href="#v3-tree">What owners never touch</a></li><li><a href="#v3-behind">The plan</a></li><li><a href="#v3-next">Next</a></li>
       </ul></li>
     <li><div class="ver"><button type="button" aria-expanded="true" aria-controls="t-v2" aria-label="Show or hide version 2 sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="#v2" data-v="2">Version 2<span class="tagv">Latest</span></a></div>
       <ul id="t-v2">
@@ -183,67 +213,73 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
   <header class="entry">
     <p class="tag" aria-hidden="true">version 3</p>
     <div class="body">
-      <p class="crumbs">Faheen / Case study / <b>Version 3</b> · future scope</p>
-      <p class="vnote">Future scope. These are designs and plans, not built yet.</p>
-      <h1 id="v3-title"><span class="marker">Faheen</span>, version 3: real WhatsApp, calls and email</h1>
-      <p class="lede">Version 2 lets a business sign up, set up and pay. Version 3 is where messages actually reach customers: WhatsApp first, then phone calls and email, each connected in a few clicks from the business's own accounts.</p>
-      <ol class="index" aria-label="In this version">
-        <li><a href="#v3-tree"><span>WhatsApp: where things live</span><span>structure</span></a></li>
-        <li><a href="#v3-connect"><span>Connecting WhatsApp</span><span>4 screens</span></a></li>
-        <li><a href="#v3-manage"><span>Using the connection</span><span>4 screens</span></a></li>
-        <li><a href="#v3-behind"><span>Behind the button</span><span>how it works</span></a></li>
-        <li><a href="#v3-next"><span>Calls and email</span><span>next</span></a></li>
-      </ol>
+      <p class="crumbs">Faheen / Case study / <b>Version 3</b> · live in test mode, 29 December 2026</p>
+      <h1 id="v3-title"><span class="marker">Faheen</span> v3: WhatsApp, for real</h1>
+      <p class="lede">A shop owner connects their own WhatsApp number in four steps, and the first message lands on a real phone.</p>
+      <ul class="v3-stats" aria-label="Version 3 in numbers">
+        <li><b>4</b><span>steps to connect</span></li>
+        <li><b>0</b><span>passwords Faheen sees</span></li>
+        <li><b>1</b><span>key that never expires</span></li>
+        <li><b>₹0</b><span>cut on Meta's fees</span></li>
+      </ul>
     </div>
   </header>
-
-  <section class="entry" id="v3-tree" aria-labelledby="h-v3-tree">
-    <p class="tag" aria-hidden="true">structure</p>
-    <div class="body">
-      <h2 id="h-v3-tree">WhatsApp, for someone who has never seen an API</h2>
-      <p class="text">The person connecting WhatsApp is usually the shop owner, not a developer. So everything sits under one entry, Channels › WhatsApp, split into five areas: an overview, connecting, testing, the plan, and fixing things when they break. They should never need a Meta developer app, an API token or a webhook.</p>
-      <p class="text"><b>Status, 28 December 2026:</b> the connect flow, test sends and delivery tracking are built and running in test mode on Channels › WhatsApp. Real connections switch on once Meta approves Faheen's app (business verification, app review, Tech Provider).</p>
-      <figure class="wide"><img class="shot" src="img/v3-wa-tree.webp" alt="Structure of the WhatsApp channel: Overview, Connect and setup, Test and messaging, Subscription, Settings and recovery, with what the business sees and what it never has to do" loading="lazy" data-zoom><figcaption>one entry, five areas</figcaption></figure>
-    </div>
-  </section>
 
   <section class="entry" id="v3-connect" aria-labelledby="h-v3-connect">
     <p class="tag" aria-hidden="true">connect</p>
     <div class="body">
-      <h2 id="h-v3-connect">Connecting: explain first, then let Meta take over</h2>
-      <p class="text">The first screen says what it costs before anything else: 7 days free, then ₹150 a month to Faheen, with Meta's message charges billed by Meta. The next screen lists the three things that will happen. Then Meta opens its own window, where the business signs in, picks its business and verifies the number. Faheen never sees the password. When the window closes, Faheen finishes the setup on its own and shows each step as it completes.</p>
-      <figure class="wide"><img class="shot" src="img/v3-wa-connect.webp" alt="Four screens: WhatsApp not connected with a Connect button, a Connect in a few minutes explainer, Meta's sign-in window, and an automatic setup checklist" loading="lazy" data-zoom><figcaption>entry, explain, Meta's window, automatic setup</figcaption></figure>
+      <h2 id="h-v3-connect">One step at a time, nothing else on screen</h2>
+      <ol class="v3-rail" role="tablist" aria-label="Connect WhatsApp, step by step" data-tabs>
+        <li role="presentation"><button role="tab" id="c1" aria-controls="cp1" aria-selected="true"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/></svg></i>Facebook</button></li>
+        <li role="presentation"><button role="tab" id="c2" aria-controls="cp2" aria-selected="false" tabindex="-1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></i>Your number</button></li>
+        <li role="presentation"><button role="tab" id="c3" aria-controls="cp3" aria-selected="false" tabindex="-1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg></i>Access key</button></li>
+        <li role="presentation"><button role="tab" id="c4" aria-controls="cp4" aria-selected="false" tabindex="-1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i>Meta's checks</button></li>
+        <li role="presentation"><button role="tab" id="c5" aria-controls="cp5" aria-selected="false" tabindex="-1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></i>Live</button></li>
+      </ol>
+      <figure class="wide" role="tabpanel" id="cp1" aria-labelledby="c1"><img class="shot" src="img/v3-step1.webp" alt="Step 1 of 4: set up WhatsApp on Facebook, with links to Meta Business Suite, create app, add your number and get a key" loading="lazy" data-zoom><figcaption>links straight to the right Meta page</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="cp2" aria-labelledby="c2" hidden><img class="shot" src="img/v3-step2.webp" alt="Step 2: a big country picker and phone number field, with a Phone Number ID option" loading="lazy" data-zoom><figcaption>your own number becomes the sender</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="cp3" aria-labelledby="c3" hidden><img class="shot" src="img/v3-step3.webp" alt="Step 3: one hidden field for the Meta access key, with a Show button" loading="lazy" data-zoom><figcaption>stored encrypted, never shown again</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="cp4" aria-labelledby="c4" hidden><img class="shot" src="img/v3-step4.webp" alt="Step 4: Meta's checks, each row Done or Waiting for Meta" loading="lazy" data-zoom><figcaption>Faheen keeps checking, so you don't have to</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="cp5" aria-labelledby="c5" hidden><img class="shot" src="img/v3-live.webp" alt="Connected: sent, delivered, read, failed and replies with icons and share bars, the number card and a test send" loading="lazy" data-zoom><figcaption>every number gets an icon and a bar</figcaption></figure>
+      <p class="margin-note">1:20 am, 29 Dec: "Yes, it did." The first message landed on her phone.</p>
     </div>
   </section>
 
-  <section class="entry" id="v3-manage" aria-labelledby="h-v3-manage">
-    <p class="tag" aria-hidden="true">use</p>
+  <section class="entry" id="v3-tree" aria-labelledby="h-v3-tree">
+    <p class="tag" aria-hidden="true">why</p>
     <div class="body">
-      <h2 id="h-v3-manage">Using it: test, watch, pay, recover</h2>
-      <p class="text">Once connected, the same page becomes a small dashboard: the connected number, sent, delivered, read and failed counts, and recent activity. A test message uses an approved template, so the first send can't be rejected for a bad template. When something breaks, like expired permission or a number that needs re-verifying, the page says sending is paused and offers one button to reconnect.</p>
-      <figure class="wide"><img class="shot" src="img/v3-wa-manage.webp" alt="Four screens: send a test message, the connected overview with delivery counts, the WhatsApp plan with Meta billing, and a needs-attention state with reconnect" loading="lazy" data-zoom><figcaption>test, overview, plan, recovery</figcaption></figure>
+      <h2 id="h-v3-tree">What the shop owner never touches</h2>
+      <div class="v3-split">
+        <div class="v3-col off"><h3>Meta, on its own</h3><ul><li>Developer apps</li><li>System users</li><li>Webhooks</li><li>API calls</li><li>Error codes</li></ul></div>
+        <span class="v3-arrow" aria-hidden="true">→</span>
+        <div class="v3-col on"><h3>Faheen</h3><ul><li>Four steps</li><li>Plain checks</li><li>One fix button</li><li>Live counts</li></ul></div>
+      </div>
     </div>
   </section>
 
   <section class="entry" id="v3-behind" aria-labelledby="h-v3-behind">
-    <p class="tag" aria-hidden="true">how</p>
+    <p class="tag" aria-hidden="true">plan</p>
     <div class="body">
-      <h2 id="h-v3-behind">Behind the Connect WhatsApp button</h2>
-      <p class="text">This uses Meta's Cloud API with Embedded Signup. Faheen registers once as a Meta Tech Provider. After that, every business connects through Meta's window, and a small server swaps the one-time code for a token, registers the number and listens for replies and delivery receipts. Conversations stay in the business's own Firebase where that's possible; the super admin only sees counts and health.</p>
-      <figure class="wide"><img class="shot" src="img/v3-wa-behind.webp" alt="Diagram: what Faheen sets up once, the five steps every business goes through, how messages travel once connected, and the data and cost boundaries" loading="lazy" data-zoom><figcaption>one-time setup, every business, once connected</figcaption></figure>
-      <p class="margin-note">live sends wait for Meta's approvals.</p>
+      <h2 id="h-v3-behind">The plan it started from</h2>
+      <div class="switch" role="tablist" aria-label="Version 3 plan" data-tabs>
+        <button role="tab" id="q1" aria-controls="qp1" aria-selected="true">Structure</button><button role="tab" id="q2" aria-controls="qp2" aria-selected="false" tabindex="-1">Connect</button><button role="tab" id="q3" aria-controls="qp3" aria-selected="false" tabindex="-1">Use</button><button role="tab" id="q4" aria-controls="qp4" aria-selected="false" tabindex="-1">Behind the button</button>
+      </div>
+      <figure class="wide" role="tabpanel" id="qp1" aria-labelledby="q1"><img class="shot" src="img/v3-wa-tree.webp" alt="Structure of the WhatsApp channel: overview, connect, test, plan, recovery" loading="lazy" data-zoom><figcaption>one entry, five areas</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="qp2" aria-labelledby="q2" hidden><img class="shot" src="img/v3-wa-connect.webp" alt="Four planned connect screens" loading="lazy" data-zoom><figcaption>cost first, then Meta's window</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="qp3" aria-labelledby="q3" hidden><img class="shot" src="img/v3-wa-manage.webp" alt="Four planned screens: test, overview, plan, recovery" loading="lazy" data-zoom><figcaption>test, watch, pay, recover</figcaption></figure>
+      <figure class="wide" role="tabpanel" id="qp4" aria-labelledby="q4" hidden><img class="shot" src="img/v3-wa-behind.webp" alt="Diagram of how Faheen, Meta and the business connect" loading="lazy" data-zoom><figcaption>one-time setup, every business, once connected</figcaption></figure>
     </div>
   </section>
 
   <section class="entry" id="v3-next" aria-labelledby="h-v3-next">
     <p class="tag" aria-hidden="true">next</p>
     <div class="body">
-      <h2 id="h-v3-next">Then calls and email</h2>
-      <ul class="plain">
-        <li><b>Phone calls:</b> connect a calling provider the same way, so flows can place and receive real calls from the business's number.</li>
-        <li><b>Email:</b> send campaigns from the business's own Gmail, using the Google connection from version 2.</li>
+      <h2 id="h-v3-next">Next on the same pattern</h2>
+      <ul class="v3-next">
+        <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Calls</b><span>from the business's own number</span></li>
+        <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Email</b><span>from its own Gmail</span></li>
+        <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Go live</b><span>after Meta's app review</span></li>
       </ul>
-      <p class="text">Both follow the WhatsApp pattern: explain the cost first, connect through the provider's own window, test, then a small dashboard with a clear way to recover.</p>
     </div>
   </section>
 </article>
@@ -253,8 +289,7 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
   <header class="entry">
     <p class="tag" aria-hidden="true">version 4</p>
     <div class="body">
-      <p class="crumbs">Faheen / Case study / <b>Version 4</b> · future scope</p>
-      <p class="vnote">Future scope. Not designed yet.</p>
+      <p class="crumbs">Faheen / Case study / <b>Version 4</b> · future scope, not designed yet</p>
       <h1 id="v4-title"><span class="marker">Faheen</span>, version 4: RCM integration</h1>
       <p class="lede">After WhatsApp, calls and email, Faheen connects to revenue cycle management, so clinics can send appointment reminders, payment nudges and claim updates from the same flows. This page will grow once the design work starts.</p>
     </div>
@@ -392,7 +427,7 @@ footer.end { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; color: 
   <header class="entry">
     <p class="tag" aria-hidden="true">version 1</p>
     <div class="body">
-      <p class="vnote">You're reading version 1, from November 2026. <a href="#v2">Version 2 has the latest changes</a></p>
+      <p class="crumbs">Faheen / Case study / <b>Version 1</b> · November 2026, <a href="#v2">see version 2</a></p>
       <h1 id="title"><span class="marker">Faheen</span>: one place for every customer conversation</h1>
       <p class="lede">A business can build one flow for calls, WhatsApp, SMS and email. I designed it and built it, starting on a FigJam board and three pages of a spiral notebook.</p>
       <p class="byline"><b>Mariam Parvez</b> · product design and front-end · November–December 2026 · <a href="../dashboard.html?view=interview">Try the demo</a></p>
