@@ -88,6 +88,9 @@
   .wa-num { display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4); flex-wrap: wrap; }
   .wa-num .big { font: 700 var(--t-xl)/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
   .wa-test { padding: var(--s-4); display: grid; gap: var(--s-2); border-top: 1px solid var(--border); }
+  .wa-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: var(--s-4); align-items: start; }
+  .wa-act { position: sticky; top: 80px; }
+  @media (max-width: 1100px) { .wa-cols { grid-template-columns: minmax(0, 1fr); } .wa-act { position: static; } }
   .wa-log { list-style: none; margin: 0; padding: 0; }
   .wa-log li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border); font-size: var(--t-sm); }
   .wa-log .muted { font-size: var(--t-xs); }
@@ -312,7 +315,7 @@
     <div id="waLive" hidden>
       <div class="note-box ok" id="waDone" role="status" hidden style="margin-bottom:16px"></div>
       <div class="kpis" id="waKpis"></div>
-      <div class="stack" style="display:grid;gap:var(--s-4);max-width:720px">
+      <div class="wa-cols">
         <section class="panel" id="waOn" aria-labelledby="waOnT">
           <div class="panel-head"><div><h2 id="waOnT">Your WhatsApp number</h2></div></div>
           <div class="wa-num"><div><div class="big" id="waNumber"></div><div class="muted" id="waName"></div></div><span class="badge on" id="waQuality"></span></div>
@@ -323,7 +326,12 @@
           </form>
           <div class="wz-foot"><button class="btn danger" id="waOffBtn" type="button">Disconnect</button><a class="btn primary" href="flow.html?step=1">Use in a flow</a></div>
         </section>
-        <section class="panel" aria-labelledby="waLogT"><div class="panel-head"><h2 id="waLogT">Recent activity</h2></div><ul class="wa-log" id="waLog"></ul></section>
+        <section class="panel wa-act" aria-labelledby="waLogT">
+          <div class="panel-head"><div><h2 id="waLogT">Recent activity</h2></div></div>
+          <div class="act-filters" id="waFilters"></div>
+          <ul class="act-list" id="waLog" aria-live="polite"></ul>
+          <div class="act-foot"><span id="waLogCount"></span><a class="btn sm" href="whatsapp-activity.html">View all activity</a></div>
+        </section>
       </div>
     </div>
   </div>
@@ -377,11 +385,10 @@
 <script type="module">
 if (new URLSearchParams(location.search).get("c") === "email") (await import("./assets/email.js")).mount();
 if (new URLSearchParams(location.search).get("c") === "whatsapp") {
-  const W = await import("./assets/whatsapp.js");
+  const W = await import("./assets/whatsapp.js"), A = await import("./assets/wa-activity.js");
   const $ = id => document.getElementById(id), S = window.FaheenStore;
   $("generic").hidden = true; $("wa").hidden = false; $("desc").hidden = true;
   const fmt = n => Number(n || 0).toLocaleString("en-IN");
-  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
   const say = (el, text, bad) => { $(el).textContent = text || ""; $(el).className = "wa-msg" + (bad ? " bad" : ""); };
 
   // Country code + number, digits only, length checked per country
@@ -497,10 +504,12 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
       ["Replies", c.received, '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>'],
     ].map(([l, v, d, all]) => { const p = all ? (sent ? 100 : 0) : pct(v);
       return `<div class="kpi wa-kpi"><span class="wa-ic">${ic(d)}</span><div><span class="kpi-label">${l}</span><span class="kpi-value">${fmt(v)}</span></div>${all ? "" : `<span class="wa-rate" title="Share of sent">${p}%</span>`}<span class="wa-bar" aria-hidden="true"><i style="width:${p}%"></i></span></div>`; }).join("");
-    const r = a.recent || [];
-    $("waLog").innerHTML = r.length ? r.map(x => `<li><span>${x.kind === "reply" ? "Reply from " + x.from : "Test to " + x.to}${x.reason ? " · " + x.reason : ""}<br><span class="muted">${ago(x.at)}</span></span><span class="badge ${x.status === "failed" ? "attn" : "plain"}">${x.status[0].toUpperCase() + x.status.slice(1)}</span></li>`).join("")
-      : `<li><span class="muted">No messages yet.</span></li>`;
+    recent = A.enrich(a.preview && !(a.recent || []).length ? A.sample() : a.recent || []); act();
   };
+  // Recent activity on the right: When / Status / Replies filters, newest 8, then the full page.
+  let recent = []; const flt = { when: "all", date: "", status: "all", replies: "all" };
+  const act = () => { const list = A.apply(recent, flt); A.rows($("waLog"), list.slice(0, 8), recent.length ? "Nothing matches these filters." : "No messages yet. Send a test to see it here.");
+    $("waLogCount").textContent = list.length > 8 ? `Showing 8 of ${list.length}` : `${list.length} ${list.length === 1 ? "item" : "items"}`; A.filters($("waFilters"), flt, act); };
   async function refresh() { try { paint(await W.status()); } catch (e) { fail(e); } }
   $("waOffBtn").onclick = async () => { if (confirm("Disconnect this number from Faheen?")) { $("waDone").hidden = true; paint(await W.disconnect()); go(1); } };
   go(1); await refresh();

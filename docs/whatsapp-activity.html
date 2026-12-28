@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp activity · Faheen</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/faheen.css">
+<script>try{var t=localStorage.getItem("faheen-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<style>
+  .act-page { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+  .act-side { position: sticky; top: 80px; }
+  .act-side .act-filters { border-bottom: 0; padding: var(--s-4); }
+  .act-top { display: flex; gap: var(--s-3); align-items: center; justify-content: space-between; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .act-top input { max-width: 320px; }
+  .act-table td small { color: var(--text-secondary); }
+  .act-table .who { display: flex; gap: var(--s-3); align-items: center; }
+  .act-later { margin-top: var(--s-4); }
+  .crumbs { font: 600 var(--t-ui)/1 var(--font-ui); color: var(--text-secondary); margin-bottom: var(--s-2); }
+  .crumbs a { color: inherit; }
+  @media (max-width: 900px) { .act-page { grid-template-columns: minmax(0, 1fr); } .act-side { position: static; } .act-table th:nth-child(2), .act-table td:nth-child(2) { display: none; } }
+</style>
+</head>
+<body data-page="channel">
+<main class="page">
+  <p class="crumbs"><a href="channel.html?c=whatsapp">WhatsApp</a> / All activity</p>
+  <h1 style="font-size:var(--t-2xl);margin-bottom:var(--s-4)">WhatsApp activity</h1>
+  <div class="note-box" id="actPreview" role="status" hidden style="margin-bottom:16px">Preview only. These rows are examples.</div>
+  <div class="act-page">
+    <aside class="panel act-side" aria-label="Filters"><div class="act-filters" id="actFilters"></div></aside>
+    <section class="panel" aria-labelledby="actT">
+      <div class="act-top"><h2 id="actT" style="font-size:var(--t-md);margin:0"><span id="actCount">0</span> messages</h2><label class="sr-only" for="actQ">Search by number or template</label><input id="actQ" type="search" placeholder="Search number or template"></div>
+      <div style="overflow-x:auto"><table class="table act-table"><thead><tr><th scope="col">Message</th><th scope="col">Day</th><th scope="col">Date and time</th><th scope="col">Status</th><th scope="col">Reply</th></tr></thead><tbody id="actRows"></tbody></table></div>
+    </section>
+  </div>
+  <p class="note-box act-later">Coming in version 4: activity from your flows joins this table.</p>
+</main>
+<script src="assets/shell.js"></script>
+<script type="module">
+const W = await import("./assets/whatsapp.js"), A = await import("./assets/wa-activity.js");
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LABEL = { sent: "On the way", delivered: "Delivered", read: "Read", failed: "Failed", received: "Reply" };
+const f = { when: "all", date: "", status: "all", replies: "all", q: "" };
+let items = [];
+const paint = () => {
+  const list = A.apply(items, f);
+  $("actCount").textContent = list.length;
+  $("actRows").innerHTML = list.length ? list.map(x => {
+    const st = x.kind === "reply" ? "received" : x.status;
+    const who = x.kind === "reply" ? `Reply from ${esc(x.from)}` : `${!x.template || x.template === "hello_world" ? "Hello World" : esc(x.template)} to ${esc(x.to)}`;
+    return `<tr><td><div class="who"><span class="act-ic ${st}">${document.querySelector(`#ic-${st}`)?.innerHTML || ""}</span><span><b>${who}</b>${x.reason ? `<br><small>${esc(x.reason)}</small>` : ""}</span></div></td>
+      <td>${A.fmtDay(x.at)}</td><td>${A.fmtDate(x.at)}<br><small>${A.fmtTime(x.at)}</small></td>
+      <td><span class="badge ${st === "failed" ? "attn" : st === "read" || st === "received" ? "on" : "plain"}">${LABEL[st]}</span></td>
+      <td>${x.kind === "reply" ? "—" : x.replied ? '<span class="act-tag">Replied</span>' : '<small>No reply</small>'}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="act-empty">${items.length ? "Nothing matches these filters." : "No messages yet."}</td></tr>`;
+  A.filters($("actFilters"), f, paint);
+};
+// Icons per status, reused from the row template
+const tmp = document.createElement("ul"); A.rows(tmp, ["sent", "delivered", "read", "failed"].map(s => ({ kind: "test", to: "", status: s, at: 0 })).concat([{ kind: "reply", from: "", at: 0 }]));
+[...tmp.querySelectorAll(".act-ic")].forEach(n => { const s = n.classList[1]; const d = document.createElement("template"); d.id = "ic-" + s; d.innerHTML = n.innerHTML; document.body.append(d); });
+$("actQ").oninput = () => { f.q = $("actQ").value.trim(); paint(); };
+try {
+  const a = await W.status();
+  const preview = a.preview && !(a.recent || []).length;
+  $("actPreview").hidden = !preview;
+  items = A.enrich(preview ? A.sample() : a.recent || []);
+} catch { items = []; }
+paint();
+</script>
+</body>
+</html>
