@@ -74,12 +74,13 @@ export function mount() {
       case "heading": return ed("h2");
       case "text": return ed("p");
       case "button": return `<p><span class="em-cta" style="background:${st.color}">${ed("span")}</span></p>` ;
-      case "image": return b.src ? `<img src="${esc(b.src)}" alt="">` : `<div class="em-img-empty">Hover, then paste an image link</div>`;
+      case "image": return b.src ? `<img src="${esc(b.src)}" alt="">`
+        : `<label class="em-img-empty">${ic('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>')}<b>Upload an image</b><small>JPG or PNG, or paste a link above</small><input type="file" accept="image/*" data-up="${i}" class="sr-only"></label>`;
       case "divider": return "<hr>";
       default: return '<div style="height:24px"></div>';
     }
   };
-  const extraTool = (b, i) => b.type === "image" ? `<label class="sr-only" for="src${i}">Image link</label><input id="src${i}" type="url" placeholder="Paste image link" value="${esc(b.src)}" data-src="${i}">`
+  const extraTool = (b, i) => b.type === "image" ? `<label class="em-up" title="Upload image">${ic('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>')}<span class="sr-only">Upload image</span><input type="file" accept="image/*" data-up="${i}" class="sr-only"></label><label class="sr-only" for="src${i}">Image link</label><input id="src${i}" type="url" placeholder="or paste a link" value="${esc(/^data:/.test(b.src) ? "" : b.src)}" data-src="${i}">`
     : b.type === "button" ? `<label class="sr-only" for="href${i}">Button link</label><input id="href${i}" type="url" placeholder="Button link" value="${esc(b.href)}" data-href="${i}">` : "";
   function paper() {
     [...$("emColors").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === st.color)));
@@ -94,6 +95,19 @@ export function mount() {
     if (t.dataset.edit) { st.blocks[+t.dataset.edit].text = t.textContent; save(); }
     if (t.dataset.src) { st.blocks[+t.dataset.src].src = t.value.trim(); save(); if (/^https:\/\//.test(t.value.trim())) { const box = t.closest(".em-blk"), old = box.querySelector("img, .em-img-empty"), img = Object.assign(document.createElement("img"), { src: t.value.trim(), alt: "" }); old.replaceWith(img); } }
     if (t.dataset.href) { st.blocks[+t.dataset.href].href = t.value.trim(); save(); }
+  });
+  // Uploaded images are shrunk to 1200 px wide and kept in the browser until the backend hosts them.
+  const shrink = file => new Promise((ok, no) => {
+    const img = new Image(); img.onerror = no;
+    img.onload = () => { const w = Math.min(1200, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth), c = document.createElement("canvas");
+      c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h); URL.revokeObjectURL(img.src); ok(c.toDataURL("image/jpeg", 0.82)); };
+    img.src = URL.createObjectURL(file);
+  });
+  $("emPaper").addEventListener("change", async e => {
+    const t = e.target; if (!t.dataset.up || !t.files[0]) return;
+    if (!t.files[0].type.startsWith("image/")) return;
+    try { st.blocks[+t.dataset.up].src = await shrink(t.files[0]); try { save(); } catch {} paper(); }
+    catch { alert("That file couldn't be opened as an image. Try a JPG or PNG."); }
   });
   $("emPaper").addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b) return;

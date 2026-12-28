@@ -133,7 +133,11 @@
   .em-blk h2 { margin: 0; font: 700 26px/1.25 system-ui, sans-serif; }
   .em-blk p { margin: 0; }
   .em-blk img { display: block; width: 100%; border-radius: 6px; background: #eef1f0; aspect-ratio: 2 / 1; object-fit: cover; }
-  .em-img-empty { display: grid; place-items: center; aspect-ratio: 3 / 1; border-radius: 6px; background: #eef1f0; color: #6b7270; font-size: 13px; }
+  .em-img-empty { display: grid; place-content: center; justify-items: center; gap: 4px; aspect-ratio: 3 / 1; border-radius: 6px; background: #eef1f0; border: 1.5px dashed #b9c6c0; color: #4b5250; font-size: 13px; cursor: pointer; }
+  .em-img-empty:hover { border-color: #2e7a62; background: #e6f1ec; } .em-img-empty:focus-within { outline: 2px solid #2e7a62; }
+  .em-img-empty svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .em-img-empty small { color: #6b7270; font-size: 12px; }
+  .em-up { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; color: var(--text); } .em-up:hover { background: var(--bg-sunken); } .em-up:focus-within { outline: 2px solid var(--focus-ring); }
   .em-blk .em-cta { display: inline-block; padding: 10px 20px; border-radius: 6px; color: #fff; font-weight: 600; text-decoration: none; }
   .em-blk hr { border: 0; border-top: 1px solid #e4e7e6; margin: 8px 0; }
   .em-blk-tools { position: absolute; top: -14px; right: 0; display: none; gap: 2px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; z-index: 2; }
