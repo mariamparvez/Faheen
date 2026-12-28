@@ -1,0 +1,165 @@
+// Email channel, front end only: pick the sender, build a newsletter, build a signature, send to up to 20 people.
+// Everything is kept in the browser (FaheenStore "email"). Real sending through Gmail comes with the backend.
+const S = () => window.FaheenStore;
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const EMAIL_RE = /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i;
+const MAX_TO = 20;
+const COLORS = ["#2e7a62", "#1f6feb", "#7c3aed", "#d9534f", "#e08a00", "#1f2328"];
+
+const BLOCKS = {
+  heading: ["Heading", '<path d="M6 4v16M18 4v16M6 12h12"/>', () => ({ type: "heading", text: "Big news from us" })],
+  text: ["Text", '<path d="M4 6h16M4 12h16M4 18h10"/>', () => ({ type: "text", text: "Write a short note here. One idea per block reads best." })],
+  image: ["Image", '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-8 7"/>', () => ({ type: "image", src: "" })],
+  button: ["Button", '<rect x="3" y="8" width="18" height="8" rx="4"/>', () => ({ type: "button", text: "Shop now", href: "https://" })],
+  divider: ["Divider", '<path d="M3 12h18"/>', () => ({ type: "divider" })],
+  spacer: ["Space", '<path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/>', () => ({ type: "spacer" })],
+};
+const SAMPLE = () => ({
+  subject: "New drop: winter caps are here",
+  color: COLORS[0],
+  blocks: [
+    { type: "heading", text: "Winter caps just dropped" },
+    { type: "text", text: "Six new colours, same comfy fit. Free delivery in Chennai and Bangalore this week." },
+    { type: "button", text: "See the collection", href: "https://" },
+    { type: "divider" },
+    { type: "text", text: "Reply to this email if you want a size check before you order." },
+  ],
+});
+const EMPTY = () => ({ host: null, name: "", addr: "", ...SAMPLE(), sig: { style: "photo", name: "", role: "", co: "", phone: "", web: "", photo: "" }, to: "" });
+
+let mem = null;
+const load = () => mem || (mem = { ...EMPTY(), ...(S().get("email", null) || {}) });
+const save = () => S().set("email", mem);
+
+const STEPS = [
+  ["Who is it from?", "Emails go out from your own inbox.", "Continue"],
+  ["Build your newsletter", "Click any text to edit it. Hover a block to move or remove it.", "Continue"],
+  ["Your signature", "Added to the end of every email.", "Continue"],
+  ["Send it", "Each person gets their own copy from your address.", "Send"],
+];
+
+export function mount() {
+  const st = load();
+  $("generic").hidden = true; $("em").hidden = false; $("desc").hidden = true;
+  let step = 1;
+
+  // Step 1: sender
+  const hostBtns = [...document.querySelectorAll(".em-host")];
+  const paintHost = () => {
+    hostBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.host === st.host)));
+    $("emFrom").hidden = !st.host; $("emHostOk").hidden = !st.host;
+    $("emName").value = st.name; $("emAddr").value = st.addr;
+  };
+  hostBtns.forEach(b => b.onclick = () => { st.host = b.dataset.host; save(); paintHost(); ok(); $("emName").focus(); });
+  $("emName").oninput = () => { st.name = $("emName").value; save(); ok(); };
+  $("emAddr").oninput = () => { st.addr = $("emAddr").value.trim(); save(); ok(); };
+
+  // Step 2: newsletter builder
+  $("emAdd").innerHTML = Object.entries(BLOCKS).map(([k, [l, d]]) => `<button type="button" data-add="${k}">${ic(d)}${l}</button>`).join("");
+  $("emAdd").onclick = e => { const b = e.target.closest("[data-add]"); if (!b) return; st.blocks.push(BLOCKS[b.dataset.add][2]()); save(); paper(); };
+  $("emColors").innerHTML = COLORS.map(c => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join("");
+  $("emColors").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; st.color = b.dataset.c; save(); paper(); sig(); };
+  $("emReset").onclick = () => { Object.assign(st, SAMPLE()); save(); $("emSubj").value = st.subject; paper(); };
+  $("emSubj").value = st.subject; $("emSubj").oninput = () => { st.subject = $("emSubj").value; save(); ok(); };
+
+  const tools = (i, extra = "") => `<div class="em-blk-tools">${extra}
+    <button type="button" data-act="up" data-i="${i}" aria-label="Move up">${ic('<path d="m6 15 6-6 6 6"/>')}</button>
+    <button type="button" data-act="down" data-i="${i}" aria-label="Move down">${ic('<path d="m6 9 6 6 6-6"/>')}</button>
+    <button type="button" data-act="del" data-i="${i}" aria-label="Remove block">${ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')}</button></div>`;
+  const blockHtml = (b, i) => {
+    const ed = (tag, attrs = "") => `<${tag} contenteditable="true" spellcheck="true" data-edit="${i}" ${attrs}>${esc(b.text)}</${tag}>`;
+    switch (b.type) {
+      case "heading": return ed("h2");
+      case "text": return ed("p");
+      case "button": return `<p><span class="em-cta" style="background:${st.color}">${ed("span")}</span></p>` ;
+      case "image": return b.src ? `<img src="${esc(b.src)}" alt="">` : `<div class="em-img-empty">Hover, then paste an image link</div>`;
+      case "divider": return "<hr>";
+      default: return '<div style="height:24px"></div>';
+    }
+  };
+  const extraTool = (b, i) => b.type === "image" ? `<label class="sr-only" for="src${i}">Image link</label><input id="src${i}" type="url" placeholder="Paste image link" value="${esc(b.src)}" data-src="${i}">`
+    : b.type === "button" ? `<label class="sr-only" for="href${i}">Button link</label><input id="href${i}" type="url" placeholder="Button link" value="${esc(b.href)}" data-href="${i}">` : "";
+  function paper() {
+    [...$("emColors").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === st.color)));
+    $("emPaper").innerHTML = st.blocks.length
+      ? st.blocks.map((b, i) => `<div class="em-blk">${tools(i, extraTool(b, i))}${blockHtml(b, i)}</div>`).join("") + `<div id="emPaperSig"></div>`
+      : `<p class="em-empty">Add a block from the left to start.</p>`;
+    if (st.blocks.length) $("emPaperSig").innerHTML = `<div style="margin-top:20px">${sigHtml()}</div>`;
+    ok();
+  }
+  $("emPaper").addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.edit) { st.blocks[+t.dataset.edit].text = t.textContent; save(); }
+    if (t.dataset.src) { st.blocks[+t.dataset.src].src = t.value.trim(); save(); if (/^https:\/\//.test(t.value.trim())) { const box = t.closest(".em-blk"), old = box.querySelector("img, .em-img-empty"), img = Object.assign(document.createElement("img"), { src: t.value.trim(), alt: "" }); old.replaceWith(img); } }
+    if (t.dataset.href) { st.blocks[+t.dataset.href].href = t.value.trim(); save(); }
+  });
+  $("emPaper").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const i = +b.dataset.i, a = st.blocks;
+    if (b.dataset.act === "del") a.splice(i, 1);
+    if (b.dataset.act === "up" && i > 0) [a[i - 1], a[i]] = [a[i], a[i - 1]];
+    if (b.dataset.act === "down" && i < a.length - 1) [a[i + 1], a[i]] = [a[i], a[i + 1]];
+    save(); paper();
+  });
+
+  // Step 3: signature
+  const SIG = { sgName: "name", sgRole: "role", sgCo: "co", sgPhone: "phone", sgWeb: "web", sgPhoto: "photo" };
+  Object.entries(SIG).forEach(([id, k]) => { $(id).value = st.sig[k]; $(id).oninput = () => { st.sig[k] = $(id).value.trim(); save(); sig(); }; });
+  $("sgStyles").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; st.sig.style = b.dataset.s; save(); sig(); };
+  function sigHtml() {
+    const g = st.sig, name = g.name || st.name || "Your name";
+    const init = name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+    const photo = /^https:\/\//.test(g.photo) ? `background-image:url('${esc(g.photo)}');` : `background-color:${st.color};`;
+    const web = g.web ? `<a href="${esc(g.web)}">${esc(g.web.replace(/^https?:\/\//, ""))}</a>` : "";
+    return `<div class="em-sig ${g.style}" style="--sig:${st.color}"><span class="ph" style="${photo}">${/^https:\/\//.test(g.photo) ? "" : esc(init)}</span>
+      <span><b>${esc(name)}</b><small>${esc([g.role, g.co].filter(Boolean).join(", ") || "Role, company")}</small><small>${[esc(g.phone), web].filter(Boolean).join(" · ")}</small></span></div>`;
+  }
+  function sig() {
+    [...$("sgStyles").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === st.sig.style)));
+    $("sgOut").innerHTML = sigHtml();
+    if ($("emPaperSig")) $("emPaperSig").innerHTML = `<div style="margin-top:20px">${sigHtml()}</div>`;
+  }
+
+  // Step 4: send
+  const people = () => [...new Set(st.to.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean))];
+  $("emTo").value = st.to;
+  $("emTo").oninput = () => { st.to = $("emTo").value; save(); recips(); };
+  function recips() {
+    const all = people(), good = all.filter(x => EMAIL_RE.test(x));
+    $("emChips").innerHTML = all.slice(0, 40).map(x => `<span class="${EMAIL_RE.test(x) ? "" : "bad"}">${esc(x)}</span>`).join("");
+    $("emSum").innerHTML = [["From", st.name ? `${st.name}` : "Not set"], ["Subject", st.subject || "Not set"], ["People", `${good.length} of ${MAX_TO}`]]
+      .map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("");
+    const bad = all.length - good.length;
+    $("emMsg").textContent = good.length > MAX_TO ? `That's ${good.length}. Send to ${MAX_TO} at a time.` : bad ? `${bad} address${bad > 1 ? "es don't" : " doesn't"} look right. Check the crossed-out ones.` : "";
+    $("emMsg").className = "wa-msg" + (bad || good.length > MAX_TO ? " bad" : "");
+    ok();
+  }
+
+  // Steps
+  const valid = n => n === 1 ? !!st.host && st.name.trim().length > 0 && EMAIL_RE.test(st.addr)
+    : n === 2 ? st.subject.trim().length > 0 && st.blocks.length > 0
+    : n === 3 ? true
+    : (() => { const g = people().filter(x => EMAIL_RE.test(x)); return g.length > 0 && g.length <= MAX_TO && g.length === people().length; })();
+  function ok() { $("emNext").disabled = !valid(step); }
+  const go = n => {
+    step = n; const [t, l, b] = STEPS[n - 1];
+    $("emStep").textContent = `Step ${n} of 4`; $("emTitle").textContent = t; $("emLead").textContent = l; $("emNext").textContent = b;
+    [1, 2, 3, 4].forEach(i => $("em" + i).hidden = i !== n);
+    [...$("emRail").children].forEach((el, i) => { el.classList.toggle("done", i + 1 < n); const btn = el.querySelector("button"); i + 1 === n ? btn.setAttribute("aria-current", "step") : btn.removeAttribute("aria-current"); });
+    $("emBack").hidden = n === 1; $("emFlow").hidden = n !== 4;
+    if (n === 4) { $("emNext").textContent = `Send to ${people().filter(x => EMAIL_RE.test(x)).length || "…"}`; recips(); }
+    ok();
+  };
+  [...$("emRail").children].forEach((el, i) => el.querySelector("button").onclick = () => go(i + 1));
+  $("emBack").onclick = () => go(step - 1);
+  $("emNext").onclick = () => {
+    if (step < 4) return go(step + 1);
+    $("emMsg").className = "wa-msg";
+    $("emMsg").textContent = "Preview only: nothing was sent. Sending through Gmail turns on with the backend.";
+  };
+  $("emTo").addEventListener("input", () => { if (step === 4) $("emNext").textContent = `Send to ${people().filter(x => EMAIL_RE.test(x)).length || "…"}`; });
+
+  paintHost(); paper(); sig(); go(1);
+}

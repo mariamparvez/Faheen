@@ -96,6 +96,69 @@
   @media (max-width: 860px) { .wa .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wa-rate { display: none; } .wz-card { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .wz-rail { padding: var(--s-3); } .rail { gap: var(--s-2); } .rail b { display: none; } .rail .dot { width: 32px; height: 32px; }
     .wz-main { padding: var(--s-2); } .wz-title { font-size: var(--t-2xl); } .phone.big { grid-template-columns: 120px minmax(0, 1fr); } }
+  /* Email: sender, newsletter, signature, send. Same step row as WhatsApp. */
+  .em .wz-title { font-size: var(--t-2xl); }
+  .em .wz-lead { font-size: var(--t-md); }
+  .em-hosts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); max-width: 760px; }
+  .em-host { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-4); border: 1.5px solid var(--border); border-radius: var(--r-md); background: var(--bg-surface); text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+  .em-host:hover:not(:disabled) { border-color: var(--accent); }
+  .em-host[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+  .em-host:disabled { cursor: default; opacity: .6; }
+  .em-host b { display: block; font: 600 var(--t-md)/1.3 var(--font-ui); } .em-host small { color: var(--text-secondary); font-size: var(--t-xs); }
+  .em-logo { width: 40px; height: 40px; flex: none; border-radius: var(--r-md); display: grid; place-items: center; background: var(--bg-sunken); }
+  .em-logo svg { width: 22px; height: 22px; }
+  .em-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); max-width: 760px; margin-top: var(--s-4); }
+  .em-form label, .em-field label { display: grid; gap: 6px; font: 600 var(--t-ui)/1.2 var(--font-ui); color: var(--text-secondary); }
+  .em-form .full { grid-column: 1 / -1; }
+  .em-ok { display: inline-flex; align-items: center; gap: 8px; font: 600 var(--t-sm)/1 var(--font-ui); color: var(--accent-text); }
+  .em-build { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+  .em-tools { display: grid; gap: var(--s-3); position: sticky; top: 80px; }
+  .em-tools h3 { margin: 0; font: 600 var(--t-ui)/1 var(--font-ui); color: var(--text-secondary); }
+  .em-add { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  .em-add button { display: grid; justify-items: center; gap: 4px; padding: var(--s-3) var(--s-2); border: 1px dashed var(--border-strong); border-radius: var(--r-md); background: var(--bg-surface); font: 600 var(--t-ui)/1.2 var(--font-ui); color: var(--text); cursor: pointer; }
+  .em-add button:hover { border-color: var(--accent); background: var(--accent-wash); }
+  .em-add svg, .em-blk-tools svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .em-swatches { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+  .em-swatches button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bg-surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
+  .em-swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--text); }
+  .em-stage { background: var(--bg-sunken); border-radius: var(--r-md); padding: var(--s-4); min-width: 0; }
+  .em-subject { max-width: 600px; margin: 0 auto var(--s-3); }
+  .em-paper { max-width: 600px; margin: 0 auto; background: #fff; color: #1f2328; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.12); padding: 24px; font: 15px/1.6 system-ui, sans-serif; }
+  .em-blk { position: relative; border-radius: 6px; outline: 1px dashed transparent; outline-offset: 4px; margin-bottom: 12px; }
+  .em-blk:hover, .em-blk:focus-within { outline-color: #b9c6c0; }
+  .em-blk [contenteditable] { outline: none; }
+  .em-blk h2 { margin: 0; font: 700 26px/1.25 system-ui, sans-serif; }
+  .em-blk p { margin: 0; }
+  .em-blk img { display: block; width: 100%; border-radius: 6px; background: #eef1f0; aspect-ratio: 2 / 1; object-fit: cover; }
+  .em-img-empty { display: grid; place-items: center; aspect-ratio: 3 / 1; border-radius: 6px; background: #eef1f0; color: #6b7270; font-size: 13px; }
+  .em-blk .em-cta { display: inline-block; padding: 10px 20px; border-radius: 6px; color: #fff; font-weight: 600; text-decoration: none; }
+  .em-blk hr { border: 0; border-top: 1px solid #e4e7e6; margin: 8px 0; }
+  .em-blk-tools { position: absolute; top: -14px; right: 0; display: none; gap: 2px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; z-index: 2; }
+  .em-blk:hover .em-blk-tools, .em-blk:focus-within .em-blk-tools { display: flex; }
+  .em-blk-tools button { width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--text); cursor: pointer; display: grid; place-items: center; }
+  .em-blk-tools button:hover { background: var(--bg-sunken); }
+  .em-blk-tools input { width: 180px; height: 28px; font-size: var(--t-xs); }
+  .em-empty { text-align: center; color: #6b7270; padding: 32px 0; }
+  .em-sig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+  .em-styles { display: flex; gap: var(--s-2); margin-bottom: var(--s-3); }
+  .em-styles button { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-surface); font: 600 var(--t-ui)/1 var(--font-ui); color: var(--text-secondary); cursor: pointer; }
+  .em-styles button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-text); background: var(--accent-wash); }
+  .em-sig { display: flex; gap: 14px; align-items: center; font: 14px/1.5 system-ui, sans-serif; color: #1f2328; }
+  .em-sig .ph { width: 56px; height: 56px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; background-size: cover; background-position: center; }
+  .em-sig b { display: block; font-size: 15px; } .em-sig small { display: block; color: #6b7270; }
+  .em-sig a { color: inherit; }
+  .em-sig.bar { border-left: 3px solid var(--sig, #2e7a62); padding-left: 12px; }
+  .em-sig.plain .ph { display: none; }
+  .em-to { display: grid; gap: var(--s-2); max-width: 760px; }
+  .em-to textarea { min-height: 96px; font-family: ui-monospace, monospace; font-size: var(--t-sm); }
+  .em-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .em-chips span { font: 500 var(--t-xs)/1 var(--font-ui); padding: 6px 10px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-text); }
+  .em-chips span.bad { background: var(--danger-wash); color: var(--danger-text); text-decoration: line-through; }
+  .em-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); max-width: 760px; margin-top: var(--s-4); }
+  .em-sum div { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); background: var(--bg-surface); min-width: 0; }
+  .em-sum small { display: block; color: var(--text-secondary); font: 600 var(--t-ui)/1.4 var(--font-ui); }
+  .em-sum b { display: block; font: 600 var(--t-md)/1.4 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 860px) { .em-hosts, .em-sum { grid-template-columns: minmax(0, 1fr); } .em-form, .em-sig-grid, .em-build { grid-template-columns: minmax(0, 1fr); } .em-tools { position: static; } .em-add { grid-template-columns: repeat(3, 1fr); } .em-paper { padding: 16px; } }
 </style>
 </head>
 <body data-page="channel">
@@ -115,6 +178,82 @@
         <ul class="nums" id="nums"></ul>
       </section>
     </div>
+  </div>
+  <div class="em" id="em" hidden>
+    <div class="note-box" role="status" style="margin-bottom:16px">Preview only. Sending turns on once Gmail is connected for real.</div>
+    <section class="wz-card" aria-labelledby="emTitle">
+      <aside class="wz-rail" aria-label="Steps">
+        <ol class="rail" id="emRail">
+          <li><button type="button" class="rail-btn"><span class="dot"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/></svg></span><b>Sender</b></button></li>
+          <li><button type="button" class="rail-btn"><span class="dot"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><b>Newsletter</b></button></li>
+          <li><button type="button" class="rail-btn"><span class="dot"><svg viewBox="0 0 24 24"><path d="M3 17c3 0 4-6 7-6s2 6 5 6 4-3 6-3"/><path d="M3 21h18"/></svg></span><b>Signature</b></button></li>
+          <li><button type="button" class="rail-btn"><span class="dot"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><b>Send</b></button></li>
+        </ol>
+      </aside>
+      <div class="wz-main">
+        <p class="wz-step" id="emStep">Step 1 of 4</p>
+        <h2 class="wz-title" id="emTitle">Who is it from?</h2>
+        <p class="wz-lead" id="emLead">Emails go out from your own inbox.</p>
+
+        <div class="wz-pane" id="em1">
+          <div class="em-hosts" role="group" aria-label="Email provider">
+            <button type="button" class="em-host" data-host="gmail" aria-pressed="false"><span class="em-logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M6 40h7V22L4 15v22a3 3 0 0 0 2 3z"/><path fill="#34A853" d="M35 40h7a3 3 0 0 0 2-3V15l-9 7z"/><path fill="#FBBC05" d="M35 10v12l9-7v-3c0-3-3.5-5-6-3z"/><path fill="#EA4335" d="M13 22V10l11 8 11-8v12l-11 8z"/><path fill="#C5221F" d="M4 12v3l9 7V10l-3-2c-2.5-2-6 0-6 4z"/></svg></span><span><b>Gmail</b><small>Your Google account</small></span></button>
+            <button type="button" class="em-host" data-host="outlook" disabled><span class="em-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="12" height="14" rx="2" fill="#0F6CBD"/><circle cx="8" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M14 8h7v9h-7" fill="none" stroke="#0F6CBD" stroke-width="1.6"/></svg></span><span><b>Outlook</b><small>Coming soon</small></span></button>
+            <button type="button" class="em-host" data-host="domain" disabled><span class="em-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span><b>Your domain</b><small>Coming soon</small></span></button>
+          </div>
+          <div class="em-form" id="emFrom" hidden>
+            <label>From name<input id="emName" type="text" autocomplete="name" placeholder="Mariam from Desniosense"></label>
+            <label>Gmail address<input id="emAddr" type="email" autocomplete="email" placeholder="you@gmail.com"></label>
+            <p class="em-ok full" id="emHostOk" hidden><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 12 5 5 9-9"/></svg>Gmail picked. Faheen sends one email per person, about 500 a day.</p>
+          </div>
+        </div>
+
+        <div class="wz-pane" id="em2" hidden>
+          <div class="em-build">
+            <div class="em-tools">
+              <h3>Add a block</h3>
+              <div class="em-add" id="emAdd"></div>
+              <h3>Brand colour</h3>
+              <div class="em-swatches" id="emColors" role="group" aria-label="Brand colour"></div>
+              <button type="button" class="linkbtn" id="emReset">Start from the sample</button>
+            </div>
+            <div class="em-stage">
+              <div class="em-subject"><label class="sr-only" for="emSubj">Subject</label><input id="emSubj" type="text" placeholder="Subject line"></div>
+              <div class="em-paper" id="emPaper"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wz-pane" id="em3" hidden>
+          <div class="em-sig-grid">
+            <div class="em-form" style="margin-top:0">
+              <label>Name<input id="sgName" type="text" placeholder="Mariam Parvez"></label>
+              <label>Role<input id="sgRole" type="text" placeholder="Founder"></label>
+              <label>Company<input id="sgCo" type="text" placeholder="Desniosense"></label>
+              <label>Phone<input id="sgPhone" type="tel" placeholder="+91 73584 00469"></label>
+              <label class="full">Website<input id="sgWeb" type="url" placeholder="https://desniosense.com"></label>
+              <label class="full">Photo link (optional)<input id="sgPhoto" type="url" placeholder="https://…/me.jpg"></label>
+            </div>
+            <div class="em-stage">
+              <div class="em-styles" role="group" aria-label="Signature style" id="sgStyles"><button type="button" data-s="photo" aria-pressed="true">With photo</button><button type="button" data-s="bar" aria-pressed="false">Colour bar</button><button type="button" data-s="plain" aria-pressed="false">Plain</button></div>
+              <div class="em-paper"><p style="margin:0 0 16px;color:#6b7270">Thanks,</p><div id="sgOut"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wz-pane" id="em4" hidden>
+          <div class="em-to">
+            <label for="emTo" style="font:600 var(--t-ui)/1.2 var(--font-ui);color:var(--text-secondary)">To · up to 20 people, one per line or comma</label>
+            <textarea id="emTo" placeholder="priya@example.com&#10;arun@example.com"></textarea>
+            <div class="em-chips" id="emChips"></div>
+          </div>
+          <div class="em-sum" id="emSum"></div>
+          <p class="wa-msg" id="emMsg" role="status"></p>
+        </div>
+
+        <div class="wz-actions"><button class="btn quiet" type="button" id="emBack" hidden>← Back</button><button class="btn primary" type="button" id="emNext">Continue</button><a class="btn" id="emFlow" href="flow.html?step=1" hidden>Use in a flow</a></div>
+      </div>
+    </section>
   </div>
   <div class="wa" id="wa" hidden>
     <div class="note-box" id="waTest" role="status" hidden style="margin-bottom:16px">Preview only. Nothing is really connected or sent.</div>
@@ -232,6 +371,7 @@
 })();
 </script>
 <script type="module">
+if (new URLSearchParams(location.search).get("c") === "email") (await import("./assets/email.js")).mount();
 if (new URLSearchParams(location.search).get("c") === "whatsapp") {
   const W = await import("./assets/whatsapp.js");
   const $ = id => document.getElementById(id), S = window.FaheenStore;
