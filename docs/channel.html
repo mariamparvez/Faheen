@@ -36,13 +36,16 @@
   .wz-card { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4); background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-lg); min-height: 520px; }
   .wz-rail { border-radius: var(--r-md); background: linear-gradient(180deg, var(--accent-wash), var(--bg-sunken)); padding: var(--s-6) var(--s-5); }
   .rail { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-6); position: relative; }
-  .rail li { display: flex; align-items: center; gap: var(--s-3); position: relative; color: var(--text-secondary); }
+  .rail li { position: relative; color: var(--text-secondary); }
+  .rail-btn { display: flex; align-items: center; gap: var(--s-3); width: 100%; border: 0; background: none; padding: 0; color: inherit; cursor: pointer; text-align: left; border-radius: var(--r-md); }
+  .rail-btn:hover b { color: var(--accent-text); }
+  .rail-btn:disabled { cursor: default; } .rail-btn:disabled:hover b { color: inherit; }
   .rail li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 40px; height: calc(var(--s-6) - 8px); border-left: 2px dashed var(--border-strong); }
   .rail li.done:not(:last-child)::after { border-left: 2px solid var(--accent); }
   .rail b { font: 600 var(--t-md)/1.2 var(--font-ui); }
   .rail .dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-surface); border: 1.5px solid var(--border); flex: none; }
   .rail .dot svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .rail li[aria-current="step"] { color: var(--text); } .rail li[aria-current="step"] .dot { border-color: var(--accent); color: var(--accent-text); }
+  .rail li:has([aria-current="step"]) { color: var(--text); } .rail [aria-current="step"] .dot { border-color: var(--accent); color: var(--accent-text); }
   .rail li.done { color: var(--text); } .rail li.done .dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .wz-main { padding: var(--s-6) var(--s-6) var(--s-5); display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
   .wz-step { margin: 0; font: 600 var(--t-ui)/1 var(--font-ui); color: var(--accent-text); }
@@ -70,6 +73,8 @@
   .wz-actions { margin-top: auto; padding-top: var(--s-6); display: flex; gap: var(--s-2); }
   .wa-msg { font-size: var(--t-sm); min-height: 1.4em; margin: var(--s-2) 0 0; color: var(--text-secondary); }
   .wa-msg.bad { color: var(--danger-text); }
+  #idToggle { margin-top: var(--s-3); }
+  .linkbtn { border: 0; background: none; padding: 0; font: 600 var(--t-ui)/1.4 var(--font-ui); color: var(--accent-text); text-decoration: underline; cursor: pointer; }
   .wa .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .wa-num { display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4); flex-wrap: wrap; }
   .wa-num .big { font: 700 var(--t-xl)/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
@@ -108,10 +113,10 @@
     <section class="wz-card" id="waSetup" aria-labelledby="wzTitle">
       <aside class="wz-rail" aria-label="Steps">
         <ol class="rail" id="rail">
-          <li><span class="dot"><svg viewBox="0 0 24 24"><path d="M14 9h3V5h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V9z"/></svg></span><b>Facebook</b></li>
-          <li><span class="dot"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><b>Your number</b></li>
-          <li><span class="dot"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></span><b>Access token</b></li>
-          <li><span class="dot"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Meta's approval</b></li>
+          <li><button type="button" class="rail-btn"><span class="dot"><svg viewBox="0 0 24 24"><path d="M14 9h3V5h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V9z"/></svg></span><b>Facebook</b></button></li>
+          <li><button type="button" class="rail-btn"><span class="dot"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><b>Your number</b></button></li>
+          <li><button type="button" class="rail-btn"><span class="dot"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></span><b>Access token</b></button></li>
+          <li><button type="button" class="rail-btn"><span class="dot"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Meta's approval</b></button></li>
         </ol>
       </aside>
       <div class="wz-main">
@@ -130,8 +135,11 @@
 
         <div class="wz-pane" id="wz2" hidden>
           <label class="sr-only" for="mTo">WhatsApp number</label>
-          <div class="phone big"><select id="mCc" aria-label="Country code"></select><input id="mTo" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="mMsg"></div>
-          <p class="wa-msg" id="mMsg" role="status"></p>
+          <div id="byNum"><div class="phone big"><select id="mCc" aria-label="Country code"></select><input id="mTo" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="mMsg"></div>
+          <p class="wa-msg" id="mMsg" role="status"></p></div>
+          <div id="byId" hidden><label class="sr-only" for="mId">Phone Number ID</label><div class="tok big" style="grid-template-columns:minmax(0,1fr)"><input id="mId" type="text" inputmode="numeric" autocomplete="off" placeholder="Phone Number ID" aria-describedby="idMsg"></div>
+          <p class="wa-msg" id="idMsg" role="status">From WhatsApp › API Setup in Meta.</p></div>
+          <button type="button" class="linkbtn" id="idToggle">Use Phone Number ID instead</button>
         </div>
 
         <div class="wz-pane" id="wz3" hidden>
@@ -142,9 +150,9 @@
 
         <div class="wz-pane" id="wz4" hidden>
           <ul class="recs" id="waChecks"></ul>
+          <div class="note-box" id="waAttn" role="alert" hidden style="margin-top:var(--s-3);max-width:560px"></div>
         </div>
 
-        <div class="note-box" id="waAttn" role="alert" hidden></div>
         <div class="wz-actions"><button class="btn quiet" type="button" id="wzBack" hidden>← Back</button><button class="btn primary" type="button" id="wzNext">I've done this</button></div>
       </div>
     </section>
@@ -249,17 +257,23 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
     ["Waiting for Meta", "Usually minutes. Faheen keeps checking.", "Check now"],
   ];
   let step = 1;
-  const master = phone("mCc", "mTo", "mMsg", ok => { if (step === 2) $("wzNext").disabled = !ok; });
+  const master = phone("mCc", "mTo", "mMsg", ok => { if (step === 2 && !useId) $("wzNext").disabled = !ok; });
+  let useId = false;
+  const idVal = () => $("mId").value.replace(/\D/g, "");
+  const numOk = () => useId ? idVal().length >= 5 : !!master.read(false);
+  $("mId").oninput = () => { const d = idVal(); if ($("mId").value !== d) $("mId").value = d; $("wzNext").disabled = !numOk(); };
+  $("idToggle").onclick = () => { useId = !useId; $("byId").hidden = !useId; $("byNum").hidden = useId;
+    $("idToggle").textContent = useId ? "Use phone number instead" : "Use Phone Number ID instead"; $("wzNext").disabled = !numOk(); (useId ? $("mId") : $("mTo")).focus(); };
   const tokOk = () => W.TOKEN_RE.test($("waTok").value.trim());
   const go = n => {
     step = n; const [t, l, b] = STEPS[n - 1];
     $("wzStep").textContent = `Step ${n} of 4`; $("wzTitle").textContent = t; $("wzLead").textContent = l; $("wzNext").textContent = b;
     [1, 2, 3, 4].forEach(i => $("wz" + i).hidden = i !== n);
-    [...$("rail").children].forEach((el, i) => { el.classList.toggle("done", i + 1 < n); i + 1 === n ? el.setAttribute("aria-current", "step") : el.removeAttribute("aria-current"); });
+    [...$("rail").children].forEach((el, i) => { el.classList.toggle("done", i + 1 < n); const b = el.querySelector("button"); i + 1 === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); b.disabled = i === 3 && !waiting; });
     $("wzBack").hidden = n === 1; $("wzBack").textContent = n === 4 ? "← Change number or token" : "← Back";
-    $("wzNext").disabled = n === 2 ? !master.read(false) : n === 3 ? !tokOk() : false;
+    $("wzNext").disabled = n === 2 ? !numOk() : n === 3 ? !tokOk() : false;
     $("waAttn").hidden = true;
-    if (n === 2) $("mTo").focus(); if (n === 3) $("waTok").focus();
+    if (n === 2) (useId ? $("mId") : $("mTo")).focus(); if (n === 3) $("waTok").focus();
   };
   $("waTok").oninput = () => {
     const v = $("waTok").value, clean = v.replace(/\s+/g, "");
@@ -267,6 +281,9 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
     const ok = tokOk(); $("wzNext").disabled = !ok;
     say("tokMsg", !clean || ok ? "" : clean.startsWith("EAA") ? "This looks cut short. Copy the whole token." : "A Meta token starts with EAA.", !ok && clean);
   };
+  // Rail steps are clickable. Step 4 opens only once Faheen is waiting on Meta.
+  let waiting = false;
+  [...$("rail").children].forEach((el, i) => el.querySelector("button").onclick = () => { if (i < 3 || waiting) go(i + 1); });
   $("tokShow").onclick = () => { const show = $("waTok").type === "password"; $("waTok").type = show ? "text" : "password"; $("tokShow").textContent = show ? "Hide" : "Show"; $("tokShow").setAttribute("aria-pressed", show); };
   const fail = e => { $("waAttn").hidden = false; $("waAttn").textContent = e.message; };
   $("wzBack").onclick = async () => { if (step === 4) { clearInterval(poll); paint(await W.disconnect()); return go(2); } go(step - 1); };
@@ -274,8 +291,14 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
     if (step < 3) return go(step + 1);
     if (step === 4) return refresh();
     const b = $("wzNext"); b.disabled = true; b.textContent = "Checking with Meta…"; $("waAttn").hidden = true;
-    try { const a = await W.connectToken($("waTok").value, master.read(true)); $("waTok").value = ""; S.track?.("whatsapp_connected"); paint(a); }
-    catch (e) { fail(e); b.disabled = false; b.textContent = STEPS[2][2]; }
+    try { const a = await W.connectToken($("waTok").value, useId ? "" : master.read(true), useId ? idVal() : ""); $("waTok").value = ""; S.track?.("whatsapp_connected"); paint(a); }
+    catch (e) {
+      b.disabled = false; b.textContent = STEPS[2][2];
+      const aboutNumber = /WhatsApp account this token|WhatsApp number|country code|Phone Number ID/i.test(e.message);
+      say("tokMsg", e.message, true);
+      if (aboutNumber) { const l = document.createElement("button"); l.type = "button"; l.className = "linkbtn"; l.textContent = useId ? "Change Phone Number ID" : "Change number";
+        l.onclick = () => { go(2); say(useId ? "idMsg" : "mMsg", e.message, true); }; $("tokMsg").append(" ", l); }
+    }
   };
 
   // Step 4: Meta's checks, shown like records with a status
@@ -296,12 +319,13 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
   let poll = null, was = null;
   const paint = a => {
     const st = a.state, on = st === "connected", wait = st === "waiting" || (st === "needs-attention" && a.checks);
+    waiting = !!wait;
     $("status").textContent = on ? "Connected" : wait ? "Waiting for Meta" : st === "needs-attention" ? "Needs attention" : "Not connected";
     $("status").className = "badge " + (on ? "on" : st === "not-connected" ? "plain" : "attn");
     $("waTest").hidden = !a.preview;
     $("waSetup").hidden = on; $("waLive").hidden = !on;
     clearInterval(poll);
-    if (wait) { if (step !== 4) go(4); $("wzTitle").textContent = a.number || STEPS[3][0]; recs(a); if (a.problem) fail(new Error(a.problem)); poll = setInterval(refresh, a.preview ? 1000 : 30000); }
+    if (wait) { if (step === 4 || was !== st) go(4); $("wzTitle").textContent = a.number || STEPS[3][0]; recs(a); if (a.problem) fail(new Error(a.problem)); poll = setInterval(refresh, a.preview ? 1000 : 30000); }
     else if (!on && step === 4) go(2);
     if (on && was === "waiting") { $("waDone").hidden = false; $("waDone").textContent = `WhatsApp is on for ${a.number}.`; }
     was = st;

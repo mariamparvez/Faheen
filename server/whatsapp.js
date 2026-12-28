@@ -106,10 +106,10 @@ export async function route(req, env, path, auth, fetcher) {
   const user = await auth();
 
   if (path === "/v1/whatsapp/token" && req.method === "POST") {
-    const { token, number } = await req.json().catch(() => ({}));
-    const t = String(token || "").trim(), num = digits(number);
+    const { token, number, phoneNumberId: pid } = await req.json().catch(() => ({}));
+    const t = String(token || "").trim(), num = digits(number), pnid = digits(pid);
     if (!/^EAA[A-Za-z0-9]{40,}$/.test(t)) throw new HttpError(400, "That isn't a Meta access token. It starts with EAA and has no spaces. Copy it again from Business settings › System users.");
-    if (num.length < 8 || num.length > 15) throw new HttpError(400, "Enter your WhatsApp number with its country code.");
+    if (pnid ? pnid.length < 5 || pnid.length > 25 : num.length < 8 || num.length > 15) throw new HttpError(400, pnid ? "That Phone Number ID looks wrong. Copy it again from WhatsApp › API Setup." : "Enter your WhatsApp number with its country code.");
     const dbg = (await graph(env, "debug_token", { token: t, query: { input_token: t } }, fetcher)).data || {};
     if (!dbg.is_valid) throw new HttpError(400, "Meta says this token isn't valid any more. Generate a new one and paste it again.");
     const need = ["whatsapp_business_messaging", "whatsapp_business_management"].filter(x => !(dbg.scopes || []).includes(x));
@@ -119,10 +119,10 @@ export async function route(req, env, path, auth, fetcher) {
     let found = null, wabaId = null;
     for (const w of wabas) {
       const list = (await graph(env, `${w}/phone_numbers`, { token: t, query: { fields: PHONE_FIELDS } }, fetcher)).data || [];
-      const hit = list.find(p => digits(p.display_phone_number) === num || digits(p.display_phone_number).endsWith(num.slice(-10)) && num.length >= 10);
+      const hit = list.find(p => pnid ? p.id === pnid : digits(p.display_phone_number) === num || digits(p.display_phone_number).endsWith(num.slice(-10)) && num.length >= 10);
       if (hit) { found = hit; wabaId = w; break; }
     }
-    if (!found) throw new HttpError(400, `+${num} isn't in the WhatsApp account this token can see. Add and verify the number in WhatsApp Manager first, or check you typed it right.`);
+    if (!found) throw new HttpError(400, pnid ? "This token can't see that Phone Number ID. Check you copied the ID for the same app." : `+${num} isn't on the WhatsApp account this token belongs to. Check the number, or add it in WhatsApp Manager first.`);
     try { await graph(env, `${wabaId}/subscribed_apps`, { token: t, method: "POST" }, fetcher); } catch {}
     const old = await load(env, user.uid);
     if (old && old.phoneNumberId !== found.id) await env.SUBS.delete(P(old.phoneNumberId));

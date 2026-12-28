@@ -69,13 +69,13 @@ export async function connectFacebook() {
     return await api("/v1/whatsapp/connect", { code, wabaId: session.data.waba_id, phoneNumberId: session.data.phone_number_id });
   } finally { window.removeEventListener("message", onMsg); }
 }
-export async function connectToken(token, number) {
-  const t = String(token || "").trim(), num = String(number || "").replace(/\D/g, "");
+export async function connectToken(token, number, phoneNumberId) {
+  const t = String(token || "").trim(), num = String(number || "").replace(/\D/g, ""), pid = String(phoneNumberId || "").replace(/\D/g, "");
   if (!TOKEN_RE.test(t)) throw new Error("That isn't a Meta access token. It starts with EAA and has no spaces.");
-  if (live()) return api("/v1/whatsapp/token", { token: t, number: num });
+  if (live()) return api("/v1/whatsapp/token", pid ? { token: t, phoneNumberId: pid } : { token: t, number: num });
   await new Promise(r => setTimeout(r, 900));
   const ws = S().get("workspace", {});
-  return { ...keep({ connected: false, state: "waiting", via: "token", number: pretty(num), name: ws.name || "Your business", since: Date.now(),
+  return { ...keep({ connected: false, state: "waiting", via: "token", number: pid ? "Phone Number ID " + pid : pretty(num), name: ws.name || "Your business", since: Date.now(),
     checks: { token: true, found: true, verified: false, name: false, live: false }, counts: { sent: 0, delivered: 0, read: 0, failed: 0, received: 0 }, recent: [] }), preview: true };
 }
 
