@@ -10,7 +10,7 @@
   // Super admin portal on Google Cloud Run (admin/server.js), e.g. "https://faheen-admin-xxxx.a.run.app". Empty = no activity counts are sent.
   const ADMIN_API = "";
   // OAuth client ID (Google Cloud → APIs & Services → Credentials) for "Connect your Google account". Empty = connecting is off.
-  const GOOGLE_CLIENT_ID = "";
+  const GOOGLE_CLIENT_ID = "794503593661-mlgic4vcvt9jgksjr83sj0tcce8o646n.apps.googleusercontent.com";
   // Faheen's own Meta app (developers.facebook.com) and its WhatsApp Embedded Signup configuration id.
   // Empty = WhatsApp connecting runs in test mode until Meta approves the app.
   const META_APP_ID = "", WA_CONFIG_ID = "";
