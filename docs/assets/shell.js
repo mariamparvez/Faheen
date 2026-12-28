@@ -148,6 +148,7 @@
       <button class="theme-btn" type="button" data-theme-toggle>${svg(MOON).replace("<svg", '<svg class="moon"')}${svg(SUN).replace("<svg", '<svg class="sun"')}</button>
       <div class="tn-drop"><button class="tn-icon" type="button" id="tnBell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="tnBellMenu">${svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')}<span class="dot" id="bellDot" hidden></span></button>
         <div class="tn-menu nt" id="tnBellMenu" hidden></div></div>
+      ${guest ? "" : (S.get("google", {}) || {}).connectedAt ? `<span class="tn-google ok" title="Google connected as ${String(S.get("google", {}).email || "").replace(/[<>&"]/g, "")}">${svg('<path d="M20 6 9 17l-5-5"/>')}<span>Google connected</span></span>` : `<a class="btn tn-google" href="dashboard.html?setup=1&step=google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FBBC05" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#EA4335" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#34A853" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#4285F4" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Connect Google</span></a>`}
       <div class="tn-drop"><button class="tn-me" type="button" id="tnMe" aria-haspopup="true" aria-expanded="false" aria-controls="tnMeMenu">${avatar()}<span class="me-name">${first.replace(/[<>&"]/g, "")}</span>${svg('<path d="m6 9 6 6 6-6"/>')}</button>
         <div class="tn-menu" id="tnMeMenu" hidden>
           <div class="me-card">${avatar("lg")}<div><b>${(prof.name || first).replace(/[<>&"]/g, "")}</b><span>${(prof.email || "").replace(/[<>&"]/g, "")}</span>${prof.role ? `<em>${prof.role}</em>` : ""}</div></div>
@@ -177,6 +178,15 @@
   syncTheme();
 
   // Menus: Channels and the account menu open on click, close on Escape or a click elsewhere
+  // Google just connected: celebrate once
+  if (!guest && S.get("googleCelebrate", false)) {
+    S.set("googleCelebrate", false);
+    const t = document.createElement("div"); t.className = "g-cele"; t.setAttribute("role", "status");
+    t.innerHTML = `<span class="g-tick">${svg('<path d="M20 6 9 17l-5-5"/>')}</span><div><b>Google is connected</b><span>Email, data and AI now run on your own account.</span></div>`;
+    const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!quiet) for (let i = 0; i < 18; i++) { const c = document.createElement("i"); c.style.setProperty("--a", (i * 20) + "deg"); c.style.setProperty("--d", (60 + (i % 3) * 22) + "px"); t.querySelector(".g-tick").append(c); }
+    document.body.append(t); setTimeout(() => t.classList.add("out"), 4200); setTimeout(() => t.remove(), 4700);
+  }
   const menus = [["tnCh", "tnChMenu"], ["tnBell", "tnBellMenu"], ["tnMe", "tnMeMenu"]].map(([b, m]) => [nav.querySelector("#" + b), nav.querySelector("#" + m)]);
   const closeMenus = except => menus.forEach(([b, m]) => { if (m !== except) { m.hidden = true; b.setAttribute("aria-expanded", "false"); } });
   menus.forEach(([b, m]) => b.onclick = e => { e.stopPropagation(); const open = m.hidden; closeMenus(m); m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) m.querySelector("a, button, input")?.focus({ preventScroll: true }); });

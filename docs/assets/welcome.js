@@ -17,7 +17,7 @@
   const CHANS = [["whatsapp", "WhatsApp", "Most read in India"], ["messaging", "SMS", "Works on every phone"], ["call", "Call", "For urgent or spoken updates"], ["email", "Email", "Receipts and newsletters"]];
   let connected = (S.get("google", {}) || {}).connectedAt ? S.get("google", {}).email || "your Google account" : "";
   const state = { name: (ws && ws.name) || "", you: (ws && ws.you) || profile.name || "", goals: new Set((ws && ws.goals) || ["Marketing"]), channel: (ws && ws.channel) || "whatsapp" };
-  const SLIDES = 5; let at = 0;
+  const SLIDES = 5; let at = new URLSearchParams(location.search).get("step") === "google" ? 1 : 0;
 
   const style = document.createElement("style");
   style.textContent = `

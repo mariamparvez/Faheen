@@ -79,6 +79,7 @@ export async function setUp(onStep = () => {}) {
     if (keyString) S().set("key", keyString);
   }
   S().set("google", { email, projectId: pid, gmail: true, connectedAt: Date.now() });
+  S().set("googleCelebrate", true); // the top bar celebrates once
   onStep("Saving your workspace to your Firebase…");
   await push().catch(() => {});
   return S().get("google", {});
