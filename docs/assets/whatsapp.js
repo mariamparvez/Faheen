@@ -1,91 +1,109 @@
-// WhatsApp for a Faheen business, through Meta's Embedded Signup (server: server/whatsapp.js).
-// The business clicks Connect, signs in on Meta's own window and picks its business and number. Faheen's server swaps
-// Meta's one-time code for that business's token. Until Faheen's Meta app is approved (META_APP_ID / WA_CONFIG_ID empty
-// or no BILLING_API), the same states are simulated in this browser so the portal can be tried end to end.
-
+// WhatsApp for a Faheen business (server: server/whatsapp.js).
+// Main way: "Continue with Facebook". Facebook opens its own window; the business logs in, picks its business and
+// WhatsApp number and taps Allow. Facebook hands Faheen a one-time code and Faheen's server does the rest: gets the
+// token, links the account, registers the number, then waits for Meta to switch the number on. That number becomes
+// the business's master number. Backup way: paste a system-user token and the number.
+// Until Faheen's server and Meta app are live, the page runs as a labelled preview.
 const S = () => window.FaheenStore;
 const API = () => (S().billingApi || "").replace(/\/$/, "");
-export const live = () => Boolean(S().billingApi && S().metaAppId && S().waConfigId);
-const GRAPH = "v23.0";
+export const live = () => Boolean(S().billingApi);
+export const facebookLive = () => live() && Boolean(S().metaAppId && S().waConfigId);
 
-// Where Faheen's own Meta app stands. Updated as Meta replies; shown on the WhatsApp page.
+// Where Faheen's own Meta app stands (admin only). Needed later for one-click Embedded Signup.
 export const META_STEPS = [
   { id: "app", title: "Faheen's Meta app", text: "A Business app on developers.facebook.com with the WhatsApp product added.", done: false },
   { id: "verify", title: "Business verification", text: "Meta checks the business behind Faheen. Usually 2 to 10 working days.", done: false },
   { id: "access", title: "Advanced access", text: "App review for whatsapp_business_management and whatsapp_business_messaging. Usually 3 to 14 days.", done: false },
-  { id: "tech", title: "Tech Provider", text: "Lets Faheen onboard other businesses through Embedded Signup.", done: false },
-  { id: "config", title: "Embedded Signup switched on", text: "The configuration id and webhook are added to Faheen.", done: false },
+  { id: "tech", title: "Tech Provider", text: "Lets Faheen onboard businesses in one click through Embedded Signup.", done: false },
 ];
 
-async function token() {
+export const TOKEN_RE = /^EAA[A-Za-z0-9]{40,}$/;
+
+async function idToken() {
   const { auth } = await (await import("./portal-auth.js")).connectAuth();
   if (!auth.currentUser) await new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
   if (!auth.currentUser) throw new Error("Sign in again to manage WhatsApp.");
   return auth.currentUser.getIdToken();
 }
 async function api(path, body) {
-  const res = await fetch(API() + path, { method: body ? "POST" : "GET", headers: { authorization: "Bearer " + await token(), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(API() + path, { method: body ? "POST" : "GET", headers: { authorization: "Bearer " + await idToken(), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Faheen's server didn't answer. Try again.");
   return data;
 }
 
-// Test mode: same shape the server returns
+// Preview (no server yet): same shape the server returns. Guests keep it in memory only.
 const empty = { connected: false, state: "not-connected" };
-let mem = null; // guests (read-only demo) keep changes in memory only
+let mem = null;
 const local = () => mem || S().get("whatsapp", empty);
 const keep = v => { mem = v; S().set("whatsapp", v); return v; };
 const mask = n => { const d = String(n).replace(/\D/g, ""); return "+" + d.slice(0, 2) + " ••••• " + d.slice(-4); };
+const pretty = d => "+" + d.slice(0, d.length - 10) + " " + d.slice(-10, -5) + " " + d.slice(-5);
+const STEP_MS = 4000; // preview only: one Meta check completes every few seconds
+
+function previewTick(a) {
+  if (a.state !== "waiting") return a;
+  const n = Math.floor((Date.now() - a.since) / STEP_MS);
+  a.checks = { token: true, found: true, verified: n >= 1, name: n >= 2, live: n >= 3 };
+  if (n >= 3) { a.state = "connected"; a.connected = true; a.connectedAt = Date.now(); a.quality = "GREEN"; }
+  return keep(a);
+}
 
 export async function status() {
-  if (S().guest) return mem ? { ...mem, test: true } : keep({ connected: true, state: "connected", number: "+91 98765 43210", name: "Desnio Sense", quality: "GREEN", test: true,
-    counts: { sent: 1284, delivered: 1251, read: 1032, failed: 9, received: 214 },
-    recent: [{ kind: "reply", from: "+91 ••••• 5678", status: "received", at: Date.now() - 6e5 }, { kind: "test", to: "+91 ••••• 3210", template: "hello_world", status: "read", at: Date.now() - 36e5 }] });
-  return live() ? api("/v1/whatsapp/status") : { ...local(), test: true };
+  if (live()) return api("/v1/whatsapp/status");
+  return { ...previewTick(local()), preview: true };
 }
 
 function sdk() {
   if (window.FB) return Promise.resolve(window.FB);
   return new Promise((ok, no) => {
-    window.fbAsyncInit = () => { FB.init({ appId: S().metaAppId, autoLogAppEvents: true, xfbml: false, version: GRAPH }); ok(FB); };
+    window.fbAsyncInit = () => { FB.init({ appId: S().metaAppId, autoLogAppEvents: true, xfbml: false, version: "v23.0" }); ok(FB); };
     const s = document.createElement("script"); s.src = "https://connect.facebook.net/en_US/sdk.js"; s.async = true; s.crossOrigin = "anonymous";
-    s.onerror = () => no(new Error("Meta's sign-in couldn't load. Check your connection or ad blocker.")); document.head.append(s);
+    s.onerror = () => no(new Error("Facebook's window couldn't load. Check your connection or ad blocker.")); document.head.append(s);
   });
 }
-
-// Opens Meta's Embedded Signup window. Resolves with the connected status.
-export async function connect() {
-  if (!live()) {
-    await new Promise(r => setTimeout(r, 900));
-    return { ...keep({ connected: true, state: "connected", number: "+91 98765 43210", name: S().get("workspace", {}).name || "Your business", quality: "GREEN", connectedAt: Date.now(),
-      counts: { sent: 0, delivered: 0, read: 0, failed: 0, received: 0 }, recent: [] }), test: true };
-  }
+// Real Facebook window. Resolves with the server's status for the new number.
+export async function connectFacebook() {
   const FB = await sdk();
   let session = null;
-  const onMsg = e => {
-    if (!/(^|\.)facebook\.com$/.test(new URL(e.origin).hostname)) return;
-    try { const d = JSON.parse(e.data); if (d.type === "WA_EMBEDDED_SIGNUP") session = d; } catch {}
-  };
+  const onMsg = e => { try { if (!/(^|\.)facebook\.com$/.test(new URL(e.origin).hostname)) return; const d = JSON.parse(e.data); if (d.type === "WA_EMBEDDED_SIGNUP") session = d; } catch {} };
   window.addEventListener("message", onMsg);
   try {
-    const code = await new Promise((ok, no) => FB.login(r => r.authResponse?.code ? ok(r.authResponse.code) : no(new Error("You closed Meta's window before finishing.")),
+    const code = await new Promise((ok, no) => FB.login(r => r.authResponse?.code ? ok(r.authResponse.code) : no(new Error("You closed Facebook's window before tapping Allow.")),
       { config_id: S().waConfigId, response_type: "code", override_default_response_type: true, extras: { setup: {}, sessionInfoVersion: "3" } }));
     for (let i = 0; i < 20 && !session; i++) await new Promise(r => setTimeout(r, 150));
-    if (!session || session.event !== "FINISH") throw new Error(session?.event === "CANCEL" ? "Setup was cancelled on Meta's side at: " + (session.data?.current_step || "an early step") + "." : "Meta didn't say which business and number you picked. Try again.");
+    if (!session || session.event !== "FINISH") throw new Error("Facebook didn't say which number you picked. Try again.");
     return await api("/v1/whatsapp/connect", { code, wabaId: session.data.waba_id, phoneNumberId: session.data.phone_number_id });
   } finally { window.removeEventListener("message", onMsg); }
+}
+// Preview of the same thing: the page shows a stand-in for Facebook's window, where the business's own number is picked.
+export async function previewFacebook(number, business) {
+  const num = String(number || "").replace(/\D/g, "");
+  await new Promise(r => setTimeout(r, 900));
+  return { ...keep({ connected: false, state: "waiting", via: "facebook", number: pretty(num), name: business || "Your business", since: Date.now(),
+    checks: { token: true, found: true, verified: false, name: false, live: false }, counts: { sent: 0, delivered: 0, read: 0, failed: 0, received: 0 }, recent: [] }), preview: true };
+}
+
+export async function connectToken(token, number) {
+  const t = String(token || "").trim(), num = String(number || "").replace(/\D/g, "");
+  if (!TOKEN_RE.test(t)) throw new Error("That isn't a Meta access token. It starts with EAA and has no spaces.");
+  if (live()) return api("/v1/whatsapp/token", { token: t, number: num });
+  await new Promise(r => setTimeout(r, 900));
+  const ws = S().get("workspace", {});
+  return { ...keep({ connected: false, state: "waiting", via: "token", number: pretty(num), name: ws.name || "Your business", since: Date.now(),
+    checks: { token: true, found: true, verified: false, name: false, live: false }, counts: { sent: 0, delivered: 0, read: 0, failed: 0, received: 0 }, recent: [] }), preview: true };
 }
 
 export async function sendTest(to) {
   const num = String(to || "").replace(/\D/g, "");
-  if (num.length < 10 || num.length > 15) throw new Error("Enter the number with its country code, like 91 98765 43210.");
+  if (num.length < 10 || num.length > 15) throw new Error("Enter the number with its country code.");
   if (live()) return api("/v1/whatsapp/test", { to: num });
-  const a = local(); if (!a.connected) throw new Error("Connect WhatsApp first.");
+  const a = local(); if (!a.connected) throw new Error("Your number isn't switched on yet.");
   a.counts.sent++; a.recent.unshift({ kind: "test", to: mask(num), template: "hello_world", status: "sent", at: Date.now() }); a.recent = a.recent.slice(0, 20);
-  return { ...keep(a), test: true };
+  return { ...keep(a), preview: true };
 }
 
 export async function disconnect() {
   if (live()) return api("/v1/whatsapp/disconnect", {});
-  return { ...keep(empty), test: true };
+  return { ...keep(empty), preview: true };
 }

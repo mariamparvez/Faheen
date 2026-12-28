@@ -74,3 +74,7 @@ wrangler secret put WA_ENC_KEY        # openssl rand -base64 32
 ```
 
 Put the App ID in `META_APP_ID` (wrangler.toml) and in `docs/assets/shell.js` (`META_APP_ID`, `WA_CONFIG_ID`). Until those are filled the WhatsApp page runs in test mode. Tests: `node server/test-whatsapp.mjs`.
+
+### Backup way: the business's own token
+
+Channels › WhatsApp › "Use an access token instead". The business pastes a system-user token (starts with `EAA`) and its WhatsApp number. `POST /v1/whatsapp/token` checks the token with Meta (`debug_token`), finds the number in the WhatsApp accounts the token can see, stores the token encrypted and returns `state: "waiting"` with five checks. `GET /v1/whatsapp/status` asks Meta again on every call until the number is verified, its display name approved and its status `CONNECTED`; the page calls it every 30 seconds. This works today, without Faheen's own Meta app being approved, once the worker is deployed.

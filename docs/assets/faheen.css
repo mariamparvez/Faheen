@@ -12,6 +12,7 @@
   --marigold-50: #fef5eb; --marigold-100: #fde9d3; --marigold-300: #fab45f; --marigold-400: #dc932e; --marigold-800: #58380c; --marigold-900: #3d2606;
   --red-50: #fef4f3; --red-100: #fce8e5; --red-600: #bd312d; --red-700: #972522; --red-800: #731a18;
   --whatsapp-500: #25d366; --whatsapp-950: #073b1c;
+  --facebook-500: #1877f2;
   --white: #ffffff;
 
   /* ---- Semantic tokens (components use only these) ---- */
@@ -46,6 +47,8 @@
   --focus-ring: var(--teal-500);
   --whatsapp: var(--whatsapp-500);
   --on-whatsapp: var(--whatsapp-950);
+  --facebook: var(--facebook-500);
+  --on-facebook: var(--white);
   --live: #3ddc97;
   --on-attention: var(--neutral-950);
   --on-danger: var(--white);

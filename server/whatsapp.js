@@ -8,7 +8,8 @@
 // and customer replies are NOT stored here.
 //
 // Routes (mounted by worker.js):
-//   POST /v1/whatsapp/connect     { code, wabaId, phoneNumberId }   signed-in business
+//   POST /v1/whatsapp/token       { token, number }                 signed-in business: its own system-user token + its master number
+//   POST /v1/whatsapp/connect     { code, wabaId, phoneNumberId }   signed-in business (Embedded Signup, once Meta approves Faheen)
 //   GET  /v1/whatsapp/status                                         signed-in business
 //   POST /v1/whatsapp/test        { to, template?, language? }       signed-in business
 //   POST /v1/whatsapp/disconnect                                     signed-in business
@@ -43,10 +44,31 @@ const save = async (env, a) => { a.updatedAt = Date.now(); await env.SUBS.put(K(
 export function view(a) {
   if (!a) return { connected: false, state: "not-connected" };
   return { connected: a.state === "connected", state: a.state, number: a.display, name: a.name, quality: a.quality || null, wabaId: a.wabaId, phoneNumberId: a.phoneNumberId,
-    connectedAt: a.connectedAt, counts: a.counts, recent: a.recent.slice(0, 20), problem: a.problem || null };
+    connectedAt: a.connectedAt, checks: a.checks || null, via: a.via || "embedded", counts: a.counts, recent: a.recent.slice(0, 20), problem: a.problem || null };
 }
 // Meta error codes that mean the business must reconnect (expired or removed permission)
 const reconnect = e => [190, 200, 10].includes(e?.meta?.code) || /permission|token/i.test(e?.meta?.type || "");
+
+const PHONE_FIELDS = "id,display_phone_number,verified_name,quality_rating,code_verification_status,name_status,status";
+const digits = n => String(n || "").replace(/\D/g, "");
+// What Meta still has to do for this number. Each check is true once Meta has done it.
+export function checksOf(p) {
+  const verified = p.code_verification_status === "VERIFIED";
+  const name = ["APPROVED", "AVAILABLE_WITHOUT_REVIEW"].includes(p.name_status);
+  const live = p.status === "CONNECTED";
+  const blocked = ["BANNED", "RESTRICTED", "FLAGGED", "DELETED", "DISCONNECTED"].includes(p.status) || ["DECLINED", "EXPIRED"].includes(p.name_status);
+  const problem = p.name_status === "DECLINED" ? "Meta declined the display name. Change it in WhatsApp Manager and Meta will review it again."
+    : p.name_status === "EXPIRED" ? "Meta's approval of the display name expired. Request it again in WhatsApp Manager."
+    : blocked ? `Meta has marked this number ${String(p.status).toLowerCase()}. Open WhatsApp Manager to see why.` : null;
+  return { checks: { token: true, found: true, verified, name, live }, state: problem ? "needs-attention" : verified && name && live ? "connected" : "waiting", problem };
+}
+async function refresh(env, a, fetcher) {
+  const p = await graph(env, a.phoneNumberId, { token: await open(env, a.token), query: { fields: PHONE_FIELDS } }, fetcher);
+  const c = checksOf(p);
+  Object.assign(a, { display: p.display_phone_number, name: p.verified_name, quality: p.quality_rating, checks: c.checks, problem: c.problem,
+    state: c.state, connectedAt: c.state === "connected" ? a.connectedAt || Date.now() : a.connectedAt });
+  return a;
+}
 
 export async function route(req, env, path, auth, fetcher) {
   if (!path.startsWith("/v1/whatsapp/")) return null;
@@ -82,6 +104,35 @@ export async function route(req, env, path, auth, fetcher) {
 
   const user = await auth();
 
+  if (path === "/v1/whatsapp/token" && req.method === "POST") {
+    const { token, number } = await req.json().catch(() => ({}));
+    const t = String(token || "").trim(), num = digits(number);
+    if (!/^EAA[A-Za-z0-9]{40,}$/.test(t)) throw new HttpError(400, "That isn't a Meta access token. It starts with EAA and has no spaces. Copy it again from Business settings › System users.");
+    if (num.length < 8 || num.length > 15) throw new HttpError(400, "Enter your WhatsApp number with its country code.");
+    const dbg = (await graph(env, "debug_token", { token: t, query: { input_token: t } }, fetcher)).data || {};
+    if (!dbg.is_valid) throw new HttpError(400, "Meta says this token isn't valid any more. Generate a new one and paste it again.");
+    const need = ["whatsapp_business_messaging", "whatsapp_business_management"].filter(x => !(dbg.scopes || []).includes(x));
+    if (need.length) throw new HttpError(400, "This token is missing permission for " + need.join(" and ") + ". Tick both when you generate it.");
+    const wabas = [...new Set((dbg.granular_scopes || []).filter(g => /^whatsapp_business_(management|messaging)$/.test(g.scope)).flatMap(g => g.target_ids || []))];
+    if (!wabas.length) throw new HttpError(400, "This token can't see any WhatsApp Business account. Give the system user full control of your WhatsApp account, then generate the token again.");
+    let found = null, wabaId = null;
+    for (const w of wabas) {
+      const list = (await graph(env, `${w}/phone_numbers`, { token: t, query: { fields: PHONE_FIELDS } }, fetcher)).data || [];
+      const hit = list.find(p => digits(p.display_phone_number) === num || digits(p.display_phone_number).endsWith(num.slice(-10)) && num.length >= 10);
+      if (hit) { found = hit; wabaId = w; break; }
+    }
+    if (!found) throw new HttpError(400, `+${num} isn't in the WhatsApp account this token can see. Add and verify the number in WhatsApp Manager first, or check you typed it right.`);
+    try { await graph(env, `${wabaId}/subscribed_apps`, { token: t, method: "POST" }, fetcher); } catch {}
+    const old = await load(env, user.uid);
+    if (old && old.phoneNumberId !== found.id) await env.SUBS.delete(P(old.phoneNumberId));
+    const c = checksOf(found);
+    const a = await save(env, { uid: user.uid, via: "token", token: await seal(env, t), wabaId, phoneNumberId: found.id, display: found.display_phone_number, name: found.verified_name,
+      quality: found.quality_rating, checks: c.checks, problem: c.problem, state: c.state, connectedAt: c.state === "connected" ? Date.now() : null,
+      counts: old?.counts || { sent: 0, delivered: 0, read: 0, failed: 0, received: 0 }, recent: old?.recent || [] });
+    await env.SUBS.put(P(found.id), user.uid);
+    return json(view(a));
+  }
+
   if (path === "/v1/whatsapp/connect" && req.method === "POST") {
     const { code, wabaId, phoneNumberId } = await req.json().catch(() => ({}));
     if (!code || !/^\d{5,25}$/.test(wabaId || "") || !/^\d{5,25}$/.test(phoneNumberId || "")) throw new HttpError(400, "Meta didn't send back a business and number. Try connecting again.");
@@ -90,17 +141,21 @@ export async function route(req, env, path, auth, fetcher) {
     const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
     try { await graph(env, `${phoneNumberId}/register`, { token: access_token, method: "POST", body: { messaging_product: "whatsapp", pin } }, fetcher); }
     catch (e) { if (!/already registered/i.test(e.message)) throw e; }
-    const info = await graph(env, phoneNumberId, { token: access_token, query: { fields: "display_phone_number,verified_name,quality_rating" } }, fetcher);
+    const info = await graph(env, phoneNumberId, { token: access_token, query: { fields: PHONE_FIELDS } }, fetcher);
+    const c = checksOf(info);
     const old = await load(env, user.uid);
     if (old && old.phoneNumberId !== phoneNumberId) await env.SUBS.delete(P(old.phoneNumberId));
     const a = await save(env, { uid: user.uid, token: await seal(env, access_token), pin: await seal(env, pin), wabaId, phoneNumberId, display: info.display_phone_number, name: info.verified_name,
-      quality: info.quality_rating, state: "connected", connectedAt: Date.now(), counts: old?.counts || { sent: 0, delivered: 0, read: 0, failed: 0, received: 0 }, recent: old?.recent || [] });
+      quality: info.quality_rating, via: "facebook", checks: c.checks, problem: c.problem, state: c.state, connectedAt: c.state === "connected" ? Date.now() : null, counts: old?.counts || { sent: 0, delivered: 0, read: 0, failed: 0, received: 0 }, recent: old?.recent || [] });
     await env.SUBS.put(P(phoneNumberId), user.uid);
     return json(view(a));
   }
 
   const a = await load(env, user.uid);
-  if (path === "/v1/whatsapp/status" && req.method === "GET") return json(view(a));
+  if (path === "/v1/whatsapp/status" && req.method === "GET") {
+    if (a && a.checks && a.state !== "connected") { try { await save(env, await refresh(env, a, fetcher)); } catch {} }
+    return json(view(a));
+  }
   if (!a) throw new HttpError(400, "Connect WhatsApp first.");
 
   if (path === "/v1/whatsapp/test" && req.method === "POST") {

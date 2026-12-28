@@ -60,6 +60,35 @@
   .wa-steps li.now i { background: var(--accent-wash); color: var(--accent-text); animation: wa-pulse 1s ease-in-out infinite; }
   @keyframes wa-pulse { 50% { opacity: .5; } }
   @media (prefers-reduced-motion: reduce) { .wa-steps li.now i { animation: none; } }
+  .wz { list-style: none; margin: 0; padding: var(--s-3) var(--s-4); display: flex; gap: var(--s-2); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .wz li { display: flex; align-items: center; gap: var(--s-2); font: 500 var(--t-ui)/1 var(--font-ui); color: var(--text-secondary); white-space: nowrap; padding-right: var(--s-2); }
+  .wz li + li::before { content: ""; width: 16px; height: 1px; background: var(--border-strong); }
+  .wz i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 var(--t-xs)/1 var(--font-ui); font-style: normal; background: var(--bg-sunken); }
+  .wz li[aria-current="step"] { color: var(--text); font-weight: 600; } .wz li[aria-current="step"] i { background: var(--accent); color: var(--on-accent); }
+  .wz li.done i { background: var(--accent-wash); color: var(--accent-text); }
+  .wz-body { padding: var(--s-4); display: grid; gap: var(--s-4); }
+  .wz-body[hidden] { display: none; }
+  .fb-steps { margin: 0; padding-left: 20px; display: grid; gap: var(--s-3); font-size: var(--t-sm); }
+  .fb-steps b { display: block; }
+  .fb-steps p { margin: 2px 0 0; color: var(--text-secondary); }
+  .fb-steps a { font-size: var(--t-ui); font-weight: 600; color: var(--accent-text); }
+  .tok { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); }
+  .tok input { height: 36px; font-family: ui-monospace, monospace; font-size: var(--t-sm); }
+  .wz-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: 12px var(--s-4) var(--s-4); border-top: 1px solid var(--border); }
+  .wa-master { font-size: var(--t-xs); color: var(--text-secondary); font-weight: 600; }
+  .who { list-style: none; margin: 0; padding: var(--s-4); display: grid; gap: var(--s-4); }
+  .who li { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--s-3); font-size: var(--t-sm); }
+  .who li > :not(.who-tag) { grid-column: 2; }
+  .who-tag { grid-row: span 2; align-self: start; justify-self: start; font: 600 var(--t-xs)/1 var(--font-ui); padding: 5px 8px; border-radius: var(--r-full); background: var(--bg-sunken); color: var(--text-secondary); }
+  .who-tag.faheen { background: var(--accent-wash); color: var(--accent-text); }
+  .who b { display: block; } .who p { margin: 2px 0 0; color: var(--text-secondary); }
+  .btn.fb { background: var(--facebook); border-color: var(--facebook); color: var(--on-facebook); }
+  .btn.fb:hover { filter: brightness(.92); }
+  .fbdlg { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 0; width: min(480px, calc(100vw - 16px)); background: var(--bg-surface); color: var(--text); }
+  .fbdlg::backdrop { background: rgb(0 0 0 / .45); }
+  .fbdlg-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-4); border-bottom: 1px solid var(--border); }
+  .fbdlg-head b { color: var(--facebook); font-size: var(--t-lg); }
+  .fbdlg-body { padding: var(--s-4); display: grid; gap: var(--s-4); }
   .note-box.ok { border-color: var(--accent-wash-border); background: var(--accent-wash); color: var(--accent-text); }
 </style>
 </head>
@@ -82,51 +111,104 @@
     </div>
   </div>
   <div class="wa" id="wa" hidden>
-    <div class="note-box" id="waTest" role="status" hidden style="margin-bottom:16px"></div>
+    <div class="note-box" id="waTest" role="status" hidden style="margin-bottom:16px">Preview: Faheen's server and Meta app aren't live yet, so Facebook's window, the token check and Meta's approval are simulated here. No WhatsApp messages are sent.</div>
     <div class="note-box" id="waAttn" role="alert" hidden style="margin-bottom:16px"></div>
-    <div class="kpis" id="waKpis" hidden></div>
     <div class="note-box ok" id="waDone" role="status" hidden style="margin-bottom:16px"></div>
+    <div class="kpis" id="waKpis" hidden></div>
     <div class="ch-grid">
       <div class="stack" style="display:grid;gap:var(--s-4)">
-        <section class="panel" id="waOff" aria-labelledby="waOffT">
-          <div class="panel-head"><div><h2 id="waOffT">Connect WhatsApp in one click</h2><p>Faheen does the whole setup with Meta. No API keys, no tokens, nothing to copy.</p></div></div>
-          <div class="wa-hero">
-            <p style="margin:0">Click the button and sign in to Facebook on Meta's own window, then pick your business and number. Meta doesn't let any app ask for your Facebook password, so that one step happens on Meta's window. Faheen does everything else and tells you when it's done.</p>
-            <p class="muted" style="font-size:var(--t-sm);margin:0">The number can't be in use on the WhatsApp app. Meta bills its message charges to your own business account.</p>
+
+        <section class="panel" id="waSetup" aria-labelledby="waSetupT">
+          <div class="panel-head"><div><h2 id="waSetupT">Connect your WhatsApp number</h2><p id="waSetupSub">Takes about a minute. Faheen does the setup with Meta.</p></div></div>
+
+          <div id="pathFb">
+            <ol class="who">
+              <li><span class="who-tag">You</span><b>Log in on Facebook's window</b><p>It opens on top of Faheen. Faheen never sees your Facebook password.</p></li>
+              <li><span class="who-tag">You</span><b>Pick your business and WhatsApp number, tap Allow</b><p>This number becomes your master number. Every message to your customers goes from it.</p></li>
+              <li><span class="who-tag faheen">Faheen</span><b>Does the rest</b><p>Gets your access token from Meta, links your WhatsApp account, registers your number and waits for Meta to switch it on.</p></li>
+            </ol>
+            <div class="wz-foot"><button class="btn quiet" type="button" id="toTok">Use an access token instead</button><button class="btn fb" type="button" id="fbGo">Continue with Facebook</button></div>
           </div>
-          <div class="panel-cta"><button class="btn wa" id="waConnect" type="button">Connect with Facebook</button></div>
+
+          <div id="pathTok" hidden>
+          <ol class="wz" id="wz" aria-label="Steps"><li><i>1</i>Get a token on Facebook</li><li><i>2</i>Your number</li><li><i>3</i>Paste token</li></ol>
+
+          <div class="wz-body" id="wz1">
+            <p style="margin:0">For businesses that already have a Meta app. Each link opens Meta's page in a new tab; come back here when you're done.</p>
+            <ol class="fb-steps">
+              <li><b>Sign in to Meta Business</b><p>Use the Facebook account that runs your business.</p><a href="https://business.facebook.com/" target="_blank" rel="noopener">Open Meta Business Suite</a></li>
+              <li><b>Have a Meta app with WhatsApp</b><p>Create app › Business › add the WhatsApp product.</p><a href="https://developers.facebook.com/apps/creation/" target="_blank" rel="noopener">Open Meta for Developers</a></li>
+              <li><b>Add and verify your WhatsApp number</b><p>In WhatsApp › API Setup, add your business number and type the code Meta sends to it.</p><a href="https://business.facebook.com/wa/manage/phone-numbers/" target="_blank" rel="noopener">Open WhatsApp Manager</a></li>
+              <li><b>Generate the token</b><p>Business settings › System users › Add (Admin). Give it your app and WhatsApp account with full control. Generate token: expiry Never, tick whatsapp_business_messaging and whatsapp_business_management.</p><a href="https://business.facebook.com/settings/system-users" target="_blank" rel="noopener">Open System users</a></li>
+            </ol>
+          </div>
+
+          <div class="wz-body" id="wz2" hidden>
+            <div><label for="mTo" style="display:block;font-weight:600;margin-bottom:4px">Your WhatsApp business number</label>
+              <p class="muted" style="font-size:var(--t-sm);margin:0 0 var(--s-2)">The number you added on Facebook. It becomes your master number: every message Faheen sends to your customers comes from it.</p>
+              <div class="phone" style="grid-template-columns:132px minmax(0,1fr)"><select id="mCc" aria-label="Country code"></select><input id="mTo" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="mMsg"></div>
+              <p class="wa-msg" id="mMsg" role="status" style="margin-top:var(--s-2)"></p></div>
+          </div>
+
+          <div class="wz-body" id="wz3" hidden>
+            <div><label for="waTok" style="display:block;font-weight:600;margin-bottom:4px">Paste your access token</label>
+              <p class="muted" style="font-size:var(--t-sm);margin:0 0 var(--s-2)">It starts with EAA. Only a Meta access token is accepted here.</p>
+              <div class="tok"><input id="waTok" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="tokMsg"><button class="btn" type="button" id="tokShow" aria-pressed="false">Show</button></div>
+              <p class="wa-msg" id="tokMsg" role="status" style="margin-top:var(--s-2)"></p></div>
+            <p class="muted" style="font-size:var(--t-xs);margin:0">Faheen sends it straight to its own server over a secure connection, checks it with Meta, stores it encrypted and never shows it again. Don't share it by email or chat.</p>
+          </div>
+
+          <div class="wz-foot"><button class="btn" type="button" id="wzBack">Back</button><button class="btn primary" type="button" id="wzNext">I've done these</button></div>
+          </div>
         </section>
+
+        <section class="panel" id="waWait" aria-labelledby="waWaitT" hidden>
+          <div class="panel-head"><div><h2 id="waWaitT">Waiting for Meta</h2><p id="waWaitSub"></p></div></div>
+          <div class="wa-hero"><ol class="wa-steps" id="waChecks"></ol>
+            <p class="muted" style="font-size:var(--t-sm);margin:0">Meta usually takes a few minutes to 2 days. Faheen checks again every 30 seconds while this page is open, and every time you come back.</p></div>
+          <div class="wz-foot"><button class="btn quiet" type="button" id="waRedo">Change number or token</button><button class="btn primary" type="button" id="waCheck">Check now</button></div>
+        </section>
+
         <section class="panel" id="waOn" aria-labelledby="waOnT" hidden>
-          <div class="panel-head"><div><h2 id="waOnT">Your WhatsApp number</h2><p>Connected by Faheen through Meta's WhatsApp Business Platform</p></div></div>
+          <div class="panel-head"><div><h2 id="waOnT">Your master number</h2><p>Every message to your customers goes from this number</p></div></div>
           <div class="wa-num"><div><div class="big" id="waNumber"></div><div class="muted" id="waName"></div></div><span class="badge on" id="waQuality"></span></div>
           <form class="wa-test" id="waTestForm" novalidate>
             <h3 style="margin:0;font-size:var(--t-md)">Send a test WhatsApp</h3>
-            <p class="muted" style="font-size:var(--t-sm);margin:0">Faheen sends Meta's sample "Hello World" message to the number you enter, so you can see it arrive on WhatsApp.</p>
-            <div class="phone">
-              <label class="sr-only" for="waCc">Country code</label>
-              <select id="waCc"></select>
-              <label class="sr-only" for="waTo">Phone number</label>
-              <input id="waTo" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" aria-describedby="waMsg">
-              <button class="btn primary" type="submit" id="waSend" disabled>Send test</button>
-            </div>
+            <p class="muted" style="font-size:var(--t-sm);margin:0">Faheen sends Meta's sample "Hello World" message from your master number to the number you enter, so you can see it arrive.</p>
+            <div class="phone"><select id="waCc" aria-label="Country code"></select><input id="waTo" type="tel" inputmode="numeric" autocomplete="tel-national" aria-label="Phone number to send to" aria-describedby="waMsg"><button class="btn primary" type="submit" id="waSend" disabled>Send test</button></div>
             <p class="wa-msg" id="waMsg" role="status"></p>
           </form>
-          <div class="panel-cta" style="justify-content:space-between"><button class="btn danger" id="waOffBtn" type="button">Disconnect</button><a class="btn primary" href="flow.html?step=1">Use in a flow</a></div>
+          <div class="wz-foot"><button class="btn danger" id="waOffBtn" type="button">Disconnect</button><a class="btn primary" href="flow.html?step=1">Use in a flow</a></div>
         </section>
         <section class="panel" id="waLogP" aria-labelledby="waLogT" hidden><div class="panel-head"><h2 id="waLogT">Recent activity</h2></div><ul class="wa-log" id="waLog"></ul></section>
       </div>
+
       <div class="stack" style="display:grid;gap:var(--s-4)">
-        <section class="panel" aria-labelledby="waDoT">
-          <div class="panel-head"><div><h2 id="waDoT">What Faheen does for you</h2><p id="waDoSub">After you sign in on Meta's window</p></div></div>
-          <div class="wa-hero"><ol class="wa-steps" id="waDo"></ol></div>
+        <section class="panel" aria-labelledby="waNextT" id="waNextP">
+          <div class="panel-head"><div><h2 id="waNextT">What Faheen does next</h2><p>Faheen does these with Meta for you</p></div></div>
+          <div class="wa-hero"><ol class="wa-steps" id="waNext"></ol></div>
         </section>
         <section class="panel" aria-labelledby="waMetaT" id="waMetaP" hidden>
-          <div class="panel-head"><div><h2 id="waMetaT">Meta approval (admin only)</h2><p>What Meta has to approve before businesses can connect</p></div></div>
+          <div class="panel-head"><div><h2 id="waMetaT">Faheen's Meta app (admin only)</h2><p>Needed later for one-click connect. Businesses can already connect with their own token.</p></div></div>
           <div class="wa-hero"><ol class="wa-steps" id="waMeta"></ol></div>
         </section>
       </div>
     </div>
   </div>
+  <dialog class="fbdlg" id="fbDlg" aria-labelledby="fbT">
+    <form method="dialog" id="fbForm" novalidate>
+      <div class="fbdlg-head"><b id="fbT">Facebook</b><span class="badge attn">Preview of Facebook's window</span></div>
+      <div class="fbdlg-body">
+        <p class="muted" style="font-size:var(--t-sm);margin:0">On the real window you log in to Facebook, and it lists the businesses and WhatsApp numbers on your account for you to pick. Here, type them in to try the flow.</p>
+        <div><label for="fbBiz" style="display:block;font-weight:600;margin-bottom:4px">Business</label><input id="fbBiz" type="text" autocomplete="organization" style="width:100%;height:36px"></div>
+        <div><label for="fbTo" style="display:block;font-weight:600;margin-bottom:4px">WhatsApp number</label>
+          <div class="phone" style="grid-template-columns:132px minmax(0,1fr)"><select id="fbCc" aria-label="Country code"></select><input id="fbTo" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="fbMsg"></div>
+          <p class="wa-msg" id="fbMsg" role="status" style="margin-top:var(--s-2)"></p></div>
+        <p class="muted" style="font-size:var(--t-xs);margin:0">Faheen will be allowed to manage this WhatsApp account and send messages from this number.</p>
+      </div>
+      <div class="wz-foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="fbAllow" value="allow" disabled>Allow</button></div>
+    </form>
+  </dialog>
 </main>
 <script src="assets/shell.js"></script>
 <script src="assets/campaigns.js"></script>
@@ -181,39 +263,109 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
   $("generic").hidden = true; $("wa").hidden = false;
   const fmt = n => Number(n || 0).toLocaleString("en-IN");
   const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
-  const DO = [["Signed you in to Facebook", "On Meta's window. Faheen never sees your password."], ["Took your access token from Meta", "Saved encrypted on Faheen's server. You never copy it."],
-    ["Linked your WhatsApp Business account", "So Faheen can send for your business."], ["Registered your number on the WhatsApp API", "Ready to send templates and replies."], ["Turned on delivery and reply updates", "Sent, delivered, read and replies show up here."]];
-  const steps = (el, done, now = -1) => el.innerHTML = DO.map(([t, p], i) => `<li class="${i < done ? "done" : i === now ? "now" : ""}"><i>${i < done ? "✓" : i + 1}</i><div><b>${t}</b><p>${p}</p></div></li>`).join("");
-  steps($("waDo"), 0);
-  const admin = (S.get("profile", {}).role || "") === "Admin";
-  $("waMetaP").hidden = !admin;
-  $("waMeta").innerHTML = W.META_STEPS.map((s, i) => `<li class="${s.done ? "done" : ""}"><i>${s.done ? "✓" : i + 1}</i><div><b>${s.title}</b><p>${s.text}</p></div></li>`).join("");
-  // Countries: dial code and how many digits the local number has
+  const li = (done, now, n, t, p) => `<li class="${done ? "done" : now ? "now" : ""}"><i>${done ? "✓" : n}</i><div><b>${t}</b><p>${p}</p></div></li>`;
+  const CHECKS = [["token", "Access token received", "Faheen got your token from Meta and saved it encrypted."], ["found", "Your number found", "Faheen finds your master number in your WhatsApp account."],
+    ["verified", "Number verified by Meta", "Meta confirms you own the number with the code it sent."], ["name", "Display name approved", "Meta checks the business name your customers will see."],
+    ["live", "WhatsApp API switched on", "Your number can now send to customers through Faheen."]];
+  const checks = (el, c = {}, busy = false) => { const first = CHECKS.findIndex(([k]) => !c[k]); el.innerHTML = CHECKS.map(([k, t, p], i) => li(c[k], busy && i === first, i + 1, t, p)).join(""); };
+  checks($("waNext"));
+  $("waMetaP").hidden = (S.get("profile", {}).role || "") !== "Admin";
+  $("waMeta").innerHTML = W.META_STEPS.map((m, i) => li(m.done, false, i + 1, m.title, m.text)).join("");
+
+  // Country code + number, digits only, length checked per country
   const CC = [["🇮🇳", "India", "91", [10]], ["🇦🇪", "UAE", "971", [9]], ["🇸🇦", "Saudi Arabia", "966", [9]], ["🇶🇦", "Qatar", "974", [8]], ["🇴🇲", "Oman", "968", [8]], ["🇰🇼", "Kuwait", "965", [8]], ["🇧🇭", "Bahrain", "973", [8]],
     ["🇸🇬", "Singapore", "65", [8]], ["🇲🇾", "Malaysia", "60", [9, 10]], ["🇬🇧", "UK", "44", [10]], ["🇺🇸", "US", "1", [10]], ["🇨🇦", "Canada", "1", [10]], ["🇦🇺", "Australia", "61", [9]]];
-  $("waCc").innerHTML = CC.map(([f, n, c], i) => `<option value="${i}" aria-label="${n} +${c}">${f} +${c}</option>`).join("");
-  const country = () => CC[+$("waCc").value];
-  const check = (loud) => {
-    const [, name, , len] = country(), max = Math.max(...len);
-    const d = $("waTo").value.replace(/\D/g, "").slice(0, max);
-    if ($("waTo").value !== d) $("waTo").value = d; $("waTo").maxLength = max;
-    const ok = len.includes(d.length);
-    $("waSend").disabled = !ok;
-    $("waMsg").className = "wa-msg" + (!ok && loud && d ? " bad" : "");
-    $("waMsg").textContent = ok ? "" : d && loud ? `Mobile numbers in ${name} have ${len.join(" or ")} digits. You've entered ${d.length}.` : "";
-    return ok ? country()[2] + d : null;
+  const phone = (sel, inp, msg, onChange = () => {}) => {
+    $(sel).innerHTML = CC.map(([f, n, c], i) => `<option value="${i}" aria-label="${n} +${c}">${f} +${c}</option>`).join("");
+    const cc = () => CC[+$(sel).value];
+    const read = loud => {
+      const [, name, code, len] = cc(), d = $(inp).value.replace(/\D/g, "").slice(0, Math.max(...len));
+      if ($(inp).value !== d) $(inp).value = d;
+      $(inp).maxLength = Math.max(...len); $(inp).placeholder = "Number without " + code;
+      const ok = len.includes(d.length);
+      if (loud || ok) { $(msg).className = "wa-msg" + (!ok && d ? " bad" : ""); $(msg).textContent = !ok && d ? `Mobile numbers in ${name} have ${len.join(" or ")} digits. You've entered ${d.length}.` : ""; }
+      onChange(ok); return ok ? code + d : null;
+    };
+    $(inp).oninput = () => read(false); $(inp).onblur = () => read(true); $(sel).onchange = () => read(true);
+    read(false); return { read, cc };
   };
-  $("waTo").oninput = () => check(false); $("waTo").onblur = () => check(true); $("waCc").onchange = () => check(true);
+
+  // Main way: Facebook's window
+  const path = tok => { $("pathFb").hidden = tok; $("pathTok").hidden = !tok; $("waSetupSub").textContent = tok ? "For businesses that already have a Meta app and token." : "Takes about a minute. Faheen does the setup with Meta."; if (tok) go(1); };
+  $("toTok").onclick = () => path(true);
+  const fbNum = phone("fbCc", "fbTo", "fbMsg", ok => $("fbAllow").disabled = !ok || !$("fbBiz").value.trim());
+  $("fbBiz").oninput = () => fbNum.read(false);
+  const working = () => { $("waAttn").hidden = true; checks($("waNext"), {}, true); };
+  const failed = e => { $("waAttn").hidden = false; $("waAttn").textContent = e.message; checks($("waNext")); };
+  $("fbGo").onclick = async () => {
+    if (W.facebookLive()) {
+      const b = $("fbGo"); b.disabled = true; b.textContent = "Waiting for Facebook…"; working();
+      try { paint(await W.connectFacebook()); S.track?.("whatsapp_connected"); } catch (e) { failed(e); }
+      b.disabled = false; b.textContent = "Continue with Facebook"; return;
+    }
+    $("fbBiz").value = $("fbBiz").value || S.get("workspace", {}).name || ""; fbNum.read(false); $("fbDlg").showModal(); $("fbTo").focus();
+  };
+  $("fbDlg").onclose = async () => {
+    if ($("fbDlg").returnValue !== "allow") return;
+    const num = fbNum.read(true); if (!num) return;
+    const b = $("fbGo"); b.disabled = true; b.textContent = "Setting up…"; working();
+    try { paint(await W.previewFacebook(num, $("fbBiz").value.trim())); S.track?.("whatsapp_connected"); } catch (e) { failed(e); }
+    b.disabled = false; b.textContent = "Continue with Facebook";
+  };
+
+  // Backup way: own token
+  let step = 1;
+  const master = phone("mCc", "mTo", "mMsg", ok => { if (step === 2) $("wzNext").disabled = !ok; });
+  const tokOk = () => W.TOKEN_RE.test($("waTok").value.trim());
+  const go = n => {
+    step = n;
+    [1, 2, 3].forEach(i => $("wz" + i).hidden = i !== n);
+    [...$("wz").children].forEach((el, i) => { el.classList.toggle("done", i + 1 < n); i + 1 === n ? el.setAttribute("aria-current", "step") : el.removeAttribute("aria-current"); });
+    $("wzNext").textContent = n === 1 ? "I've done these" : n === 2 ? "Next" : "Connect WhatsApp";
+    $("wzNext").disabled = n === 2 ? !master.read(false) : n === 3 ? !tokOk() : false;
+    (n === 2 ? $("mTo") : n === 3 ? $("waTok") : null)?.focus();
+  };
+  $("wzBack").onclick = () => step === 1 ? path(false) : go(step - 1);
+  $("waTok").oninput = () => {
+    const v = $("waTok").value, clean = v.replace(/\s+/g, "");
+    if (clean !== v) $("waTok").value = clean;
+    const ok = tokOk(); $("wzNext").disabled = !ok;
+    $("tokMsg").className = "wa-msg" + (!ok && clean ? " bad" : "");
+    $("tokMsg").textContent = !clean ? "" : ok ? "Looks like a Meta token." : !clean.startsWith("EAA") ? "A Meta access token starts with EAA. Copy it again from System users." : "This looks cut short. Copy the whole token again.";
+  };
+  $("tokShow").onclick = () => { const show = $("waTok").type === "password"; $("waTok").type = show ? "text" : "password"; $("tokShow").textContent = show ? "Hide" : "Show"; $("tokShow").setAttribute("aria-pressed", show); };
+  $("wzNext").onclick = async () => {
+    if (step < 3) return go(step + 1);
+    const b = $("wzNext"); b.disabled = true; b.textContent = "Checking with Meta…"; working();
+    try { const a = await W.connectToken($("waTok").value, master.read(true)); $("waTok").value = ""; S.track?.("whatsapp_connected"); paint(a); }
+    catch (e) { failed(e); b.disabled = false; b.textContent = "Connect WhatsApp"; }
+  };
+
+  // Connected: test message
+  const test = phone("waCc", "waTo", "waMsg", ok => $("waSend").disabled = !ok);
+  $("waTestForm").onsubmit = async e => {
+    e.preventDefault(); const to = test.read(true); if (!to) return;
+    const b = $("waSend"); b.disabled = true; b.textContent = "Sending…";
+    try { paint(await W.sendTest(to)); b.textContent = "Send test"; test.read(false); $("waMsg").className = "wa-msg"; $("waMsg").textContent = `Sent to +${test.cc()[2]} ${$("waTo").value}. Check WhatsApp on that phone.`; S.track?.("message_sent", "whatsapp", 1); }
+    catch (err) { b.textContent = "Send test"; $("waMsg").className = "wa-msg bad"; $("waMsg").textContent = err.message; }
+    b.disabled = !test.cc()[3].includes($("waTo").value.length);
+  };
+
+  let poll = null, was = null;
   const paint = a => {
-    const on = !!a.connected || a.state === "needs-attention";
-    $("status").textContent = a.state === "needs-attention" ? "Needs attention" : on ? "Connected" : "Not connected";
-    $("status").className = "badge " + (a.state === "needs-attention" ? "attn" : on ? "on" : "plain");
-    $("waOff").hidden = on; $("waOn").hidden = !on; $("waKpis").hidden = !on; $("waLogP").hidden = !on;
-    $("waTest").hidden = !a.test || S.guest;
-    $("waTest").textContent = "Test mode: Faheen's Meta app is still waiting for Meta's approval, so connecting is simulated in this browser and no real WhatsApp messages are sent yet.";
-    $("waAttn").hidden = a.state !== "needs-attention"; $("waAttn").textContent = a.problem || "";
-    steps($("waDo"), on ? DO.length : 0); $("waDoSub").textContent = on ? "All done when you connected" : "After you sign in on Meta's window";
-    if (a.state === "needs-attention") { $("waOff").hidden = false; $("waConnect").textContent = "Reconnect with Facebook"; }
+    const st = a.state, on = st === "connected", wait = st === "waiting" || (st === "needs-attention" && a.checks);
+    $("status").textContent = on ? "Connected" : st === "waiting" ? "Waiting for Meta" : st === "needs-attention" ? "Needs attention" : "Not connected";
+    $("status").className = "badge " + (on ? "on" : st === "not-connected" ? "plain" : "attn");
+    $("waTest").hidden = !a.preview;
+    $("waAttn").hidden = !a.problem; $("waAttn").textContent = a.problem || "";
+    $("waSetup").hidden = on || wait; $("waWait").hidden = !wait; $("waOn").hidden = !on; $("waKpis").hidden = !on; $("waLogP").hidden = !on; $("waNextP").hidden = wait;
+    $("waNextT").textContent = on ? "Set up with Meta" : "What Faheen does next";
+    $("waNextT").nextElementSibling.textContent = on ? "Everything Meta needed is done" : "Faheen does these with Meta for you";
+    if (wait) { checks($("waChecks"), a.checks, st === "waiting"); $("waWaitSub").textContent = `${a.number} · ${a.name || ""}`; }
+    checks($("waNext"), on ? { token: 1, found: 1, verified: 1, name: 1, live: 1 } : {});
+    clearInterval(poll); if (wait) poll = setInterval(refresh, a.preview ? 1000 : 30000);
+    if (on && was === "waiting") { $("waDone").hidden = false; $("waDone").textContent = `Meta has switched on WhatsApp for ${a.number}. It's now your master number: messages to your customers go from it.`; }
+    was = st;
     if (!on) return;
     $("waNumber").textContent = a.number; $("waName").textContent = a.name;
     const q = { GREEN: "High quality", YELLOW: "Medium quality", RED: "Low quality" }[a.quality] || "Quality pending";
@@ -225,32 +377,12 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
     $("waLog").innerHTML = r.length ? r.map(x => `<li><span>${x.kind === "reply" ? "Reply from " + x.from : "Test message to " + x.to}${x.reason ? " · " + x.reason : ""}<br><span class="muted">${ago(x.at)}</span></span><span class="badge ${x.status === "failed" ? "attn" : "plain"}">${x.status[0].toUpperCase() + x.status.slice(1)}</span></li>`).join("")
       : `<li><span class="muted">No messages yet. Send a test to see it here.</span></li>`;
   };
-  try { paint(await W.status()); } catch (e) { $("waAttn").hidden = false; $("waAttn").textContent = e.message; }
-  $("waConnect").onclick = async () => {
-    const b = $("waConnect"), t = b.textContent; b.disabled = true; b.textContent = "Waiting for Facebook…";
-    $("waAttn").hidden = true; $("waDone").hidden = true; $("waDoSub").textContent = "Working on it now";
-    let i = 0; steps($("waDo"), 0, 0);
-    const tick = setInterval(() => { if (i < DO.length - 1) { i++; steps($("waDo"), i, i); } }, 700);
-    try {
-      const a = await W.connect(); clearInterval(tick);
-      for (; i <= DO.length; i++) { steps($("waDo"), i, i); await new Promise(r => setTimeout(r, 250)); }
-      paint(a); S.track?.("whatsapp_connected");
-      $("waDone").hidden = false;
-      $("waDone").textContent = `WhatsApp is connected. Faheen signed you in to Facebook, took your access token from Meta and set up the WhatsApp API for ${a.number}. You don't need any API keys.`;
-    } catch (e) { clearInterval(tick); steps($("waDo"), 0); $("waDoSub").textContent = "After you sign in on Meta's window"; $("waAttn").hidden = false; $("waAttn").textContent = e.message; }
-    b.disabled = false; b.textContent = t;
-  };
-  $("waTestForm").onsubmit = async e => {
-    e.preventDefault(); const to = check(true); if (!to) return;
-    const b = $("waSend"); b.disabled = true; b.textContent = "Sending…";
-    try { paint(await W.sendTest(to)); b.textContent = "Send test"; check(false); $("waMsg").className = "wa-msg"; $("waMsg").textContent = `Sent to +${country()[2]} ${$("waTo").value}. Check WhatsApp on that phone. Delivered and read show up under Recent activity.`; S.track?.("message_sent", "whatsapp", 1); }
-    catch (err) { $("waMsg").className = "wa-msg bad"; $("waMsg").textContent = err.message; }
-    b.textContent = "Send test"; b.disabled = !country()[3].includes($("waTo").value.length);
-  };
-  $("waOffBtn").onclick = async () => {
-    if (!confirm("Disconnect this WhatsApp number from Faheen? Flows that send on WhatsApp will stop until you connect again.")) return;
-    $("waDone").hidden = true; paint(await W.disconnect()); $("waConnect").textContent = "Connect with Facebook";
-  };
+  async function refresh() { try { paint(await W.status()); } catch (e) { $("waAttn").hidden = false; $("waAttn").textContent = e.message; } }
+  $("waCheck").onclick = refresh;
+  const reset = async () => { clearInterval(poll); $("waDone").hidden = true; paint(await W.disconnect()); path(false); };
+  $("waRedo").onclick = reset;
+  $("waOffBtn").onclick = async () => { if (confirm("Disconnect your master number from Faheen? Flows that send on WhatsApp stop until you connect again.")) reset(); };
+  await refresh();
 }
 </script>
 </body>
