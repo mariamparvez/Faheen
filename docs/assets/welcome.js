@@ -21,7 +21,7 @@
   const style = document.createElement("style");
   style.textContent = `
   #welcome { width: min(560px, calc(100% - 32px)); max-width: none; }
-  #welcome .wl { padding: 24px; position: relative; display: flex; flex-direction: column; gap: 16px; height: min(624px, calc(100dvh - 32px)); box-sizing: border-box; }
+  #welcome .wl { padding: 24px; position: relative; display: flex; flex-direction: column; gap: 16px; min-height: min(624px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; }
   #welcome #wlBody { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
   #welcome .wl-err:empty { display: none; }
   @media (max-width: 600px) { #welcome .wl { padding: 16px; } #welcome .wl-foot { gap: 8px; } }
