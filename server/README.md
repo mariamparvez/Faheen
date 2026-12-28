@@ -49,3 +49,28 @@ Then:
 ## Test
 
 `node server/test.mjs` runs the whole flow against a fake Razorpay and fake Google sign-in keys.
+
+## WhatsApp (Meta Embedded Signup)
+
+Faheen owns one Meta app. Businesses never make an app or copy a token: they click **Connect with Facebook** on Channels › WhatsApp, sign in on Meta's window, pick their business and number, and Faheen's server swaps Meta's one-time code for their token (`server/whatsapp.js`). Tokens are stored encrypted; message text is never stored, only counts.
+
+Steps only you can do (each needs your sign-in, documents or Meta's review):
+
+1. **Create the app**: developers.facebook.com → My Apps → Create app → Business type → add the **WhatsApp** product. Note the App ID and App secret (Settings › Basic).
+2. **Business verification**: Meta Business Settings › Security Centre → Start verification (GST or Udyam certificate, business address and phone). Usually 2–10 working days.
+3. **App review for advanced access**: request `whatsapp_business_management` and `whatsapp_business_messaging`, with a short screen recording of the Connect flow (the test-mode portal is fine for this). Usually 3–14 days.
+4. **Tech Provider**: in the app's WhatsApp › Quickstart, follow "Become a Tech Provider" (needs steps 2 and 3).
+5. **Embedded Signup configuration**: Facebook Login for Business › Configurations → Create → login variation "WhatsApp Embedded Signup", assets: WhatsApp accounts. Copy the **Configuration ID**.
+6. **Webhook**: WhatsApp › Configuration → Callback URL `https://<your worker>/v1/whatsapp/webhook`, Verify token = the `WA_VERIFY_TOKEN` you set below, subscribe to `messages`.
+7. **Allowed domains**: Facebook Login for Business › Settings → add `mariamparvez.github.io` to Allowed domains for the JavaScript SDK.
+
+Then:
+
+```bash
+cd server
+wrangler secret put META_APP_SECRET   # paste from Settings › Basic
+wrangler secret put WA_VERIFY_TOKEN   # any long random string, same as step 6
+wrangler secret put WA_ENC_KEY        # openssl rand -base64 32
+```
+
+Put the App ID in `META_APP_ID` (wrangler.toml) and in `docs/assets/shell.js` (`META_APP_ID`, `WA_CONFIG_ID`). Until those are filled the WhatsApp page runs in test mode. Tests: `node server/test-whatsapp.mjs`.

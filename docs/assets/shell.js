@@ -11,8 +11,11 @@
   const ADMIN_API = "";
   // OAuth client ID (Google Cloud → APIs & Services → Credentials) for "Connect your Google account". Empty = connecting is off.
   const GOOGLE_CLIENT_ID = "";
+  // Faheen's own Meta app (developers.facebook.com) and its WhatsApp Embedded Signup configuration id.
+  // Empty = WhatsApp connecting runs in test mode until Meta approves the app.
+  const META_APP_ID = "", WA_CONFIG_ID = "";
   const S = {
-    guest, billingApi: BILLING_API, adminApi: ADMIN_API, googleClientId: GOOGLE_CLIENT_ID,
+    guest, billingApi: BILLING_API, adminApi: ADMIN_API, googleClientId: GOOGLE_CLIENT_ID, metaAppId: META_APP_ID, waConfigId: WA_CONFIG_ID,
     get(k, d) { if (guest) return d; try { const v = localStorage.getItem("faheen:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { if (guest) return; try { localStorage.setItem("faheen:" + k, JSON.stringify(v)); } catch {} syncSoon(k); },
   };

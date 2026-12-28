@@ -10,9 +10,10 @@
 //   POST /v1/webhook           Razorpay → server, signed with the webhook secret
 //   GET  /v1/bot/:uid          public: is this business's chatbot switched on?
 //   GET  /v1/admin/summary     admin only: businesses by state and monthly revenue
+//   /v1/whatsapp/*             connect WhatsApp through Meta, test sends, delivery webhook (whatsapp.js)
 //
-// Secrets (wrangler secret put …): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET
-// Vars (wrangler.toml): RAZORPAY_PLAN_ID, FIREBASE_PROJECT_ID, ADMIN_EMAIL, ALLOWED_ORIGINS
+// Secrets (wrangler secret put …): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, META_APP_SECRET, WA_VERIFY_TOKEN, WA_ENC_KEY
+// Vars (wrangler.toml): RAZORPAY_PLAN_ID, FIREBASE_PROJECT_ID, ADMIN_EMAIL, ALLOWED_ORIGINS, META_APP_ID, GRAPH_VERSION
 // KV binding: SUBS
 
 export const PRICE = 150;              // rupees a month
@@ -34,6 +35,7 @@ function cors(req, env) {
 
 /* ---------- Firebase ID token (Google sign-in) ---------- */
 import { verifyIdToken, resetKeyCache, HttpError } from "./firebase-token.js";
+import { route as whatsapp } from "./whatsapp.js";
 export { verifyIdToken, resetKeyCache };
 
 /* ---------- Razorpay ---------- */
@@ -87,6 +89,9 @@ async function account(env, user) {
 async function route(req, env, fetcher) {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "");
   const auth = async () => verifyIdToken((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), env.FIREBASE_PROJECT_ID, fetcher);
+
+  // WhatsApp (Meta Embedded Signup): see whatsapp.js
+  const wa = await whatsapp(req, env, path, auth, fetcher); if (wa) return wa;
 
   if (req.method === "GET" && path === "/v1/status") {
     const acct = await account(env, await auth());

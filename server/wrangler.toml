@@ -8,6 +8,8 @@ ADMIN_EMAIL = "designwithmariam@gmail.com"
 ALLOWED_ORIGINS = "https://mariamparvez.github.io"
 # Fill in after creating the ₹150 monthly plan in the Razorpay dashboard (Subscriptions → Plans)
 RAZORPAY_PLAN_ID = ""
+META_APP_ID = ""
+GRAPH_VERSION = "v23.0"
 
 # Create with: npx wrangler kv namespace create SUBS   — then paste the id it prints here
 [[kv_namespaces]]
@@ -18,3 +20,6 @@ id = ""
 #   npx wrangler secret put RAZORPAY_KEY_ID
 #   npx wrangler secret put RAZORPAY_KEY_SECRET
 #   npx wrangler secret put RAZORPAY_WEBHOOK_SECRET
+#   npx wrangler secret put META_APP_SECRET
+#   npx wrangler secret put WA_VERIFY_TOKEN
+#   npx wrangler secret put WA_ENC_KEY

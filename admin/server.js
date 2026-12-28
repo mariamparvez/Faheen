@@ -14,7 +14,7 @@ import { verifyIdToken, HttpError } from "../server/firebase-token.js";
 export const CHANNELS = ["call", "whatsapp", "messaging", "email", "ai"];
 // What the app may report. Each is a count; nothing else is accepted.
 export const EVENTS = {
-  signup: [], login: [], workspace_setup: [], google_connected: [], autopay_on: [], autopay_off: [],
+  signup: [], login: [], workspace_setup: [], google_connected: [], whatsapp_connected: [], autopay_on: [], autopay_off: [],
   flow_saved: [], flow_launched: CHANNELS, message_sent: CHANNELS, bot_reply: ["ai"], lead_captured: ["ai"],
   error: ["connect", "send", "ai", "billing", "other"],
 };
