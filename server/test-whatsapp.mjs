@@ -18,7 +18,7 @@ const store = new Map();
 const KV = { get: async k => store.get(k) ?? null, put: async (k, v) => void store.set(k, v), delete: async k => void store.delete(k), list: async ({ prefix }) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) };
 const env = { SUBS: KV, FIREBASE_PROJECT_ID: PID, META_APP_ID: "111", META_APP_SECRET: "appsecret", WA_VERIFY_TOKEN: "verify-me", WA_ENC_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"), GRAPH_VERSION: "v23.0", ALLOWED_ORIGINS: "https://mariamparvez.github.io" };
 const calls = []; let expired = false;
-const GOOD = "EAA" + "x".repeat(60), SYSU = "EAA" + "z".repeat(60), NOSCOPE = "EAA" + "y".repeat(60);
+const GOOD = "EAA" + "x".repeat(60), SYSU = "EAA" + "s".repeat(60), NOSCOPE = "EAA" + "y".repeat(60);
 let meta = { code_verification_status: "VERIFIED", name_status: "PENDING_REVIEW", status: "PENDING", quality_rating: "UNKNOWN" };
 const fetcher = async (url, init = {}) => {
   if (url.includes("googleapis.com")) return new Response(JSON.stringify({ keys: [jwk] }));
