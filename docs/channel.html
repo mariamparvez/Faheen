@@ -76,6 +76,13 @@
   #idToggle { margin-top: var(--s-3); }
   .linkbtn { border: 0; background: none; padding: 0; font: 600 var(--t-ui)/1.4 var(--font-ui); color: var(--accent-text); text-decoration: underline; cursor: pointer; }
   .wa .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .wa-kpi { flex-direction: row; align-items: center; gap: var(--s-3); padding: var(--s-4); }
+  .wa-kpi > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .wa-kpi .kpi-value { font-size: var(--t-xl); }
+  .wa-ic { width: 40px; height: 40px; flex: none; border-radius: var(--r-md); display: grid; place-items: center; background: var(--accent-wash); color: var(--accent-text); }
+  .wa-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wa-kpi.read .wa-ic { background: var(--accent); color: var(--on-accent); }
+  .wa-kpi.bad .wa-ic { background: var(--danger-wash); color: var(--danger-text); }
   .wa-num { display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4); flex-wrap: wrap; }
   .wa-num .big { font: 700 var(--t-xl)/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
   .wa-test { padding: var(--s-4); display: grid; gap: var(--s-2); border-top: 1px solid var(--border); }
@@ -334,8 +341,14 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
     $("waQuality").textContent = { GREEN: "High quality", YELLOW: "Medium quality", RED: "Low quality" }[a.quality] || "Quality pending";
     $("waQuality").className = "badge " + (a.quality === "GREEN" ? "on" : "attn");
     const c = a.counts || {};
-    $("waKpis").innerHTML = [["Sent", c.sent], ["Delivered", c.delivered], ["Read", c.read], ["Failed", c.failed], ["Replies", c.received]]
-      .map(([l, v]) => `<div class="kpi"><span class="kpi-label">${l}</span><span class="kpi-value">${fmt(v)}</span></div>`).join("");
+    const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    $("waKpis").innerHTML = [
+      ["Sent", c.sent, "", '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>'],
+      ["Delivered", c.delivered, "", '<path d="m2 12 5 5L17 7"/><path d="m11 16 1 1L22 7"/>'],
+      ["Read", c.read, "read", '<path d="m2 12 5 5L17 7"/><path d="m11 16 1 1L22 7"/>'],
+      ["Failed", c.failed, "bad", '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'],
+      ["Replies", c.received, "", '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>'],
+    ].map(([l, v, t, d]) => `<div class="kpi wa-kpi ${t}"><span class="wa-ic">${ic(d)}</span><div><span class="kpi-label">${l}</span><span class="kpi-value">${fmt(v)}</span></div></div>`).join("");
     const r = a.recent || [];
     $("waLog").innerHTML = r.length ? r.map(x => `<li><span>${x.kind === "reply" ? "Reply from " + x.from : "Test to " + x.to}${x.reason ? " · " + x.reason : ""}<br><span class="muted">${ago(x.at)}</span></span><span class="badge ${x.status === "failed" ? "attn" : "plain"}">${x.status[0].toUpperCase() + x.status.slice(1)}</span></li>`).join("")
       : `<li><span class="muted">No messages yet.</span></li>`;
