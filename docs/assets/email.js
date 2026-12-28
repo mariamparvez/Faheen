@@ -62,8 +62,18 @@ export function mount() {
   // Step 2: newsletter builder
   $("emAdd").innerHTML = Object.entries(BLOCKS).map(([k, [l, d]]) => `<button type="button" data-add="${k}">${ic(d)}${l}</button>`).join("");
   $("emAdd").onclick = e => { const b = e.target.closest("[data-add]"); if (!b) return; st.blocks.push(BLOCKS[b.dataset.add][2]()); save(); paper(); };
-  $("emColors").innerHTML = COLORS.map(c => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join("");
-  $("emColors").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; st.color = b.dataset.c; save(); paper(); sig(); };
+  // Preset swatches plus the brand's own colour: a picker and a hex field.
+  const setColor = c => { st.color = c; save(); paper(); sig(); paintColors(); };
+  const paintColors = () => {
+    const own = !COLORS.includes(st.color);
+    $("emColors").innerHTML = COLORS.map(c => `<button type="button" style="background:${c}" data-c="${c}" aria-pressed="${c === st.color}" aria-label="Colour ${c}"></button>`).join("")
+      + `<label class="em-pick" aria-pressed="${own}" title="Your brand colour" style="background:${own ? st.color : "conic-gradient(#e5484d,#f5a524,#46a758,#0090ff,#8e4ec6,#e5484d)"}"><input type="color" id="emPick" value="${st.color}" aria-label="Pick your brand colour"></label>`
+      + `<input class="em-hex" id="emHex" value="${st.color}" maxlength="7" spellcheck="false" aria-label="Brand colour hex code">`;
+    $("emPick").oninput = e => setColor(e.target.value);
+    $("emHex").onchange = e => { let v = e.target.value.trim(); if (!v.startsWith("#")) v = "#" + v; if (/^#[0-9a-f]{6}$/i.test(v)) setColor(v.toLowerCase()); else e.target.value = st.color; };
+  };
+  paintColors();
+  $("emColors").onclick = e => { const b = e.target.closest("[data-c]"); if (b) setColor(b.dataset.c); };
   $("emReset").onclick = () => { Object.assign(st, SAMPLE()); save(); $("emSubj").value = st.subject; paper(); };
   $("emSubj").value = st.subject; $("emSubj").oninput = () => { st.subject = $("emSubj").value; save(); ok(); };
 
@@ -123,10 +133,11 @@ export function mount() {
 
   // Write with AI: the business's own Gemini key (Settings › AI) drafts the subject and blocks.
   // Tries the chosen model first; if it isn't available on the key (e.g. Neon without billing), falls back to Hydrogen, then Flash.
-  // Two Gemini models: Hydrogen has a free tier; Neon (paid, $3/$15 per 1M tokens, ~₹1 a draft on 29 Dec 2026) writes best. Google bills the business.
+  // Three Gemini models: Hydrogen and Helium (Dec 2026) have free tiers; Neon is paid only ($3/$15 per 1M tokens, ~₹1 a draft) and writes best. Google bills the business.
   const MODELS = [
     { id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", tag: "Free" },
-    { id: "gemini-4-neon", name: "Gemini 4 Neon", tag: "~₹1 a draft" },
+    { id: "gemini-helium", name: "Gemini Helium", tag: "Free · newer" },
+    { id: "gemini-4-neon", name: "Gemini 4 Neon", tag: "Paid · best for writing" },
   ];
   let model = S().get("emailModel", MODELS[0].id);
   const paintModels = () => { $("aiModel").innerHTML = MODELS.map(m => `<button type="button" role="radio" aria-checked="${m.id === model}" data-m="${m.id}"><b>${m.name}</b><i>${m.tag}</i></button>`).join(""); };
@@ -179,7 +190,7 @@ Reply with JSON only: {"subject": "under 60 characters", "blocks": [{"type": "he
 Use 4 to 7 blocks: one heading first, short text blocks of 1 to 3 sentences, exactly one button with a 2 to 4 word label. No emojis, no made-up prices or dates.`;
     const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 1200, responseMimeType: "application/json" } });
     let last = 0;
-    for (const m of [first, "gemini-4-hydrogen", "gemini-flash-latest"].filter((x, i, a) => a.indexOf(x) === i)) {
+    for (const m of [first, "gemini-helium", "gemini-4-hydrogen", "gemini-flash-latest"].filter((x, i, a) => a.indexOf(x) === i)) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body, signal: AbortSignal.timeout(60000) }).catch(() => null);
       if (!r) continue;
       if (!r.ok) { last = r.status; if (last === 401 || (last === 400 && m !== first)) break; continue; }
