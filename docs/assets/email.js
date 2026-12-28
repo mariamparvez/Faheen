@@ -37,7 +37,7 @@ const STEPS = [
   ["Who is it from?", "Emails go out from your own inbox.", "Continue"],
   ["Build your newsletter", "Click any text to edit it. Hover a block to move or remove it.", "Continue"],
   ["Your signature", "Added to the end of every email.", "Continue"],
-  ["Send it", "Each person gets their own copy from your address.", "Send"],
+  ["Send it", "Send to a list now, or use this email in a flow.", "Send"],
 ];
 
 export function mount() {
@@ -125,6 +125,24 @@ export function mount() {
   // Step 4: send
   const people = () => [...new Set(st.to.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean))];
   $("emTo").value = st.to;
+  // The list can come from typing, a CSV saved from Excel, or a shared Google Sheet: every email address in it is picked out.
+  const take = text => {
+    const found = String(text).match(/[^\s@,;"'<>]+@[^\s@,;"'<>]+\.[a-z]{2,}/gi) || [];
+    const all = [...new Set([...people(), ...found.map(x => x.toLowerCase())])];
+    st.to = all.join("\n"); $("emTo").value = st.to; save(); recips();
+    $("emMsg").className = "wa-msg"; if (!$("emMsg").textContent) $("emMsg").textContent = found.length ? `Added ${found.length} address${found.length > 1 ? "es" : ""}.` : "No email addresses found there.";
+  };
+  $("emSrc").onclick = e => { const b = e.target.closest("[data-src]"); if (!b) return;
+    [...$("emSrc").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    $("emFile").hidden = b.dataset.src !== "file"; $("emSheet").hidden = b.dataset.src !== "sheet"; };
+  $("emFileIn").onchange = async e => { const f = e.target.files[0]; if (f) take(await f.text()); };
+  $("emSheetLoad").onclick = async () => {
+    const m = $("emSheetIn").value.match(/\/spreadsheets\/d\/([\w-]+)/), gid = ($("emSheetIn").value.match(/[#&?]gid=(\d+)/) || [])[1];
+    if (!m) { $("emMsg").className = "wa-msg bad"; $("emMsg").textContent = "That doesn't look like a Google Sheets link."; return; }
+    $("emMsg").className = "wa-msg"; $("emMsg").textContent = "Loading the sheet…";
+    try { const r = await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? "&gid=" + gid : ""}`); if (!r.ok) throw 0; $("emMsg").textContent = ""; take(await r.text()); }
+    catch { $("emMsg").className = "wa-msg bad"; $("emMsg").textContent = "Couldn't read that sheet. Check it's shared as \u201cAnyone with the link can view\u201d."; }
+  };
   $("emTo").oninput = () => { st.to = $("emTo").value; save(); recips(); };
   function recips() {
     const all = people(), good = all.filter(x => EMAIL_RE.test(x));

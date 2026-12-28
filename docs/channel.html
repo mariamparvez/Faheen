@@ -149,6 +149,7 @@
   .em-sig a { color: inherit; }
   .em-sig.bar { border-left: 3px solid var(--sig, #2e7a62); padding-left: 12px; }
   .em-sig.plain .ph { display: none; }
+  .em-import { display: grid; gap: 6px; max-width: 760px; margin-bottom: var(--s-3); } .em-import small { color: var(--text-secondary); font-size: var(--t-xs); }
   .em-to { display: grid; gap: var(--s-2); max-width: 760px; }
   .em-to textarea { min-height: 96px; font-family: ui-monospace, monospace; font-size: var(--t-sm); }
   .em-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -242,6 +243,9 @@
         </div>
 
         <div class="wz-pane" id="em4" hidden>
+          <div class="em-styles" role="group" aria-label="Where the list comes from" id="emSrc"><button type="button" data-src="type" aria-pressed="true">Type emails</button><button type="button" data-src="file" aria-pressed="false">Excel or CSV</button><button type="button" data-src="sheet" aria-pressed="false">Google Sheet</button></div>
+          <div class="em-import" id="emFile" hidden><input type="file" id="emFileIn" accept=".csv,text/csv"><small>In Excel: File › Save as › CSV. Faheen picks out every email address.</small></div>
+          <div class="em-import" id="emSheet" hidden><div class="tok"><input type="url" id="emSheetIn" placeholder="https://docs.google.com/spreadsheets/d/…"><button class="btn" type="button" id="emSheetLoad">Load</button></div><small>Share the sheet as "Anyone with the link can view".</small></div>
           <div class="em-to">
             <label for="emTo" style="font:600 var(--t-ui)/1.2 var(--font-ui);color:var(--text-secondary)">To · up to 20 people, one per line or comma</label>
             <textarea id="emTo" placeholder="priya@example.com&#10;arun@example.com"></textarea>
