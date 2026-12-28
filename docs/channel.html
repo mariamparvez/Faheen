@@ -303,6 +303,7 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
       try { paint(await W.connectFacebook()); S.track?.("whatsapp_connected"); } catch (e) { failed(e); }
       b.disabled = false; b.textContent = "Continue with Facebook"; return;
     }
+    if (W.live()) { path(true); $("waAttn").hidden = false; $("waAttn").textContent = "One-click Facebook connect switches on once Meta approves Faheen's app. Until then, connect with your access token below and Faheen does the rest."; return; }
     $("fbBiz").value = $("fbBiz").value || S.get("workspace", {}).name || ""; fbNum.read(false); $("fbDlg").showModal(); $("fbTo").focus();
   };
   $("fbDlg").onclose = async () => {

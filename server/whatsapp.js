@@ -81,6 +81,7 @@ export async function route(req, env, path, auth, fetcher) {
   }
 
   if (path === "/v1/whatsapp/webhook" && req.method === "POST") {
+    if (!env.META_APP_SECRET) throw new HttpError(503, "Webhook not set up yet");
     const raw = await req.text(), sig = (req.headers.get("x-hub-signature-256") || "").replace(/^sha256=/, "");
     const k = await crypto.subtle.importKey("raw", enc.encode(env.META_APP_SECRET || ""), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const want = hex(await crypto.subtle.sign("HMAC", k, enc.encode(raw)));

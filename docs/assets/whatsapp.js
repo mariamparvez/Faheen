@@ -3,10 +3,11 @@
 // WhatsApp number and taps Allow. Facebook hands Faheen a one-time code and Faheen's server does the rest: gets the
 // token, links the account, registers the number, then waits for Meta to switch the number on. That number becomes
 // the business's master number. Backup way: paste a system-user token and the number.
-// Until Faheen's server and Meta app are live, the page runs as a labelled preview.
+// The token way is live once WA_API is set; "Continue with Facebook" waits for Faheen's Meta app (META_APP_ID, WA_CONFIG_ID).
+// Guests (interview view) and anything not live run as a labelled preview.
 const S = () => window.FaheenStore;
-const API = () => (S().billingApi || "").replace(/\/$/, "");
-export const live = () => Boolean(S().billingApi);
+const API = () => (S().waApi || "").replace(/\/$/, "");
+export const live = () => Boolean(S().waApi) && !S().guest;
 export const facebookLive = () => live() && Boolean(S().metaAppId && S().waConfigId);
 
 // Where Faheen's own Meta app stands (admin only). Needed later for one-click Embedded Signup.

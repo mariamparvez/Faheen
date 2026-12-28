@@ -14,8 +14,10 @@
   // Faheen's own Meta app (developers.facebook.com) and its WhatsApp Embedded Signup configuration id.
   // Empty = WhatsApp connecting runs in test mode until Meta approves the app.
   const META_APP_ID = "", WA_CONFIG_ID = "";
+  // Faheen's server for WhatsApp (server/ deployed on Vercel). Empty = the WhatsApp page runs as a preview.
+  const WA_API = "https://faheen-api.vercel.app";
   const S = {
-    guest, billingApi: BILLING_API, adminApi: ADMIN_API, googleClientId: GOOGLE_CLIENT_ID, metaAppId: META_APP_ID, waConfigId: WA_CONFIG_ID,
+    guest, billingApi: BILLING_API, adminApi: ADMIN_API, googleClientId: GOOGLE_CLIENT_ID, metaAppId: META_APP_ID, waConfigId: WA_CONFIG_ID, waApi: WA_API,
     get(k, d) { if (guest) return d; try { const v = localStorage.getItem("faheen:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { if (guest) return; try { localStorage.setItem("faheen:" + k, JSON.stringify(v)); } catch {} syncSoon(k); },
   };
