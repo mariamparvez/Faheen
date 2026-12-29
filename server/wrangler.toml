@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [vars]
 FIREBASE_PROJECT_ID = "faheen-56584"
 ADMIN_EMAIL = "designwithmariam@gmail.com"
-ALLOWED_ORIGINS = "https://mariamparvez.github.io"
+ALLOWED_ORIGINS = "https://mariamparvez.github.io,https://faheen.mariamparvez.in"
 # Fill in after creating the ₹150 monthly plan in the Razorpay dashboard (Subscriptions → Plans)
 RAZORPAY_PLAN_ID = ""
 META_APP_ID = ""

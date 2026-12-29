@@ -1,7 +1,7 @@
-/*! Faheen chatbot widget · https://mariamparvez.github.io/Faheen/
+/*! Faheen chatbot widget · https://faheen.mariamparvez.in/
  * One file runs every Faheen chatbot: the floating bubble on a business's website
  * and the live preview inside the builder. Add it to a site with one line:
- *   <script src="https://mariamparvez.github.io/Faheen/widget.js" data-config="…" async></script>
+ *   <script src="https://faheen.mariamparvez.in/widget.js" data-config="…" async></script>
  * Open it from your own button with  Faheen.open()  or any element with  data-faheen-open
  */
 (() => {
@@ -55,7 +55,7 @@
   };
   const sparkOrigins = new Set([
     "https://mariamparvez.in", "https://www.muxion.in", "https://www.desniosense.com",
-    "https://desnio-sense.vercel.app", "https://mariamparvez.github.io",
+    "https://desnio-sense.vercel.app", "https://mariamparvez.github.io", "https://faheen.mariamparvez.in",
   ]);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
@@ -214,7 +214,7 @@
             <form><textarea rows="1" placeholder="Type a message…" aria-label="Message"></textarea>
               ${voiceOK ? `<button class="ib mic" type="button" aria-label="Speak your message" aria-pressed="false">${ICON.mic}</button>` : ""}
               <button class="ib go" aria-label="Send">${ICON.send}</button></form>
-            <p class="brand"><a href="https://mariamparvez.github.io/Faheen/" target="_blank" rel="noopener">Powered by Faheen</a></p>
+            <p class="brand"><a href="https://faheen.mariamparvez.in/" target="_blank" rel="noopener">Powered by Faheen</a></p>
           </section>
         </div>`;
       this.bind();
