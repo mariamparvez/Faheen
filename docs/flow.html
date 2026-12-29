@@ -21,7 +21,9 @@
   .crumbs .home { width: 36px; height: 36px; border-radius: 8px; background: var(--bg-sunken); display: grid; place-items: center; color: var(--text); }
   .crumbs .home svg { width: 18px; height: 18px; }
   .crumbs [aria-current="page"] { color: var(--text); font-weight: 500; }
+  .arrows { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   .arrows ol { display: flex; list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 720px) { .arrows li { width: auto; } .arrows li a { padding-left: 22px; padding-right: 26px; } .arrows .lbl { display: none; } }
   .arrows li { width: 184px; flex: none; } .arrows li a { width: 100%; justify-content: center; padding-left: 24px; padding-right: 24px; }
   @media (max-width: 1240px) { .arrows li { width: 160px; } }
   .arrows li + li { margin-left: -4px; }

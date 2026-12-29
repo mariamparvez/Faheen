@@ -1,8 +1,9 @@
 // Faheen cache: makes the dashboard open instantly and keeps it usable offline.
 // Pages: network first, so a new release shows as soon as it's online; the cached copy is the fallback.
-// CSS, JS, fonts and images: served from cache at once and refreshed in the background.
+// CSS and JS: network first too, so a page never pairs new HTML with an old stylesheet or script.
+// Fonts and images: served from cache at once and refreshed in the background.
 // Never cached: anything that isn't a GET to Faheen itself (Gemini, Claude, Google sign-in, Firebase).
-const VERSION = "faheen-v81";
+const VERSION = "faheen-v83";
 const SHELL = ["index.html", "signed-out.html", "dashboard.html", "files.html", "flow.html", "channel.html", "whatsapp-activity.html", "chatbot.html", "builder.html", "install.html", "crm.html", "settings.html",
   "assets/faheen.css", "assets/auth.css", "assets/shell.js", "assets/campaigns.js", "assets/charts.js", "assets/search.js",
   "assets/account.js", "assets/portal-auth.js", "assets/billing.js", "assets/whatsapp.js", "assets/email.js", "assets/wa-activity.js", "assets/welcome.js", "assets/google-connect.js", "assets/notifications.js", "assets/firebase-config.js", "assets/logo.svg", "widget.js"];
@@ -23,6 +24,12 @@ self.addEventListener("fetch", e => {
   // Fetch Google onboarding code fresh. An old copy can send invalid provisioning requests.
   if (url.pathname.endsWith("/assets/google-connect.js")) {
     e.respondWith(fetch(req, { cache: "no-store" }));
+    return;
+  }
+
+  if (req.destination === "style" || req.destination === "script" || /\.(css|m?js)$/.test(url.pathname)) {
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(req, copy))); } return res; })
+      .catch(() => caches.match(req, { ignoreSearch: true })));
     return;
   }
 
