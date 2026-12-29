@@ -53,6 +53,11 @@ async function wait(op, base) {
 
 // Creates (once) the business's own Firebase project, Firestore database and Gemini key.
 // onStep(text) reports progress for the UI.
+async function googleSetupStep(label, run) {
+  try { return await run(); }
+  catch (error) { throw new Error(`${label}: ${error.message}`, { cause: error }); }
+}
+
 export async function setUp(onStep = () => {}) {
   await authorize();
   const saved = S().get("google", {});
@@ -64,18 +69,30 @@ export async function setUp(onStep = () => {}) {
     await wait(await g("https://cloudresourcemanager.googleapis.com/v3/projects", { method: "POST", body: { projectId: pid, displayName: "Faheen workspace" } }), "https://cloudresourcemanager.googleapis.com/v3/");
     S().set("google", { ...saved, email, projectId: pid });
   }
+  const project = await googleSetupStep("Look up the Google Cloud project", () =>
+    g(`https://cloudresourcemanager.googleapis.com/v1/projects/${encodeURIComponent(pid)}`));
+  const projectNumber = String(project.projectNumber || "");
+  if (!/^\d+$/.test(projectNumber)) throw new Error("Google Cloud did not return a project number. Check the project in Cloud Console and retry.");
   onStep("Adding Firebase…");
-  const fb = await g(`https://firebase.googleapis.com/v1beta1/projects/${pid}:addFirebase`, { method: "POST", body: {} });
-  if (!fb.conflict) await wait(fb, "https://firebase.googleapis.com/v1beta1/");
+  await googleSetupStep("Add Firebase", async () => {
+    const fb = await g(`https://firebase.googleapis.com/v1beta1/projects/${projectNumber}:addFirebase`, { method: "POST", body: {} });
+    if (!fb.conflict) await wait(fb, "https://firebase.googleapis.com/v1beta1/");
+  });
   onStep("Switching on Firestore and Gemini…");
-  await wait(await g(`https://serviceusage.googleapis.com/v1/projects/${pid}/services:batchEnable`, { method: "POST", body: { serviceIds: ["firestore.googleapis.com", "generativelanguage.googleapis.com", "apikeys.googleapis.com"] } }), "https://serviceusage.googleapis.com/v1/");
+  await googleSetupStep("Enable Firestore and Gemini", async () =>
+    wait(await g(`https://serviceusage.googleapis.com/v1/projects/${projectNumber}/services:batchEnable`, {
+      method: "POST",
+      body: { serviceIds: ["firestore.googleapis.com", "generativelanguage.googleapis.com", "apikeys.googleapis.com"] },
+    }), "https://serviceusage.googleapis.com/v1/"));
   onStep("Creating your database…");
-  const db = await g(`https://firestore.googleapis.com/v1/projects/${pid}/databases?databaseId=(default)`, { method: "POST", body: { locationId: "asia-south1", type: "FIRESTORE_NATIVE" } });
-  if (!db.conflict) await wait(db, "https://firestore.googleapis.com/v1/");
+  await googleSetupStep("Create the Firestore database", async () => {
+    const db = await g(`https://firestore.googleapis.com/v1/projects/${pid}/databases?databaseId=(default)`, { method: "POST", body: { locationId: "asia-south1", type: "FIRESTORE_NATIVE" } });
+    if (!db.conflict) await wait(db, "https://firestore.googleapis.com/v1/");
+  });
   if (!S().get("key", "")) {
     onStep("Creating your Gemini key…");
-    const k = await wait(await g(`https://apikeys.googleapis.com/v2/projects/${pid}/locations/global/keys`, { method: "POST", body: { displayName: "Faheen chatbot", restrictions: { apiTargets: [{ service: "generativelanguage.googleapis.com" }] } } }), "https://apikeys.googleapis.com/v2/");
-    const { keyString } = await g(`https://apikeys.googleapis.com/v2/${k.name}/keyString`);
+    const k = await googleSetupStep("Create the Gemini key", async () => wait(await g(`https://apikeys.googleapis.com/v2/projects/${projectNumber}/locations/global/keys`, { method: "POST", body: { displayName: "Faheen chatbot", restrictions: { apiTargets: [{ service: "generativelanguage.googleapis.com" }] } } }), "https://apikeys.googleapis.com/v2/"));
+    const { keyString } = await googleSetupStep("Retrieve the Gemini key", () => g(`https://apikeys.googleapis.com/v2/${k.name}/keyString`));
     if (keyString) S().set("key", keyString);
   }
   S().set("google", { email, projectId: pid, gmail: true, connectedAt: Date.now() });
