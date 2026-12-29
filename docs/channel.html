@@ -80,7 +80,7 @@
   .wa-msg { font-size: var(--t-sm); min-height: 1.4em; margin: var(--s-2) 0 0; color: var(--text-secondary); }
   .wa-msg.bad { color: var(--danger-text); }
   #idToggle { margin-top: var(--s-3); }
-  .linkbtn { border: 0; background: none; padding: 0; font: 600 var(--t-ui)/1.4 var(--font-ui); color: var(--accent-text); text-decoration: underline; cursor: pointer; }
+  .linkbtn { border: 0; background: none; padding: 0; font: 600 var(--t-ui)/1.4 var(--font-ui); color: var(--accent-text); text-decoration: underline; cursor: pointer; justify-self: start; text-align: left; }
   .wa .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .wa-kpi { position: relative; flex-direction: row; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-5); }
   .wa-kpi > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
@@ -94,7 +94,7 @@
   .wa-num .big { font: 700 var(--t-xl)/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
   .wa-test { padding: var(--s-4); display: grid; gap: var(--s-2); border-top: 1px solid var(--border); }
   .wa-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: var(--s-4); align-items: start; }
-  .wa-act { position: sticky; top: 80px; }
+  .wa-act { position: sticky; top: 80px; overflow: visible; }
   @media (max-width: 1100px) { .wa-cols { grid-template-columns: minmax(0, 1fr); } .wa-act { position: static; } }
   .wa-log { list-style: none; margin: 0; padding: 0; }
   .wa-log li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border); font-size: var(--t-sm); }
@@ -219,7 +219,8 @@
   .em-models small { grid-column: 1 / -1; font-size: 11px; color: var(--text-secondary); line-height: 1.35; }
   .em-bill { margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.4; } .em-bill a { color: var(--accent-text); }
   .em-photo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); align-items: center; }
-  .em-photo-up { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; height: 36px; cursor: pointer; white-space: nowrap; }
+  .em-field .em-photo-up { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; height: 44px; padding: 0 14px; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .em-photo input { height: 44px; }
   .em .em-tools { top: 72px; }
   .em .em-add { grid-template-columns: repeat(3, 1fr); gap: 6px; } .em .em-add button { padding: 6px 2px; font-size: 11px; }
   .em .em-tools { gap: var(--s-2); }
@@ -580,10 +581,11 @@ if (new URLSearchParams(location.search).get("c") === "whatsapp") {
       return `<div class="kpi wa-kpi"><span class="wa-ic">${ic(d)}</span><div><span class="kpi-label">${l}</span><span class="kpi-value">${fmt(v)}</span></div>${all ? "" : `<span class="wa-rate" title="Share of sent">${p}%</span>`}<span class="wa-bar" aria-hidden="true"><i style="width:${p}%"></i></span></div>`; }).join("");
     recent = A.enrich(a.preview && !(a.recent || []).length ? A.sample() : a.recent || []); act();
   };
-  // Recent activity on the right: When / Status / Replies filters, newest 8, then the full page.
-  let recent = []; const flt = { when: "all", date: "", status: "all", replies: "all" };
+  // Recent activity on the right: search, Filter (Status / Replies / When) and Sort, first 8, then the full page.
+  let recent = []; const flt = A.FILTERS();
   const act = () => { const list = A.apply(recent, flt); A.rows($("waLog"), list.slice(0, 8), recent.length ? "Nothing matches these filters." : "No messages yet. Send a test to see it here.");
-    $("waLogCount").textContent = list.length > 8 ? `Showing 8 of ${list.length}` : `${list.length} ${list.length === 1 ? "item" : "items"}`; A.filters($("waFilters"), flt, act); };
+    $("waLogCount").textContent = list.length > 8 ? `Showing 8 of ${list.length}` : `${list.length} ${list.length === 1 ? "item" : "items"}`; };
+  A.toolbar($("waFilters"), flt, act);
   async function refresh() { try { paint(await W.status()); } catch (e) { fail(e); } }
   $("waOffBtn").onclick = async () => { if (confirm("Disconnect this number from Faheen?")) { $("waDone").hidden = true; paint(await W.disconnect()); go(1); } };
   go(1); await refresh();

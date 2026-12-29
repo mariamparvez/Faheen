@@ -14,6 +14,8 @@ const ICONS = {
 export const STATUS = [["all", "All"], ["sent", "On the way"], ["delivered", "Delivered"], ["read", "Read"], ["failed", "Failed"]];
 export const REPLIES = [["all", "All"], ["replied", "Replied"], ["none", "No reply"]];
 export const WHEN = [["all", "Any time"], ["today", "Today"], ["7", "7 days"], ["30", "30 days"]];
+export const SORT = [["new", "Recently sent"], ["old", "Oldest first"], ["failed", "Failed first"], ["replied", "Replied first"]];
+export const FILTERS = () => ({ q: "", status: "all", replies: "all", when: "all", date: "", sort: "new" });
 const LABEL = { sent: "On the way", delivered: "Delivered", read: "Read", failed: "Failed", received: "Reply" };
 
 const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
@@ -38,19 +40,48 @@ export function apply(items, f) {
     if (f.replies === "none" && (x.kind === "reply" || x.replied)) return false;
     if (f.q && !`${x.to || ""} ${x.from || ""} ${x.template || ""}`.toLowerCase().includes(f.q.toLowerCase())) return false;
     return true;
-  }).sort((a, b) => b.at - a.at);
+  }).sort((a, b) => {
+    const rank = x => f.sort === "failed" ? (x.status === "failed" ? 0 : 1) : f.sort === "replied" ? (x.kind === "reply" || x.replied ? 0 : 1) : 0;
+    return rank(a) - rank(b) || (f.sort === "old" ? a.at - b.at : b.at - a.at);
+  });
 }
 
-// Filter bar: When (chips + a calendar day), Status, Replies. Calls onChange with the new filter.
-export function filters(el, f, onChange) {
-  const group = (key, opts, label) => `<div class="act-group" role="group" aria-label="${label}"><span class="act-k">${label}</span><div class="act-chips">${opts.map(([v, l]) =>
-    `<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${f[key] === v && !(key === "when" && f.date)}">${l}</button>`).join("")}</div></div>`;
-  el.innerHTML = `<div class="act-group" role="group" aria-label="When"><span class="act-k">When</span><div class="act-chips">${WHEN.map(([v, l]) =>
-      `<button type="button" data-k="when" data-v="${v}" aria-pressed="${!f.date && f.when === v}">${l}</button>`).join("")}
-      <label class="act-date${f.date ? " on" : ""}">${ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>')}<span class="sr-only">Pick a day</span><input type="date" value="${esc(f.date || "")}" data-k="date" max="${new Date().toISOString().slice(0, 10)}"></label></div></div>
-    ${group("status", STATUS, "Status")}${group("replies", REPLIES, "Replies")}`;
-  el.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; f[b.dataset.k] = b.dataset.v; if (b.dataset.k === "when") f.date = ""; onChange(f); };
-  el.onchange = e => { if (e.target.dataset.k === "date") { f.date = e.target.value; onChange(f); } };
+// Controls: search users, then a When menu (calendar), a Filter menu (Status, Replies) and Sort. Built once; onChange gets the filter.
+const ICC = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>', ICD = '<path d="m6 9 6 6 6-6"/>';
+const ICF = '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>', ICS = '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>', ICQ = '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>';
+export function toolbar(el, f, onChange) {
+  const group = (key, opts, label) => `<div class="act-group" role="group" aria-label="${label}"><span class="act-k">${label}</span><div class="act-chips">${opts.map(([v, l]) => `<button type="button" data-k="${key}" data-v="${v}">${l}</button>`).join("")}</div></div>`;
+  el.innerHTML = `<div class="act-bar">
+    <label class="act-search">${ic(ICQ)}<span class="sr-only">Search users</span><input type="search" data-k="q" placeholder="Search users" value="${esc(f.q)}"></label>
+    <details class="act-pop act-when"><summary class="btn sm">${ic(ICC)}<span class="act-when-l">Any time</span>${ic(ICD)}</summary>
+      <div class="act-menu act-menu-sm"><div class="act-list-opts">${WHEN.map(([v, l]) => `<button type="button" data-k="when" data-v="${v}">${l}</button>`).join("")}</div>
+        <label class="act-date">${ic(ICC)}<span class="sr-only">Pick a day</span><input type="date" data-k="date" max="${new Date().toISOString().slice(0, 10)}"></label></div></details>
+    <details class="act-pop"><summary class="btn sm">${ic(ICF)}Filter<span class="act-n" hidden></span></summary>
+      <div class="act-menu">${group("status", STATUS, "Status")}${group("replies", REPLIES, "Replies")}
+        <button type="button" class="linkbtn act-clear">Clear filters</button></div></details>
+    <label class="act-sort">${ic(ICS)}<span class="sr-only">Sort</span><select data-k="sort">${SORT.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label></div>`;
+  const pops = [...el.querySelectorAll(".act-pop")];
+  const paint = () => {
+    el.querySelectorAll("button[data-k]").forEach(b => b.setAttribute("aria-pressed", String(f[b.dataset.k] === b.dataset.v && !(b.dataset.k === "when" && f.date))));
+    el.querySelector(".act-date").classList.toggle("on", !!f.date); el.querySelector('[data-k="date"]').value = f.date || "";
+    el.querySelector('[data-k="sort"]').value = f.sort;
+    el.querySelector(".act-when-l").textContent = f.date ? fmtDate(new Date(f.date + "T00:00")) : (WHEN.find(w => w[0] === f.when) || WHEN[0])[1];
+    el.querySelector(".act-when summary").classList.toggle("on", f.when !== "all" || !!f.date);
+    const n = (f.status !== "all") + (f.replies !== "all"), badge = el.querySelector(".act-n");
+    badge.hidden = !n; badge.textContent = n;
+  };
+  const change = () => { paint(); onChange(f); };
+  el.onclick = e => {
+    const b = e.target.closest("button[data-k]");
+    if (b) { f[b.dataset.k] = b.dataset.v; if (b.dataset.k === "when") { f.date = ""; pops[0].open = false; } return change(); }
+    if (e.target.closest(".act-clear")) { Object.assign(f, { status: "all", replies: "all" }); change(); }
+  };
+  el.oninput = e => { if (e.target.dataset.k === "q") { f.q = e.target.value.trim(); onChange(f); } };
+  el.onchange = e => { const k = e.target.dataset.k; if (k === "date" || k === "sort") { f[k] = e.target.value; if (k === "date") pops[0].open = false; change(); } };
+  pops.forEach(p => p.addEventListener("toggle", () => { if (p.open) pops.forEach(o => { if (o !== p) o.open = false; }); }));
+  document.addEventListener("click", e => pops.forEach(p => { if (p.open && !p.contains(e.target)) p.open = false; }));
+  el.addEventListener("keydown", e => { const p = pops.find(x => x.open); if (e.key === "Escape" && p) { p.open = false; p.querySelector("summary").focus(); } });
+  paint();
 }
 
 export function row(x) {
