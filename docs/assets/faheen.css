@@ -319,6 +319,13 @@ input[type=color] { width: 46px; height: 42px; border: 1.5px solid var(--border)
 .kpi .kpi-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--t-xs); color: var(--text-secondary); min-height: 28px; }
 .kpi .spark { width: 96px; height: 28px; flex: none; }
 .kpi.attn .kpi-value { color: var(--attention-text); }
+/* KPI with an icon: icon on the left, label, number and footer in a column beside it. */
+.kpi:has(> .kpi-ic) { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--s-4); row-gap: 4px; align-content: start; }
+.kpi:has(> .kpi-ic) > :not(.kpi-ic) { grid-column: 2; }
+.kpi-ic { grid-row: 1 / span 3; align-self: start; width: 44px; height: 44px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--accent-wash); color: var(--accent-text); }
+.kpi-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kpi.attn .kpi-ic { background: var(--attention-wash, var(--accent-wash)); color: var(--attention-text); }
+@media (max-width: 560px) { .kpi:has(> .kpi-ic) { grid-template-columns: minmax(0, 1fr); } .kpi:has(> .kpi-ic) > :not(.kpi-ic) { grid-column: 1; } .kpi-ic { grid-row: auto; width: 32px; height: 32px; margin-bottom: 4px; } .kpi-ic svg { width: 18px; height: 18px; } }
 @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:nth-child(3) { border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--border); } }
 
 /* ---------- Charts ---------- */
