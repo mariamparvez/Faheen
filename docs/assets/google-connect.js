@@ -102,12 +102,29 @@ export async function pull() {
 }
 
 /* ---------- email from the business's own Gmail ---------- */
-export async function sendEmail({ to, subject, text }) {
-  await authorize({ silent: true });
-  const enc = s => "=?UTF-8?B?" + btoa(unescape(encodeURIComponent(s))) + "?=";
-  const raw = [`To: ${to}`, `Subject: ${enc(subject)}`, "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "", text].join("\r\n");
-  const b64 = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  await g("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: { raw: b64 } });
+// Sends one message with gmail.send. With `html`, it goes as HTML plus a plain-text part; `images` are
+// inline attachments ({ cid, mime, b64 }) the HTML points to with src="cid:…", because Gmail hides data: images.
+const b64u = s => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const utf8 = s => unescape(encodeURIComponent(s));
+const hdr = s => /^[\x20-\x7e]*$/.test(s) ? s : "=?UTF-8?B?" + btoa(utf8(s)) + "?=";
+const wrap = s => s.replace(/.{1,76}/g, "$&\r\n").trim();
+export async function sendEmail({ to, subject, text, html, images = [], fromName = "", interactive = false }) {
+  const fromAddr = (S().get("google", {}) || {}).email || "";
+  await authorize({ silent: !interactive });
+  const head = [`To: ${to}`, `Subject: ${hdr(subject)}`, "MIME-Version: 1.0"];
+  if (fromName && fromAddr) head.unshift(`From: ${hdr(fromName)} <${fromAddr}>`);
+  let raw;
+  if (!html) raw = [...head, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap(btoa(utf8(text || "")))].join("\r\n");
+  else {
+    const R = "rel_" + Math.random().toString(36).slice(2), A = "alt_" + Math.random().toString(36).slice(2);
+    const alt = [`--${A}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap(btoa(utf8(text || ""))),
+      `--${A}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap(btoa(utf8(html))), `--${A}--`].join("\r\n");
+    const parts = [`--${R}`, `Content-Type: multipart/alternative; boundary="${A}"`, "", alt,
+      ...images.flatMap(im => [`--${R}`, `Content-Type: ${im.mime}`, "Content-Transfer-Encoding: base64", `Content-ID: <${im.cid}>`, `Content-Disposition: inline; filename="${im.cid}.${im.mime.split("/")[1] || "jpg"}"`, "", wrap(im.b64)]),
+      `--${R}--`];
+    raw = [...head, `Content-Type: multipart/related; boundary="${R}"`, "", ...parts].join("\r\n");
+  }
+  await g("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: { raw: b64u(raw) } });
   S().track?.("message_sent", "email");
 }
 

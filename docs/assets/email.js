@@ -285,10 +285,49 @@ Use 4 to 7 blocks: one heading first, short text blocks of 1 to 3 sentences, exa
   [...$("emRail").children].forEach((el, i) => el.querySelector("button").onclick = () => go(i + 1));
   const skip = n => n === 3 && st.useSig;
   $("emBack").onclick = () => go(skip(step - 1) ? step - 2 : step - 1);
-  $("emNext").onclick = () => {
+  // The email as it is sent: inline styles only, a 600px column, and data: images turned into inline attachments.
+  function mail() {
+    const images = [], c = st.color;
+    const img = src => { const m = /^data:(image\/[\w+.-]+);base64,(.+)$/.exec(src || ""); if (!m) return src; const cid = "img" + images.length + "@faheen"; images.push({ cid, mime: m[1], b64: m[2] }); return "cid:" + cid; };
+    const P = "margin:0 0 16px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#1f2328;";
+    const body = st.blocks.map(b => {
+      switch (b.type) {
+        case "heading": return `<h1 style="margin:0 0 12px;font:700 26px/1.25 Arial,Helvetica,sans-serif;color:#1f2328;">${esc(b.text)}</h1>`;
+        case "text": return `<p style="${P}">${esc(b.text).replace(/\n/g, "<br>")}</p>`;
+        case "button": return `<p style="margin:8px 0 20px;"><a href="${esc(b.href || "#")}" style="display:inline-block;background:${c};color:#ffffff;text-decoration:none;font:600 16px/1 Arial,Helvetica,sans-serif;padding:14px 22px;border-radius:6px;">${esc(b.text)}</a></p>`;
+        case "image": return b.src ? `<img src="${esc(img(b.src))}" alt="" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;margin:0 0 16px;">` : "";
+        case "divider": return `<hr style="border:0;border-top:1px solid #e3e6ea;margin:20px 0;">`;
+        default: return `<div style="height:24px;line-height:24px;">&nbsp;</div>`;
+      }
+    }).join("");
+    const g = st.sig, name = g.name || st.name || "", pic = /^(https:\/\/|data:image\/)/.test(g.photo) ? img(g.photo) : "";
+    const lines = [esc([g.role, g.co].filter(Boolean).join(", ")), [esc(g.phone), g.web ? `<a href="${esc(g.web)}" style="color:#6b7270;">${esc(g.web.replace(/^https?:\/\//, ""))}</a>` : ""].filter(Boolean).join(" · ")].filter(Boolean);
+    const photo = g.style === "plain" ? "" : pic ? `<td style="padding-right:14px;vertical-align:middle;"><img src="${esc(pic)}" width="56" height="56" alt="" style="display:block;border-radius:50%;"></td>`
+      : `<td style="padding-right:14px;vertical-align:middle;"><div style="width:56px;height:56px;border-radius:50%;background:${c};color:#fff;font:700 18px/56px Arial,Helvetica,sans-serif;text-align:center;">${esc(name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase())}</div></td>`;
+    const sigT = name ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:24px;${g.style === "bar" ? `border-left:3px solid ${c};` : ""}"><tr>${g.style === "bar" ? '<td style="width:12px;"></td>' : ""}${photo}<td style="vertical-align:middle;font:14px/1.5 Arial,Helvetica,sans-serif;color:#6b7270;"><b style="display:block;font-size:15px;color:#1f2328;">${esc(name)}</b>${lines.join("<br>")}</td></tr></table>` : "";
+    const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f4f5f7;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;"><tr><td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:8px;"><tr><td style="padding:32px;">${body}${sigT}</td></tr></table></td></tr></table></body></html>`;
+    const text = st.blocks.map(b => b.type === "button" ? `${b.text}: ${b.href || ""}` : b.text || "").filter(Boolean).join("\n\n") + (name ? `\n\n${name}\n${[g.role, g.co].filter(Boolean).join(", ")}` : "");
+    return { html, text, images };
+  }
+  let sending = false;
+  $("emNext").onclick = async () => {
     if (step < 4) return go(skip(step + 1) ? step + 2 : step + 1);
-    $("emMsg").className = "wa-msg";
-    $("emMsg").textContent = "Preview only: nothing was sent. Sending through Gmail turns on with the backend.";
+    if (sending) return;
+    const say = (t, bad) => { $("emMsg").className = "wa-msg" + (bad ? " bad" : ""); $("emMsg").innerHTML = t; };
+    if (S().guest) return say("Demo: nothing was sent. In your own workspace this sends from your Gmail.");
+    const gc = await import("./google-connect.js");
+    if (!gc.connected()) return say('Connect your Google account first, in <a href="settings.html#google">Settings</a>. Faheen sends from your own Gmail.', true);
+    const list = people().filter(x => EMAIL_RE.test(x)), m = mail();
+    sending = true; $("emNext").disabled = true;
+    let ok = 0; const failed = [];
+    for (const [i, to] of list.entries()) {
+      say(`Sending ${i + 1} of ${list.length}…`);
+      try { await gc.sendEmail({ to, subject: st.subject, ...m, fromName: st.name, interactive: i === 0 }); ok++; }
+      catch (e) { failed.push(to); if (i === 0) { sending = false; $("emNext").disabled = false; return say(esc(e.message), true); } }
+    }
+    sending = false; $("emNext").disabled = false;
+    say(failed.length ? `Sent to ${ok}. Couldn't send to ${failed.map(esc).join(", ")}.` : `Sent to ${ok} ${ok === 1 ? "person" : "people"} from your Gmail.`, !!failed.length);
   };
   $("emTo").addEventListener("input", () => { if (step === 4) $("emNext").textContent = `Send to ${people().filter(x => EMAIL_RE.test(x)).length || "…"}`; });
 
