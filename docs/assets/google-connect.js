@@ -61,7 +61,7 @@ export async function setUp(onStep = () => {}) {
   if (!pid) {
     pid = "faheen-" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
     onStep("Creating your Google Cloud project…");
-    await wait(await g("https://cloudresourcemanager.googleapis.com/v3/projects", { method: "POST", body: { projectId: pid, displayName: "Faheen · " + (S().get("workspace", {}).name || "workspace").slice(0, 20) } }), "https://cloudresourcemanager.googleapis.com/v3/");
+    await wait(await g("https://cloudresourcemanager.googleapis.com/v3/projects", { method: "POST", body: { projectId: pid, displayName: "Faheen workspace" } }), "https://cloudresourcemanager.googleapis.com/v3/");
     S().set("google", { ...saved, email, projectId: pid });
   }
   onStep("Adding Firebase…");
